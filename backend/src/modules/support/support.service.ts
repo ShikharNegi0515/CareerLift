@@ -2,12 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SupportTicket, TicketStatus, TicketPriority } from './support-ticket.entity.js';
+import { EmailService } from '../email/email.service.js';
 
 @Injectable()
 export class SupportService {
   constructor(
     @InjectRepository(SupportTicket)
     private readonly ticketRepository: Repository<SupportTicket>,
+    private readonly emailService: EmailService,
   ) {}
 
   async create(data: {
@@ -23,7 +25,18 @@ export class SupportService {
       status: TicketStatus.OPEN,
       priority: data.priority || TicketPriority.MEDIUM,
     });
-    return this.ticketRepository.save(ticket);
+    const saved = await this.ticketRepository.save(ticket);
+
+    // Notify admin
+    await this.emailService.sendSupportTicketNotification(
+      data.name,
+      data.email,
+      data.subject,
+      data.message,
+      saved.id,
+    );
+
+    return saved;
   }
 
   async findAll(status?: string): Promise<SupportTicket[]> {

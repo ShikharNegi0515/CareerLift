@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Calendar, Clock, Tag, ChevronLeft, ChevronRight, ArrowRight, Loader2, BookOpen } from 'lucide-react';
+import { formatDate } from '@/utils/date';
+import {
+  Search, Calendar, Clock, Tag, ChevronLeft, ChevronRight,
+  ArrowRight, Loader2, BookOpen, Sparkles, TrendingUp,
+  BookmarkCheck, Share2, Compass, ShieldCheck, Flame, Filter
+} from 'lucide-react';
 import api from '@/api/client';
 
 interface BlogPost {
@@ -21,7 +26,7 @@ export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [keyword, setKeyword] = useState('');
-  const [category, setCategory] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -40,18 +45,22 @@ export default function BlogPage() {
   }, []);
 
   const readTime = (post: BlogPost) => {
-    const words = (post.excerpt || '').split(' ').length;
-    return `${Math.max(1, Math.ceil(words / 200))} min read`;
+    const words = (post.excerpt || post.title || '').split(' ').length;
+    return `${Math.max(3, Math.ceil(words / 15))} min read`;
   };
 
+  const categories = ['All', ...Array.from(new Set(posts.map((p) => p.category).filter(Boolean)))];
+
   const featured = posts[0];
-  const rest = posts.slice(1);
+  const listPosts = posts.slice(1);
 
-  const categories = Array.from(new Set(posts.map((p) => p.category).filter(Boolean)));
-
-  const filtered = rest.filter((p) => {
-    if (keyword && !p.title.toLowerCase().includes(keyword.toLowerCase())) return false;
-    if (category && p.category !== category) return false;
+  const filtered = listPosts.filter((p) => {
+    if (keyword && !p.title.toLowerCase().includes(keyword.toLowerCase()) && !(p.excerpt || '').toLowerCase().includes(keyword.toLowerCase())) {
+      return false;
+    }
+    if (selectedCategory !== 'All' && p.category !== selectedCategory) {
+      return false;
+    }
     return true;
   });
 
@@ -59,130 +68,281 @@ export default function BlogPage() {
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
-    <>
-      <div className="page-header">
-        <div className="container">
-          <h1>Career Blog & Advice</h1>
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item">/</li>
-            <li className="breadcrumb-item active">Blog</li>
-          </ol>
-        </div>
-      </div>
+    <div className="min-h-screen bg-[#f8fcfe] py-8 sm:py-12 px-4 sm:px-6 font-sans text-slate-800">
+      <div className="max-w-6xl mx-auto space-y-8">
 
-      <section className="section-py" style={{ background: '#f8f9fa' }}>
-        <div className="container">
-          {loading && (
-            <div style={{ padding: '4rem', textAlign: 'center', color: '#6c757d' }}>
-              <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 1rem' }} />
-              <p>Loading articles...</p>
-            </div>
-          )}
-          {!loading && posts.length === 0 && (
-            <div style={{ padding: '4rem', textAlign: 'center', color: '#6c757d' }}>
-              <BookOpen size={40} style={{ margin: '0 auto 1rem', opacity: 0.4 }} />
-              <p>No blog posts published yet.</p>
-            </div>
-          )}
-          {/* Featured post */}
-          {!loading && featured && (
-          <div className="card" style={{ marginBottom: '2.5rem', background: 'linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%)', color: '#fff', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', right: -40, top: -40, width: 200, height: 200, borderRadius: '50%', background: 'rgba(255,255,255,0.05)' }} />
-            <span className="job-badge" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff', marginBottom: '1rem', display: 'inline-block' }}>
-              Featured
-            </span>
-            {featured.category && (
-              <span className="job-badge" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff', marginBottom: '1rem', display: 'inline-block', marginLeft: '0.5rem' }}>
-                {featured.category}
-              </span>
-            )}
-            <h2 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.75rem', marginBottom: '1rem', color: '#fff' }}>
-              {featured.title}
-            </h2>
-            <p style={{ color: 'rgba(255,255,255,0.85)', lineHeight: 1.7, marginBottom: '1.5rem', maxWidth: 600 }}>{featured.excerpt || ''}</p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', marginBottom: '1.5rem', fontSize: '0.875rem', color: 'rgba(255,255,255,0.75)' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Calendar size={14} /> {new Date(featured.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={14} /> {readTime(featured)}</span>
-              {featured.authorName && <span>By {featured.authorName}</span>}
-            </div>
-            <Link to={`/blog/${featured.slug}`} className="btn" style={{ background: '#fff', color: '#0d6efd', display: 'inline-flex', gap: 6, alignItems: 'center' }}>
-              Read Article <ArrowRight size={16} />
-            </Link>
+        {/* ── Header ── */}
+        <div className="text-center max-w-3xl mx-auto space-y-3 pt-2">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00a7b5]/10 border border-[#00a7b5]/30 text-[#008b97] text-xs font-mono font-bold uppercase tracking-wider shadow-2xs">
+            <Sparkles size={13} className="text-[#00a7b5]" />
+            <span>US Tech Career Intelligence &amp; Playbooks</span>
           </div>
-          )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: '2rem', alignItems: 'start' }}>
-            {/* Posts grid */}
-            <div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
-                {paginated.map((post) => (
-                  <div key={post.id} className="card" style={{ transition: 'all 0.3s', cursor: 'pointer' }}>
-                    {post.category && (
-                      <span className="job-badge badge-primary" style={{ marginBottom: '0.75rem', display: 'inline-block' }}>
-                        <Tag size={11} style={{ marginRight: 4 }} />{post.category}
+          <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+            Engineering Career <span className="bg-gradient-to-r from-[#00a7b5] to-blue-600 bg-clip-text text-transparent">Insights</span>
+          </h1>
+
+          <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
+            Tactical breakdowns on US compensation negotiations, H-1B visa sponsorships, staff promotion playbooks, and modern system design.
+          </p>
+        </div>
+
+        {loading ? (
+          <div className="py-20 text-center text-slate-500">
+            <Loader2 size={36} className="animate-spin mx-auto mb-3 text-[#00a7b5]" />
+            <p className="text-sm font-bold">Loading career insights...</p>
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="py-20 text-center text-slate-500 bg-white rounded-3xl border border-slate-200">
+            <BookOpen size={44} className="mx-auto mb-3 text-slate-400" />
+            <p className="text-base font-bold text-slate-700">No blog posts published yet.</p>
+          </div>
+        ) : (
+          <>
+            {/* ── Featured Hero Article ── */}
+            {featured && (
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#f0fbfb] to-[#e6f7f8] border-2 border-[#00a7b5]/30 shadow-md p-6 sm:p-10 group hover:border-[#00a7b5] transition-all">
+                <div className="max-w-3xl space-y-4">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#00a7b5] text-white text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
+                      <Flame size={12} /> Featured Guide
+                    </span>
+                    {featured.category && (
+                      <span className="px-3 py-1 rounded-full bg-white border border-[#00a7b5]/30 text-[#008b97] text-[11px] font-bold shadow-2xs">
+                        {featured.category}
                       </span>
                     )}
-                    <h3 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: '1rem', color: '#212529', marginBottom: '0.75rem', lineHeight: 1.4 }}>
-                      <Link to={`/blog/${post.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                        {post.title}
-                      </Link>
-                    </h3>
-                    <p style={{ fontSize: '0.875rem', color: '#6c757d', lineHeight: 1.6, marginBottom: '1rem' }}>{post.excerpt || ''}</p>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8rem', color: '#adb5bd', borderTop: '1px solid #f0f0f0', paddingTop: '0.75rem' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Calendar size={12} /> {new Date(post.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={12} /> {readTime(post)}</span>
-                    </div>
+                    <span className="text-xs text-slate-500 font-mono flex items-center gap-1 ml-auto">
+                      <Clock size={13} className="text-[#00a7b5]" /> {readTime(featured)}
+                    </span>
                   </div>
-                ))}
-              </div>
 
-              {totalPages > 1 && (
-                <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem' }}>
-                  <button onClick={() => setPage(page - 1)} disabled={page === 1} className="btn btn-light btn-sm" style={{ padding: '0.5rem 0.75rem' }}><ChevronLeft size={16} /></button>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                    <button key={p} onClick={() => setPage(p)} className={`btn btn-sm ${p === page ? 'btn-primary' : 'btn-light'}`} style={{ minWidth: 36 }}>{p}</button>
-                  ))}
-                  <button onClick={() => setPage(page + 1)} disabled={page === totalPages} className="btn btn-light btn-sm" style={{ padding: '0.5rem 0.75rem' }}><ChevronRight size={16} /></button>
-                </div>
-              )}
-            </div>
-
-            {/* Sidebar */}
-            <div>
-              <div className="card" style={{ marginBottom: '1.5rem' }}>
-                <h3 className="card-title">Search</h3>
-                <div style={{ position: 'relative' }}>
-                  <Search size={16} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-                  <input className="form-control" placeholder="Search articles..." style={{ paddingLeft: 34 }} value={keyword} onChange={(e) => { setKeyword(e.target.value); setPage(1); }} />
-                </div>
-              </div>
-              <div className="card" style={{ marginBottom: '1.5rem' }}>
-                <h3 className="card-title">Categories</h3>
-                {categories.length === 0 && <p style={{ fontSize: '0.85rem', color: '#adb5bd' }}>No categories yet.</p>}
-                {categories.map((cat) => (
-                  <button key={cat} onClick={() => { setCategory(category === cat ? '' : cat!); setPage(1); }}
-                    style={{ display: 'flex', justifyContent: 'space-between', width: '100%', background: 'none', border: 'none', cursor: 'pointer', padding: '0.5rem 0', fontSize: '0.9rem', color: category === cat ? '#0d6efd' : '#495057', fontWeight: category === cat ? 600 : 400, borderBottom: '1px solid #f0f0f0' }}>
-                    <span><Tag size={13} style={{ marginRight: 6, color: '#0d6efd' }} />{cat}</span>
-                    <span className="job-badge badge-primary" style={{ fontSize: '0.75rem' }}>{posts.filter(p => p.category === cat).length}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="card">
-                <h3 className="card-title">Recent Posts</h3>
-                {posts.slice(0, 4).map((post) => (
-                  <div key={post.id} style={{ paddingBottom: '0.75rem', marginBottom: '0.75rem', borderBottom: '1px solid #f0f0f0' }}>
-                    <Link to={`/blog/${post.slug}`} style={{ fontSize: '0.875rem', fontWeight: 600, color: '#212529', textDecoration: 'none', lineHeight: 1.4, display: 'block', marginBottom: '0.25rem' }}>
-                      {post.title}
+                  <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight group-hover:text-[#008b97] transition-colors">
+                    <Link to={`/blog/${featured.slug}`}>
+                      {featured.title}
                     </Link>
-                    <span style={{ fontSize: '0.75rem', color: '#adb5bd' }}>{new Date(post.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                  </h2>
+
+                  <p className="text-slate-600 text-sm sm:text-base leading-relaxed line-clamp-3">
+                    {featured.excerpt}
+                  </p>
+
+                  <div className="flex items-center justify-between pt-2 flex-wrap gap-4">
+                    <div className="flex items-center gap-3 text-xs text-slate-500">
+                      {featured.authorName && (
+                        <span className="font-bold text-slate-800">By {featured.authorName}</span>
+                      )}
+                      <span>&bull;</span>
+                      <span className="flex items-center gap-1">
+                        <Calendar size={13} />
+                        {formatDate(featured.createdAt)}
+                      </span>
+                    </div>
+
+                    <Link
+                      to={`/blog/${featured.slug}`}
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#00a7b5]/20 group-hover:translate-x-1"
+                    >
+                      <span>Read Full Guide</span>
+                      <ArrowRight size={14} />
+                    </Link>
                   </div>
-                ))}
+                </div>
+              </div>
+            )}
+
+            {/* ── Category Filter Pills & Search Bar ── */}
+            <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+              {/* Category Pills */}
+              <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
+                {categories.map((cat) => {
+                  const isActive = selectedCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => {
+                        setSelectedCategory(cat!);
+                        setPage(1);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                        isActive
+                          ? 'bg-[#00a7b5] text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Search Box */}
+              <div className="relative w-full md:w-72 shrink-0">
+                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={keyword}
+                  onChange={(e) => {
+                    setKeyword(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search articles or topics..."
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-9 pr-4 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00a7b5] focus:ring-4 focus:ring-[#00a7b5]/15 transition-all shadow-2xs"
+                />
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-    </>
+
+            {/* ── Articles Grid & Sidebar Layout ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              
+              {/* Articles Grid (8 cols) */}
+              <div className="lg:col-span-8 space-y-6">
+                {filtered.length === 0 ? (
+                  <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 text-slate-500">
+                    <p className="font-bold text-slate-700 text-base">No articles match your search.</p>
+                    <button
+                      onClick={() => {
+                        setKeyword('');
+                        setSelectedCategory('All');
+                      }}
+                      className="mt-3 text-xs font-bold text-[#00a7b5] hover:underline"
+                    >
+                      Reset filters
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    {paginated.map((post) => (
+                      <Link
+                        key={post.id}
+                        to={`/blog/${post.slug}`}
+                        className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-[#00a7b5]/50 transition-all flex flex-col justify-between group"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between mb-3">
+                            {post.category && (
+                              <span className="px-2.5 py-1 rounded-full bg-[#00a7b5]/10 text-[#008b97] font-bold text-[10px] uppercase tracking-wider border border-[#00a7b5]/20">
+                                {post.category}
+                              </span>
+                            )}
+                            <span className="text-[11px] font-mono text-slate-400 flex items-center gap-1">
+                              <Clock size={12} /> {readTime(post)}
+                            </span>
+                          </div>
+
+                          <h3 className="font-extrabold text-base text-slate-900 group-hover:text-[#008b97] transition-colors leading-snug mb-2">
+                            {post.title}
+                          </h3>
+
+                          <p className="text-xs text-slate-500 leading-relaxed line-clamp-3 mb-4">
+                            {post.excerpt}
+                          </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                          <span className="font-medium truncate max-w-[150px]">
+                            {post.authorName ? post.authorName : 'CareerLift Editorial'}
+                          </span>
+                          <span className="font-extrabold text-[#008b97] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                            Read <ArrowRight size={12} />
+                          </span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-center gap-2 pt-4">
+                    <button
+                      onClick={() => setPage(page - 1)}
+                      disabled={page === 1}
+                      className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-slate-700"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                      <button
+                        key={p}
+                        onClick={() => setPage(p)}
+                        className={`w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          p === page
+                            ? 'bg-[#00a7b5] text-white shadow-xs'
+                            : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                    <button
+                      onClick={() => setPage(page + 1)}
+                      disabled={page === totalPages}
+                      className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-slate-700"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Sidebar (4 cols) */}
+              <div className="lg:col-span-4 space-y-6">
+                
+                {/* Popular Topics Widget */}
+                <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                  <h4 className="font-extrabold text-sm text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-100">
+                    <TrendingUp size={16} className="text-[#00a7b5]" />
+                    <span>Popular US Tech Playbooks</span>
+                  </h4>
+
+                  <div className="space-y-3">
+                    {posts.slice(0, 4).map((p) => (
+                      <Link
+                        key={p.id}
+                        to={`/blog/${p.slug}`}
+                        className="block group"
+                      >
+                        <span className="text-xs font-bold text-slate-800 group-hover:text-[#008b97] transition-colors leading-snug line-clamp-2">
+                          {p.title}
+                        </span>
+                        <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-400">
+                          <span>{p.category}</span>
+                          <span>&bull;</span>
+                          <span>{readTime(p)}</span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Salary Benchmark CTA Widget */}
+                <div className="bg-gradient-to-br from-[#e6f7f8] via-white to-white rounded-3xl p-6 border border-[#b2e9ec] shadow-sm space-y-3">
+                  <div className="w-8 h-8 rounded-xl bg-[#00a7b5] text-white flex items-center justify-center font-bold">
+                    $
+                  </div>
+                  <h4 className="font-black text-base text-slate-900 leading-snug">
+                    Benchmark Your Compensation
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Explore California and NYC mandatory disclosures with our interactive US Tech Salary &amp; Equity calculator.
+                  </p>
+                  <Link
+                    to="/salaries"
+                    className="inline-flex items-center gap-1.5 font-extrabold text-xs text-[#008b97] hover:text-[#006f79] pt-1 group"
+                  >
+                    <span>Open 2026 Salary Tool</span>
+                    <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </div>
+
+              </div>
+
+            </div>
+          </>
+        )}
+
+      </div>
+    </div>
   );
 }

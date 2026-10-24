@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
@@ -178,7 +179,7 @@ export default function SeekerDashboard() {
                     {app.job?.title || 'Job Listing'}
                   </Link>
                   <p style={{ fontSize: '0.8rem', color: '#6c757d' }}>
-                    {app.job?.company?.name || 'Company'} · {new Date(app.createdAt).toLocaleDateString()}
+                    {app.job?.company?.name || 'Company'} · {formatDate(app.createdAt)}
                   </p>
                 </div>
                 <span style={{ fontSize: '0.75rem', fontWeight: 600, color: getStatusColor(app.status), background: getStatusColor(app.status) + '20', padding: '3px 8px', borderRadius: 9999 }}>

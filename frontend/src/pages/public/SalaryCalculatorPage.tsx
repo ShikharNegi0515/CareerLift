@@ -1,11 +1,24 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   DollarSign, TrendingUp, MapPin, Briefcase, Sparkles, Building2,
   CheckCircle2, ArrowRight, ShieldCheck, ChevronRight, BarChart3,
-  Award, PieChart, Layers, Info, Users, ArrowUpRight, Flame,
-  FileSpreadsheet, SlidersHorizontal, Calculator
+  Award, PieChart as PieChartIcon, Layers, Info, Users, ArrowUpRight, Flame,
+  FileSpreadsheet, SlidersHorizontal, Calculator, Compass, Landmark,
+  Scale, FileCheck, Check
 } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Cell,
+  PieChart,
+  Pie,
+} from 'recharts';
+import SalaryCompareSimulator from '@/components/salary/SalaryCompareSimulator';
 
 interface LevelDetail {
   min: number;
@@ -96,16 +109,19 @@ const SALARY_DATABASE: Record<string, Record<string, LevelDetail>> = {
   },
 };
 
+const PIE_COLORS = ['#00a7b5', '#6366f1', '#10b981'];
+
 export default function SalaryCalculatorPage() {
   const [selectedRole, setSelectedRole] = useState('Frontend Engineer');
   const [selectedLevel, setSelectedLevel] = useState('L5');
   const [selectedHub, setSelectedHub] = useState('sf');
-  const [hoveredLevel, setHoveredLevel] = useState<string | null>(null);
+
+  // Interactive Offer Comparison Tool State
+  const [userOffer, setUserOffer] = useState<string>('210000');
 
   const hub = HUBS.find((h) => h.id === selectedHub) || HUBS[0];
   const roleRecord = SALARY_DATABASE[selectedRole] || SALARY_DATABASE['Frontend Engineer'];
-  const activeLevelId = hoveredLevel || selectedLevel;
-  const data = roleRecord[activeLevelId] || roleRecord['L5'];
+  const data = roleRecord[selectedLevel] || roleRecord['L5'];
 
   // Geographic adjustments
   const baseMin = Math.round((data.min * hub.multiplier) / 1000) * 1000;
@@ -116,44 +132,71 @@ export default function SalaryCalculatorPage() {
   const equityAvg = Math.round(((data.equityMin + data.equityMax) / 2) * hub.multiplier);
   const totalComp = baseMedian + annualBonus + equityAvg;
 
-  // Breakdown percentages for visual stacked chart
+  // Breakdown percentages
   const basePct = Math.round((baseMedian / totalComp) * 100);
   const equityPct = Math.round((equityAvg / totalComp) * 100);
   const bonusPct = 100 - basePct - equityPct;
 
-  // Level comparison progression for the bar chart
-  const levelComparison = LEVELS.map((lvl) => {
-    const lvlData = roleRecord[lvl.id] || roleRecord['L5'];
-    const lvlMedian = Math.round((lvlData.median * hub.multiplier) / 1000) * 1000;
-    const lvlBonus = Math.round(lvlMedian * lvlData.bonusRate);
-    const lvlEquity = Math.round(((lvlData.equityMin + lvlData.equityMax) / 2) * hub.multiplier);
-    const lvlTC = lvlMedian + lvlBonus + lvlEquity;
-    return {
-      id: lvl.id,
-      badge: lvl.badge,
-      name: lvl.name,
-      years: lvl.years,
-      desc: lvl.desc,
-      base: lvlMedian,
-      equity: lvlEquity,
-      bonus: lvlBonus,
-      tc: lvlTC,
-      isSelected: lvl.id === selectedLevel,
-    };
-  });
+  // Offer Evaluation
+  const offerNumber = Number(userOffer) || 0;
+  const offerPctDiff = totalComp > 0 ? Math.round(((offerNumber - totalComp) / totalComp) * 100) : 0;
+  const isCompetitive = offerNumber >= totalComp * 0.95;
 
-  const maxChartVal = Math.max(...levelComparison.map((l) => l.tc)) * 1.08;
+  // Pie chart data
+  const pieData = useMemo(() => [
+    { name: 'Base Salary', value: baseMedian, pct: basePct, color: '#00a7b5' },
+    { name: 'Equity / RSUs', value: equityAvg, pct: equityPct, color: '#6366f1' },
+    { name: 'Target Bonus', value: annualBonus, pct: bonusPct, color: '#10b981' },
+  ], [baseMedian, equityAvg, annualBonus, basePct, equityPct, bonusPct]);
+
+  // Level comparison progression for the bar chart
+  const levelProgressionData = useMemo(() => {
+    return LEVELS.map((lvl) => {
+      const lvlData = roleRecord[lvl.id] || roleRecord['L5'];
+      const lvlMedian = Math.round((lvlData.median * hub.multiplier) / 1000);
+      const lvlBonus = Math.round((lvlMedian * 1000 * lvlData.bonusRate) / 1000);
+      const lvlEquity = Math.round((((lvlData.equityMin + lvlData.equityMax) / 2) * hub.multiplier) / 1000);
+      return {
+        id: lvl.id,
+        badge: lvl.badge,
+        name: lvl.name,
+        years: lvl.years,
+        base: lvlMedian,
+        equity: lvlEquity,
+        bonus: lvlBonus,
+        total: lvlMedian + lvlEquity + lvlBonus,
+        isSelected: lvl.id === selectedLevel,
+      };
+    });
+  }, [roleRecord, hub.multiplier, selectedLevel]);
+
+  // Cross-metro comparison data
+  const metroComparisonData = useMemo(() => {
+    return HUBS.map((h) => {
+      const rawMedian = data.median * h.multiplier;
+      const rawEquity = ((data.equityMin + data.equityMax) / 2) * h.multiplier;
+      const rawBonus = rawMedian * data.bonusRate;
+      const tcK = Math.round((rawMedian + rawEquity + rawBonus) / 1000);
+      const baseK = Math.round(rawMedian / 1000);
+      return {
+        id: h.id,
+        name: h.tag,
+        full: h.name,
+        tc: tcK,
+        base: baseK,
+        stat: h.stat,
+        isActive: h.id === selectedHub,
+      };
+    });
+  }, [data, selectedHub]);
 
   return (
     <div className="min-h-screen bg-[#f8fcfe] py-8 sm:py-12 px-4 sm:px-6 font-sans text-slate-800">
-      <div className="max-w-6xl mx-auto space-y-8">
+      <div className="max-w-6xl mx-auto space-y-7">
 
-        {/* ── Top Hero Header with Glass Glow ── */}
-        <div className="relative text-center max-w-3xl mx-auto space-y-3.5 pt-2">
-          {/* Subtle Ambient Glow */}
-          <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-96 h-36 bg-[#00a7b5]/15 blur-3xl rounded-full pointer-events-none" />
-
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00a7b5]/10 border border-[#00a7b5]/30 text-[#008b97] text-xs font-mono font-bold uppercase tracking-wider shadow-sm">
+        {/* ── Top Hero Header (Crisp Clean Light Aesthetic) ── */}
+        <div className="text-center max-w-3xl mx-auto space-y-3 pt-2">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00a7b5]/10 border border-[#00a7b5]/30 text-[#008b97] text-xs font-mono font-bold uppercase tracking-wider shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-[#00a7b5] animate-ping" />
             <span>2026 US Tech Market Compensation Benchmark</span>
           </div>
@@ -166,21 +209,21 @@ export default function SalaryCalculatorPage() {
             Real compensation data aggregated from mandatory <strong>California (SB 1162)</strong> and <strong>New York City (Local Law 59)</strong> employer disclosures, verified offers, and SEC filings.
           </p>
 
-          <div className="flex items-center justify-center gap-4 sm:gap-6 pt-1 text-xs text-slate-600 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 font-semibold bg-white/80 px-3 py-1 rounded-full border border-slate-200/80 shadow-2xs">
+          <div className="flex items-center justify-center gap-3 sm:gap-6 pt-1 text-xs text-slate-600 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 font-semibold bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
               <ShieldCheck size={14} className="text-emerald-600" /> 100% Transparency Compliant
             </span>
-            <span className="inline-flex items-center gap-1.5 font-semibold bg-white/80 px-3 py-1 rounded-full border border-slate-200/80 shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 font-semibold bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
               <TrendingUp size={14} className="text-[#00a7b5]" /> Weekly Live Calibration
             </span>
-            <span className="inline-flex items-center gap-1.5 font-semibold bg-white/80 px-3 py-1 rounded-full border border-slate-200/80 shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 font-semibold bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
               <Building2 size={14} className="text-indigo-600" /> 500+ Verified US Tech Teams
             </span>
           </div>
         </div>
 
         {/* ── Interactive Role / Seniority / Location Controller ── */}
-        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-xl shadow-slate-900/5 space-y-5">
+        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 flex-wrap gap-2">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
               <SlidersHorizontal size={14} className="text-[#00a7b5]" />
@@ -257,7 +300,7 @@ export default function SalaryCalculatorPage() {
           </div>
 
           {/* Quick Level Pills for 1-Click Tap */}
-          <div className="flex items-center gap-2 pt-2 overflow-x-auto pb-1 text-xs">
+          <div className="flex items-center gap-2 pt-1 overflow-x-auto pb-1 text-xs">
             <span className="text-slate-400 font-semibold shrink-0">Quick Select:</span>
             {LEVELS.map((lvl) => {
               const isActive = selectedLevel === lvl.id;
@@ -265,13 +308,13 @@ export default function SalaryCalculatorPage() {
                 <button
                   key={lvl.id}
                   onClick={() => setSelectedLevel(lvl.id)}
-                  className={`px-3 py-1.5 rounded-full font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
                     isActive
-                      ? 'bg-slate-900 text-white shadow-sm ring-2 ring-[#00a7b5]'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 border border-slate-200/60'
+                      ? 'bg-[#00a7b5] text-white shadow-sm ring-2 ring-[#00a7b5]/30'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 border border-slate-200/70'
                   }`}
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#00a7b5]' : 'bg-slate-400'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-white' : 'bg-slate-400'}`} />
                   <span>{lvl.badge} &bull; {lvl.name}</span>
                 </button>
               );
@@ -279,193 +322,271 @@ export default function SalaryCalculatorPage() {
           </div>
         </div>
 
-        {/* ── Key Metrics Cards (Modern High-Impact Aesthetic) ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* ── All-Light Premium FinTech Metric Cards (Clean, High-Contrast & Beautiful) ── */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
 
-          {/* Total Comp (Hero Card in Slate-Dark & Teal) */}
-          <div className="relative overflow-hidden rounded-3xl p-6 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 text-white border border-slate-800 shadow-xl shadow-slate-950/20 flex flex-col justify-between group hover:border-slate-700 transition-all">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[#00a7b5]/20 rounded-full blur-2xl pointer-events-none" />
+          {/* 1. Total Comp Card (Light Teal Highlight Card) */}
+          <div className="bg-gradient-to-b from-[#e6f7f8] via-white to-white rounded-3xl p-6 border-2 border-[#00a7b5]/40 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between text-xs font-mono font-bold mb-3">
-                <span className="text-[#34e2e4] flex items-center gap-1.5">
-                  <Flame size={14} className="text-[#34e2e4]" /> ESTIMATED TC
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-[#008b97] text-xs">
+                  <Flame size={14} className="text-[#00a7b5]" /> Estimated Total Comp
                 </span>
-                <span className="bg-[#00a7b5]/20 text-[#34e2e4] px-2 py-0.5 rounded-full text-[10px] border border-[#00a7b5]/30">
-                  Annual Total
+                <span className="bg-[#00a7b5] text-white px-2 py-0.5 rounded-full text-[10px] font-mono font-bold shadow-2xs">
+                  Annual
                 </span>
               </div>
-              <div className="text-4xl sm:text-5xl font-black font-mono tracking-tight text-white flex items-baseline gap-1">
+              <div className="text-4xl sm:text-5xl font-black font-mono tracking-tight text-slate-900 mt-1">
                 ${Math.round(totalComp / 1000)}k
               </div>
-              <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                Total Compensation (Base + Equity Grant + Target Bonus)
+              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+                Total annual package across base salary, equity, and target bonuses.
               </p>
             </div>
-            <div className="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-              <span>YoY Market Demand:</span>
-              <span className="font-bold text-emerald-400 font-mono bg-emerald-950/60 border border-emerald-800/80 px-2 py-0.5 rounded-md">
+            <div className="mt-5 pt-3.5 border-t border-[#00a7b5]/20 flex items-center justify-between text-xs text-slate-600">
+              <span className="font-medium text-[11px]">YoY Market Demand:</span>
+              <span className="font-extrabold text-[#008b97] font-mono bg-[#00a7b5]/10 border border-[#00a7b5]/30 px-2 py-0.5 rounded-lg text-xs">
                 {data.growthRate}
               </span>
             </div>
           </div>
 
-          {/* Median Base Salary */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          {/* 2. Base Salary Card */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-                  Median Base Salary
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-slate-600 text-xs">
+                  <DollarSign size={14} className="text-[#00a7b5]" /> Median Base Salary
                 </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-[#00a7b5]" />
+                <span className="bg-[#00a7b5]/10 text-[#008b97] font-mono font-bold px-2 py-0.5 rounded-full text-[10px] border border-[#00a7b5]/20">
+                  {basePct}% of TC
+                </span>
               </div>
-              <div className="text-3xl sm:text-4xl font-extrabold font-mono text-slate-900 tracking-tight">
-                ${Math.round(baseMedian / 1000)}k <span className="text-xs font-medium text-slate-400 font-sans">/yr</span>
+              <div className="text-3xl sm:text-4xl font-black font-mono text-slate-900 tracking-tight mt-1">
+                ${Math.round(baseMedian / 1000)}k <span className="text-xs font-semibold text-slate-400 font-sans">/yr</span>
               </div>
               <div className="text-xs text-slate-500 mt-2">
-                Typical Band: <strong className="text-slate-800 font-mono">${Math.round(baseMin / 1000)}k &ndash; ${Math.round(baseMax / 1000)}k</strong>
+                Disclosed Band: <strong className="text-slate-800 font-mono font-bold">${Math.round(baseMin / 1000)}k &ndash; ${Math.round(baseMax / 1000)}k</strong>
               </div>
             </div>
-            <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Share of Total:</span>
-              <span className="font-bold text-[#008b97] font-mono bg-[#00a7b5]/10 px-2 py-0.5 rounded-md">{basePct}%</span>
+            <div className="mt-5 pt-3.5 border-t border-slate-100">
+              <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
+                <span>Base Component:</span>
+                <span className="font-mono font-bold text-[#008b97]">{basePct}%</span>
+              </div>
+              <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div style={{ width: `${basePct}%` }} className="h-full bg-[#00a7b5] rounded-full" />
+              </div>
             </div>
           </div>
 
-          {/* Annual Stock / Equity */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          {/* 3. Annual Stock / Equity Card */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-                  Annual Stock / RSUs
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-slate-600 text-xs">
+                  <Award size={14} className="text-indigo-500" /> Annual Stock / RSUs
                 </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
+                <span className="bg-indigo-50 text-indigo-700 font-mono font-bold px-2 py-0.5 rounded-full text-[10px] border border-indigo-200">
+                  {equityPct}% of TC
+                </span>
               </div>
-              <div className="text-3xl sm:text-4xl font-extrabold font-mono text-indigo-600 tracking-tight">
-                ${Math.round(equityAvg / 1000)}k <span className="text-xs font-medium text-slate-400 font-sans">/yr</span>
+              <div className="text-3xl sm:text-4xl font-black font-mono text-indigo-600 tracking-tight mt-1">
+                ${Math.round(equityAvg / 1000)}k <span className="text-xs font-semibold text-slate-400 font-sans">/yr</span>
               </div>
               <div className="text-xs text-slate-500 mt-2">
-                Startup equity or public RSU grant (4-yr vest, 1-yr cliff)
+                Typical Grant: 4-yr vest with standard 1-yr cliff
               </div>
             </div>
-            <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Share of Total:</span>
-              <span className="font-bold text-indigo-600 font-mono bg-indigo-50 px-2 py-0.5 rounded-md">{equityPct}%</span>
+            <div className="mt-5 pt-3.5 border-t border-slate-100">
+              <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
+                <span>Equity Component:</span>
+                <span className="font-mono font-bold text-indigo-600">{equityPct}%</span>
+              </div>
+              <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div style={{ width: `${equityPct}%` }} className="h-full bg-indigo-500 rounded-full" />
+              </div>
             </div>
           </div>
 
-          {/* Target Annual Bonus */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          {/* 4. Target Annual Bonus Card */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-                  Target Cash Bonus
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-slate-600 text-xs">
+                  <TrendingUp size={14} className="text-emerald-500" /> Target Annual Bonus
                 </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                <span className="bg-emerald-50 text-emerald-700 font-mono font-bold px-2 py-0.5 rounded-full text-[10px] border border-emerald-200">
+                  {bonusPct}% of TC
+                </span>
               </div>
-              <div className="text-3xl sm:text-4xl font-extrabold font-mono text-emerald-600 tracking-tight">
-                ${Math.round(annualBonus / 1000)}k <span className="text-xs font-medium text-slate-400 font-sans">/yr</span>
+              <div className="text-3xl sm:text-4xl font-black font-mono text-emerald-600 tracking-tight mt-1">
+                ${Math.round(annualBonus / 1000)}k <span className="text-xs font-semibold text-slate-400 font-sans">/yr</span>
               </div>
               <div className="text-xs text-slate-500 mt-2">
-                Based on standard {Math.round(data.bonusRate * 100)}% target incentive structure
+                Based on {Math.round(data.bonusRate * 100)}% standard company target rate
               </div>
             </div>
-            <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Share of Total:</span>
-              <span className="font-bold text-emerald-600 font-mono bg-emerald-50 px-2 py-0.5 rounded-md">{bonusPct}%</span>
+            <div className="mt-5 pt-3.5 border-t border-slate-100">
+              <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
+                <span>Bonus Component:</span>
+                <span className="font-mono font-bold text-emerald-600">{bonusPct}%</span>
+              </div>
+              <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div style={{ width: `${bonusPct}%` }} className="h-full bg-emerald-500 rounded-full" />
+              </div>
             </div>
           </div>
 
         </div>
 
-        {/* ── Interactive Visual Data Section (Charts & Progression) ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* ── Interactive Offer Evaluator Tool (NEW: "Check Your Offer" Feature) ── */}
+        <div className="bg-gradient-to-r from-blue-50/70 via-white to-[#e6f7f8]/60 rounded-3xl p-6 sm:p-7 border border-[#b2e9ec] shadow-xs">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#008b97]">
+                <Scale size={15} />
+                <span>Interactive Offer Benchmark Check</span>
+              </div>
+              <h3 className="text-lg font-black text-slate-900">
+                Have an active offer or current salary? Compare against the market
+              </h3>
+              <p className="text-xs text-slate-500">
+                See how your total compensation stacks up against California &amp; NYC peer percentiles.
+              </p>
+            </div>
 
-          {/* Left: Total Comp Breakdown Visualizer (Stacked Distribution Bar) */}
-          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm flex flex-col justify-between space-y-6">
-            <div>
-              <div className="flex items-center justify-between pb-3 mb-5 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
+              <div className="relative w-full sm:w-56">
+                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-mono font-bold text-sm">
+                  $
+                </span>
+                <input
+                  type="number"
+                  step="5000"
+                  value={userOffer}
+                  onChange={(e) => setUserOffer(e.target.value)}
+                  placeholder="200000"
+                  className="w-full bg-white border border-slate-300 rounded-2xl pl-8 pr-4 py-2.5 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-[#00a7b5] focus:ring-4 focus:ring-[#00a7b5]/15 shadow-2xs"
+                />
+              </div>
+
+              <div className={`px-4 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2 border whitespace-nowrap shadow-2xs ${
+                isCompetitive
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-amber-50 border-amber-200 text-amber-800'
+              }`}>
+                {isCompetitive ? <Check size={16} className="text-emerald-600" /> : <Info size={16} className="text-amber-600" />}
+                <span>
+                  {offerPctDiff >= 0 ? `+${offerPctDiff}% Above Median` : `${offerPctDiff}% Below Median`}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Visual Data Analytics Section (Recharts Charts) ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+          {/* Left Column: Donut Breakdown + Top Employers */}
+          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm flex flex-col justify-between space-y-6">
+            <div className="space-y-5">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                  <PieChart size={18} className="text-[#00a7b5]" />
-                  <span>Compensation Distribution</span>
+                  <PieChartIcon size={18} className="text-[#00a7b5]" />
+                  <span>Compensation Breakdown</span>
                 </h3>
                 <span className="text-xs font-bold text-[#008b97] bg-[#00a7b5]/10 px-2.5 py-1 rounded-full border border-[#00a7b5]/20 font-mono">
                   {hub.tag}
                 </span>
               </div>
 
-              {/* Stacked Percentage Bar */}
-              <div className="space-y-4 mb-6">
-                <div className="w-full h-11 rounded-2xl bg-slate-100 flex overflow-hidden p-1.5 gap-1.5 shadow-inner border border-slate-200/60">
-                  <div
-                    style={{ width: `${basePct}%` }}
-                    className="h-full bg-[#00a7b5] rounded-xl flex items-center justify-center text-xs font-black text-white transition-all duration-500 shadow-sm min-w-[42px]"
-                    title={`Base Salary: ${basePct}% ($${Math.round(baseMedian / 1000)}k)`}
-                  >
-                    <span>{basePct}%</span>
+              {/* Recharts Interactive Donut Chart */}
+              <div className="h-56 w-full relative">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Tooltip
+                      formatter={(val: any, name: any) => [`$${Math.round(Number(val) / 1000)}k/yr`, name]}
+                      contentStyle={{
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '12px',
+                        color: '#0f172a',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.08)'
+                      }}
+                      itemStyle={{ color: '#0f172a' }}
+                    />
+                    <Pie
+                      data={pieData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={55}
+                      outerRadius={80}
+                      paddingAngle={4}
+                      dataKey="value"
+                    >
+                      {pieData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} stroke="transparent" />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+
+                {/* Donut Inner Label */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Comp</span>
+                  <span className="text-xl font-black font-mono text-slate-900">${Math.round(totalComp / 1000)}k</span>
+                </div>
+              </div>
+
+              {/* High-Contrast Legend Breakdown Badges */}
+              <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                <div className="p-2.5 rounded-2xl bg-[#00a7b5]/10 border border-[#00a7b5]/25 flex flex-col justify-between">
+                  <div className="flex items-center justify-center gap-1 text-[11px] font-extrabold uppercase text-[#008b97]">
+                    <span className="w-2 h-2 rounded-full bg-[#00a7b5]" />
+                    <span>Base Pay</span>
                   </div>
-                  <div
-                    style={{ width: `${equityPct}%` }}
-                    className="h-full bg-indigo-500 rounded-xl flex items-center justify-center text-xs font-black text-white transition-all duration-500 shadow-sm min-w-[38px]"
-                    title={`Equity / RSUs: ${equityPct}% ($${Math.round(equityAvg / 1000)}k)`}
-                  >
-                    <span>{equityPct}%</span>
+                  <div className="text-base font-black text-slate-900 font-mono mt-0.5">
+                    {basePct}%
                   </div>
-                  <div
-                    style={{ width: `${bonusPct}%` }}
-                    className="h-full bg-emerald-500 rounded-xl flex items-center justify-center text-xs font-black text-white transition-all duration-500 shadow-sm min-w-[34px]"
-                    title={`Target Bonus: ${bonusPct}% ($${Math.round(annualBonus / 1000)}k)`}
-                  >
-                    <span>{bonusPct}%</span>
-                  </div>
+                  <span className="text-[11px] font-mono text-slate-500 font-bold">${Math.round(baseMedian / 1000)}k/yr</span>
                 </div>
 
-                {/* Clear Percentage Breakdown Badges */}
-                <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
-                  <div className="p-2.5 rounded-2xl bg-[#00a7b5]/10 border border-[#00a7b5]/25 flex flex-col justify-between">
-                    <div className="flex items-center justify-center gap-1.5 text-[11px] font-extrabold uppercase text-[#008b97]">
-                      <span className="w-2 h-2 rounded-full bg-[#00a7b5]" />
-                      <span>Base Pay</span>
-                    </div>
-                    <div className="text-base font-black text-slate-900 font-mono mt-0.5">
-                      {basePct}%
-                    </div>
-                    <span className="text-[11px] font-mono text-slate-500 font-bold">${Math.round(baseMedian / 1000)}k/yr</span>
+                <div className="p-2.5 rounded-2xl bg-indigo-50/80 border border-indigo-200 flex flex-col justify-between">
+                  <div className="flex items-center justify-center gap-1 text-[11px] font-extrabold uppercase text-indigo-700">
+                    <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                    <span>Equity</span>
                   </div>
+                  <div className="text-base font-black text-indigo-700 font-mono mt-0.5">
+                    {equityPct}%
+                  </div>
+                  <span className="text-[11px] font-mono text-slate-500 font-bold">${Math.round(equityAvg / 1000)}k/yr</span>
+                </div>
 
-                  <div className="p-2.5 rounded-2xl bg-indigo-50/80 border border-indigo-200 flex flex-col justify-between">
-                    <div className="flex items-center justify-center gap-1.5 text-[11px] font-extrabold uppercase text-indigo-700">
-                      <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                      <span>Equity / RSUs</span>
-                    </div>
-                    <div className="text-base font-black text-indigo-700 font-mono mt-0.5">
-                      {equityPct}%
-                    </div>
-                    <span className="text-[11px] font-mono text-slate-500 font-bold">${Math.round(equityAvg / 1000)}k/yr</span>
+                <div className="p-2.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex flex-col justify-between">
+                  <div className="flex items-center justify-center gap-1 text-[11px] font-extrabold uppercase text-emerald-700">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span>Bonus</span>
                   </div>
-
-                  <div className="p-2.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex flex-col justify-between">
-                    <div className="flex items-center justify-center gap-1.5 text-[11px] font-extrabold uppercase text-emerald-700">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span>Target Bonus</span>
-                    </div>
-                    <div className="text-base font-black text-emerald-700 font-mono mt-0.5">
-                      {bonusPct}%
-                    </div>
-                    <span className="text-[11px] font-mono text-slate-500 font-bold">${Math.round(annualBonus / 1000)}k/yr</span>
+                  <div className="text-base font-black text-emerald-700 font-mono mt-0.5">
+                    {bonusPct}%
                   </div>
+                  <span className="text-[11px] font-mono text-slate-500 font-bold">${Math.round(annualBonus / 1000)}k/yr</span>
                 </div>
               </div>
 
               {/* Verified Sample Companies Hiring at this Level */}
-              <div className="space-y-2.5">
+              <div className="space-y-2 pt-1">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
                   Representative US Tech Employers at this Tier:
                 </span>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {data.sampleCompanies.map((comp) => (
                     <span
                       key={comp}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200/70 border border-slate-200 text-xs font-bold text-slate-800 transition-colors"
                     >
                       <Building2 size={12} className="text-slate-400" />
                       {comp}
@@ -483,91 +604,161 @@ export default function SalaryCalculatorPage() {
             </div>
           </div>
 
-          {/* Right: Interactive Level Progression Visual Bar Chart */}
-          <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm flex flex-col justify-between space-y-6">
-            <div>
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 flex-wrap gap-2">
-                <div>
-                  <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                    <BarChart3 size={18} className="text-[#00a7b5]" />
-                    <span>Career Level Trajectory (L3 &rarr; L6)</span>
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">Click or hover any tier to inspect total compensation growth</p>
-                </div>
-                <span className="text-xs font-bold text-[#008b97] bg-[#00a7b5]/10 px-3 py-1 rounded-full border border-[#00a7b5]/20">
-                  {selectedRole}
-                </span>
-              </div>
+          {/* Right Column: 2 Stacked Recharts Visual Bar Charts */}
+          <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm flex flex-col justify-between space-y-6">
+            <div className="space-y-6">
 
-              {/* Interactive Level Progression Bars */}
-              <div className="space-y-3.5 pt-1">
-                {levelComparison.map((item) => {
-                  const widthPct = Math.round((item.tc / maxChartVal) * 100);
-                  const isCur = item.isSelected;
-                  return (
-                    <div
-                      key={item.id}
-                      onClick={() => setSelectedLevel(item.id)}
-                      onMouseEnter={() => setHoveredLevel(item.id)}
-                      onMouseLeave={() => setHoveredLevel(null)}
-                      className={`p-4 rounded-2xl border transition-all cursor-pointer ${
-                        isCur
-                          ? 'bg-gradient-to-r from-[#00a7b5]/10 via-[#00a7b5]/5 to-transparent border-[#00a7b5] ring-2 ring-[#00a7b5]/30 shadow-sm'
-                          : 'bg-white hover:bg-slate-50 border-slate-200 hover:border-slate-300'
+              {/* Chart 1: Seniority Level Progression Bar Chart (L3 to L6 Stacked) */}
+              <div>
+                <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-100 flex-wrap gap-2">
+                  <div>
+                    <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
+                      <BarChart3 size={18} className="text-[#00a7b5]" />
+                      <span>Career Level Trajectory (L3 &rarr; L6)</span>
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">Click any bar to switch seniority tier &amp; inspect compensation growth</p>
+                  </div>
+                  <span className="text-xs font-bold text-[#008b97] bg-[#00a7b5]/10 px-3 py-1 rounded-full border border-[#00a7b5]/20 font-mono">
+                    {selectedRole}
+                  </span>
+                </div>
+
+                <div className="h-52 w-full pt-1">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={levelProgressionData}
+                      layout="vertical"
+                      margin={{ top: 5, right: 30, left: 10, bottom: 5 }}
+                      onClick={(e: any) => {
+                        if (e?.activePayload?.[0]?.payload?.id) {
+                          setSelectedLevel(e.activePayload[0].payload.id);
+                        }
+                      }}
+                    >
+                      <XAxis
+                        type="number"
+                        domain={[0, 'dataMax + 40']}
+                        tickFormatter={(val) => `$${val}k`}
+                        tick={{ fill: '#64748b', fontSize: 11 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        type="category"
+                        dataKey="id"
+                        tick={{ fill: '#0f172a', fontWeight: 'bold', fontSize: 12 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <Tooltip
+                        cursor={{ fill: 'rgba(0, 167, 181, 0.08)' }}
+                        formatter={(val: any, name: any) => [`$${val}k`, name === 'base' ? 'Base Salary' : name === 'equity' ? 'Equity' : 'Bonus']}
+                        labelFormatter={(id) => {
+                          const lvl = LEVELS.find((l) => l.id === id);
+                          return lvl ? `${lvl.badge} - ${lvl.name} (${lvl.years})` : String(id);
+                        }}
+                        contentStyle={{
+                          backgroundColor: '#ffffff',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '12px',
+                          color: '#0f172a',
+                          fontSize: '12px',
+                          fontWeight: 'bold',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.08)'
+                        }}
+                      />
+                      <Bar dataKey="base" stackId="a" fill="#00a7b5" radius={[0, 0, 0, 0]} barSize={20} />
+                      <Bar dataKey="equity" stackId="a" fill="#6366f1" radius={[0, 0, 0, 0]} barSize={20} />
+                      <Bar dataKey="bonus" stackId="a" fill="#10b981" radius={[0, 8, 8, 0]} barSize={20} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                {/* Level Select Pill Quick Row */}
+                <div className="grid grid-cols-4 gap-2 pt-2 text-xs">
+                  {levelProgressionData.map((lvl) => (
+                    <button
+                      key={lvl.id}
+                      onClick={() => setSelectedLevel(lvl.id)}
+                      className={`p-2 rounded-xl text-center transition-all cursor-pointer border ${
+                        lvl.isSelected
+                          ? 'bg-[#00a7b5]/10 border-[#00a7b5] text-[#008b97] font-bold shadow-xs'
+                          : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
                       }`}
                     >
-                      <div className="flex items-center justify-between text-xs mb-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono font-black text-xs transition-colors ${
-                            isCur ? 'bg-[#00a7b5] text-white shadow-sm' : 'bg-slate-100 text-slate-700'
-                          }`}>
-                            {item.badge}
-                          </span>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-extrabold text-slate-900 text-sm">{item.name}</span>
-                              <span className="text-[11px] text-slate-500 font-medium">({item.years})</span>
-                              {isCur && (
-                                <span className="text-[10px] font-black uppercase text-[#008b97] bg-[#00a7b5]/15 px-2 py-0.5 rounded-full border border-[#00a7b5]/30">
-                                  Selected
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[11px] text-slate-500 hidden sm:block">{item.desc}</span>
-                          </div>
-                        </div>
-
-                        <div className="text-right font-mono">
-                          <div className="text-base font-black text-slate-900 tracking-tight">
-                            ${Math.round(item.tc / 1000)}k <span className="text-[11px] font-normal text-slate-500 font-sans">TC</span>
-                          </div>
-                          <div className="text-[11px] text-slate-500">
-                            Base: ${Math.round(item.base / 1000)}k &bull; Eq: ${Math.round(item.equity / 1000)}k
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Visual Gradient Bar Fill */}
-                      <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5">
-                        <div
-                          style={{ width: `${widthPct}%` }}
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            isCur
-                              ? 'bg-gradient-to-r from-[#00a7b5] to-blue-600 shadow-sm'
-                              : 'bg-slate-300'
-                          }`}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+                      <div className="font-extrabold">{lvl.badge}</div>
+                      <div className="font-mono text-[11px] text-slate-900 font-bold">${lvl.total}k TC</div>
+                    </button>
+                  ))}
+                </div>
               </div>
+
+              {/* Chart 2: US Metro Hub Comparative Bar Chart */}
+              <div className="pt-3 border-t border-slate-100">
+                <div className="flex items-center justify-between pb-2 mb-2">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                    <Compass size={15} className="text-[#00a7b5]" />
+                    <span>US Metro Total Comp Benchmark ({selectedLevel} Tier)</span>
+                  </div>
+                  <span className="text-[10px] text-slate-400 font-mono">Click bar to select hub</span>
+                </div>
+
+                <div className="h-44 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={metroComparisonData}
+                      margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
+                      onClick={(e: any) => {
+                        if (e?.activePayload?.[0]?.payload?.id) {
+                          setSelectedHub(e.activePayload[0].payload.id);
+                        }
+                      }}
+                    >
+                      <XAxis
+                        dataKey="name"
+                        tick={{ fill: '#475569', fontSize: 11, fontWeight: 'bold' }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        tickFormatter={(val) => `$${val}k`}
+                        tick={{ fill: '#64748b', fontSize: 10 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <Tooltip
+                        cursor={{ fill: 'rgba(0, 167, 181, 0.08)' }}
+                        formatter={(val: any) => [`$${val}k TC`, 'Estimated Annual Total']}
+                        contentStyle={{
+                          backgroundColor: '#ffffff',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '12px',
+                          color: '#0f172a',
+                          fontSize: '12px',
+                          fontWeight: 'bold',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.08)'
+                        }}
+                      />
+                      <Bar dataKey="tc" radius={[6, 6, 0, 0]} barSize={26}>
+                        {metroComparisonData.map((entry) => (
+                          <Cell
+                            key={`metro-${entry.id}`}
+                            fill={entry.isActive ? '#00a7b5' : '#cbd5e1'}
+                            className="cursor-pointer transition-colors hover:opacity-85"
+                          />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
             </div>
 
             {/* In-Demand High-Value Skills */}
             <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="space-y-1.5">
-                <span className="font-extrabold text-slate-800 block">High-Value Skills for {activeLevelId} Tier:</span>
+                <span className="font-extrabold text-slate-800 block">High-Value Skills for {selectedLevel} Tier:</span>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {data.skills.map((skill) => (
                     <span
@@ -592,18 +783,19 @@ export default function SalaryCalculatorPage() {
 
         </div>
 
-        {/* ── Direct Application CTA Strip ── */}
-        <div className="relative overflow-hidden rounded-3xl p-6 sm:p-10 bg-slate-900 border border-slate-800 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#00a7b5]/15 rounded-full blur-3xl pointer-events-none" />
-          
+        {/* ── Head-to-Head Company Comp, Tax Simulator, Vesting Curve, and Submission Suite ── */}
+        <SalaryCompareSimulator />
+
+        {/* ── Direct Application CTA Strip (Light Teal Glow Banner) ── */}
+        <div className="relative overflow-hidden rounded-3xl p-6 sm:p-10 bg-gradient-to-r from-[#e6f7f8] via-white to-[#edf7f8] border border-[#b2e9ec] text-slate-900 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
           <div className="space-y-2 text-center md:text-left z-10">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#34e2e4] uppercase tracking-wider bg-[#00a7b5]/10 px-3 py-1 rounded-full border border-[#00a7b5]/30">
-              <Sparkles size={14} /> Direct to Engineering Managers
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#008b97] uppercase tracking-wider bg-white px-3 py-1 rounded-full border border-[#00a7b5]/30 shadow-2xs">
+              <Sparkles size={14} className="text-[#00a7b5]" /> Direct to Engineering Managers
             </div>
-            <h3 className="text-2xl sm:text-3xl font-black tracking-tight">
+            <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
               Ready to land a {selectedRole} role in {hub.tag}?
             </h3>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 max-w-xl leading-relaxed">
               Skip third-party agency recruiters. Connect directly with hiring teams publishing verified salary disclosures in compliance with California SB 1162 and New York City Local Law 59.
             </p>
           </div>
@@ -611,7 +803,7 @@ export default function SalaryCalculatorPage() {
           <div className="flex items-center gap-3 shrink-0 z-10 w-full md:w-auto">
             <Link
               to={`/jobs?keyword=${encodeURIComponent(selectedRole)}`}
-              className="w-full md:w-auto text-center px-7 py-3.5 rounded-full bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-[#00a7b5]/25 hover:shadow-xl hover:scale-105"
+              className="w-full md:w-auto text-center px-7 py-3.5 rounded-full bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#00a7b5]/25 hover:shadow-lg hover:scale-105"
             >
               Browse Verified {selectedRole} Roles
             </Link>

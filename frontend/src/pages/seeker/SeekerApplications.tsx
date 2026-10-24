@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, ExternalLink, Loader2, MessageSquare } from 'lucide-react';
@@ -140,7 +141,7 @@ export default function SeekerApplications() {
                       <span className="job-badge badge-primary" style={{ fontSize: '0.75rem' }}>{formatStatus(app.job.jobType)}</span>
                     </td>
                     <td style={{ padding: '0.875rem 0.5rem', color: '#6c757d', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>
-                       {new Date(app.createdAt).toLocaleDateString()}
+                       {formatDate(app.createdAt)}
                     </td>
                     <td style={{ padding: '0.875rem 0.5rem' }}>
                       <span style={{ fontSize: '0.75rem', fontWeight: 600, color: getStatusColor(app.status), background: getStatusColor(app.status) + '20', padding: '3px 10px', borderRadius: 9999, whiteSpace: 'nowrap' }}>

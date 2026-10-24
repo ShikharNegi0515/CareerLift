@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Eye, Loader2, X, AlertCircle, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -100,7 +101,7 @@ export default function AdminBlog() {
   const statusBg: Record<string, string> = { published: '#d1e7dd', draft: '#e9ecef', archived: '#e9ecef' };
 
   const blogMeta = deleteTarget
-    ? [`By ${deleteTarget.authorName || 'Admin'}`, deleteTarget.category || 'General', `${deleteTarget.views || 0} views`, new Date(deleteTarget.createdAt).toLocaleDateString()].join('  ·  ')
+    ? [`By ${deleteTarget.authorName || 'Admin'}`, deleteTarget.category || 'General', `${deleteTarget.views || 0} views`, formatDate(deleteTarget.createdAt)].join('  ·  ')
     : '';
 
   return (
@@ -174,7 +175,7 @@ export default function AdminBlog() {
                     <td style={{ padding: '0.875rem 0.5rem', fontWeight: 600, color: '#212529' }}>
                       <div>{p.title}</div>
                       <div style={{ fontSize: '0.75rem', color: '#6c757d', fontWeight: 400 }}>
-                        By {p.authorName || 'Admin'} · {new Date(p.createdAt).toLocaleDateString()}
+                        By {p.authorName || 'Admin'} · {formatDate(p.createdAt)}
                       </div>
                     </td>
                     <td style={{ padding: '0.875rem 0.5rem', color: '#495057' }}>{p.category || 'General'}</td>

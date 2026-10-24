@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Building2, Trash2, Loader2, ExternalLink, MapPin, Clock } from 'lucide-react';
@@ -77,7 +78,7 @@ export default function AdminJobs() {
     ? [
         deleteTarget.company?.name,
         (deleteTarget as any).location,
-        new Date(deleteTarget.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+        formatDate(deleteTarget.createdAt),
         deleteTarget.status,
       ].filter(Boolean).join('  ·  ')
     : '';
@@ -177,7 +178,7 @@ export default function AdminJobs() {
                     </span>
                   </td>
                   <td style={{ padding: '0.875rem 0.5rem', color: '#6c757d', fontSize: '0.8125rem' }}>
-                    {new Date(j.createdAt).toLocaleDateString()}
+                    {formatDate(j.createdAt)}
                   </td>
                   <td style={{ padding: '0.875rem 0.5rem' }}>
                     <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>

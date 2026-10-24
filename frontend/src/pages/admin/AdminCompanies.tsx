@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Building2, CheckCircle, XCircle, Eye, Trash2, Loader2, AlertCircle, ExternalLink } from 'lucide-react';
@@ -192,7 +193,7 @@ export default function AdminCompanies() {
                         </button>
                       </td>
                       <td style={{ padding: '0.875rem 0.5rem', color: '#6c757d', fontSize: '0.8125rem' }}>
-                        {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—'}
+                        {c.createdAt ? formatDate(c.createdAt) : '—'}
                       </td>
                       <td style={{ padding: '0.875rem 0.5rem' }}>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>

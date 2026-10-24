@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/api/client';
+import { formatDate } from '@/utils/date';
 import {
   Mail,
   Send,
@@ -434,11 +435,7 @@ export default function AdminRecruiterInvites() {
                     </td>
 
                     <td className="py-3.5 px-4 text-xs text-slate-500">
-                      {new Date(inv.sentAt).toLocaleDateString(undefined, {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
+                      {formatDate(inv.sentAt)}
                     </td>
 
                     <td className="py-3.5 px-4 text-right">

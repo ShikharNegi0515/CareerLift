@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, MapPin, Building2, DollarSign, Clock, Trash2, ArrowRight, Search, Loader2 } from 'lucide-react';
@@ -86,13 +87,13 @@ export default function SeekerSavedJobs() {
                     <span className="job-meta-item"><Building2 size={13} /> {saved.job.company?.name || 'Company'}</span>
                     <span className="job-meta-item"><MapPin size={13} /> {saved.job.location}</span>
                     <span className="job-meta-item"><DollarSign size={13} /> {saved.job.salaryMin ? `$${saved.job.salaryMin/1000}k` : 'Not specified'}</span>
-                    <span className="job-meta-item"><Clock size={13} /> Saved {new Date(saved.createdAt).toLocaleDateString()}</span>
+                    <span className="job-meta-item"><Clock size={13} /> Saved {formatDate(saved.createdAt)}</span>
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
                     <span className="job-badge badge-primary">{formatStatus(saved.job.jobType)}</span>
                     <span className="job-badge badge-success">{formatStatus(saved.job.workMode)}</span>
                     {saved.job.applicationDeadline && (
-                        <span className="job-badge badge-warning">Deadline: {new Date(saved.job.applicationDeadline).toLocaleDateString()}</span>
+                        <span className="job-badge badge-warning">Deadline: {formatDate(saved.job.applicationDeadline)}</span>
                     )}
                   </div>
                 </div>

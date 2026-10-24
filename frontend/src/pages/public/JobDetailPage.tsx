@@ -9,6 +9,7 @@ import api from '@/api/client';
 import { useAuth } from '@/store/auth';
 import type { Resume } from '@/types';
 import { formatTimeAgo, formatUSTime } from '@/utils/date';
+import AtsResumeScanner from '@/components/ats/AtsResumeScanner';
 
 // Fallback mock job data if the job isn't found in the database
 const defaultMockJob = {
@@ -151,7 +152,7 @@ export default function JobDetailPage() {
             salaryMax: raw.salaryMax || 140000,
             postedAt: formatTimeAgo(raw.createdAt),
             postedAtUSTime: formatUSTime(raw.createdAt),
-            deadline: raw.applicationDeadline ? new Date(raw.applicationDeadline).toLocaleDateString() : 'Open until filled',
+            deadline: raw.applicationDeadline ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(raw.applicationDeadline)) : 'Open until filled',
             category: raw.category?.name || 'Technology',
             description: raw.description || defaultMockJob.description,
             responsibilities: parseList(raw.responsibilities).length > 0 ? parseList(raw.responsibilities) : defaultMockJob.responsibilities,
@@ -557,6 +558,13 @@ export default function JobDetailPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Enterprise ATS Resume Scanner & Google XYZ Formula Optimizer */}
+              <AtsResumeScanner
+                jobTitle={job.title}
+                jobSkills={job.skills || []}
+                jobDescription={job.description}
+              />
             </div>
 
             {/* Sidebar */}
@@ -736,7 +744,7 @@ export default function JobDetailPage() {
                               {r.fileName}
                             </div>
                             <span style={{ fontSize: '0.75rem', color: '#6c757d' }}>
-                              {(r.fileSize / 1024).toFixed(0)} KB · Uploaded {new Date(r.createdAt).toLocaleDateString()}
+                              {(r.fileSize / 1024).toFixed(0)} KB · Uploaded {new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(r.createdAt))}
                             </span>
                           </div>
                           {r.isDefault && (

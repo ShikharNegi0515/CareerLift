@@ -175,10 +175,12 @@ export class ConversationsService {
     });
     const saved = await this.interviewRepo.save(interview);
 
-    // Notify seeker
+    // Notify seeker (US Eastern timezone)
     const dateStr = new Date(data.scheduledAt).toLocaleString('en-US', {
+      timeZone: 'America/New_York',
       weekday: 'short', month: 'short', day: 'numeric',
       hour: '2-digit', minute: '2-digit',
+      timeZoneName: 'short',
     });
     await this.notificationsService.create({
       userId: conv.seekerId,

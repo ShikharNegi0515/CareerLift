@@ -354,7 +354,7 @@ export default function NotificationBell() {
                       </Link>
                     )}
                     <div style={{ fontSize: '0.6875rem', color: '#adb5bd', marginTop: 4 }}>
-                      {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(n.createdAt))}
                     </div>
                   </div>
                 ))

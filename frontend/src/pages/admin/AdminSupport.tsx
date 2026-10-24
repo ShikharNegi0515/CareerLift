@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { MessageSquare, Clock, CheckCircle, Loader2, AlertCircle, X, Send } from 'lucide-react';
 import api from '@/api/client';
@@ -160,7 +161,7 @@ export default function AdminSupport() {
                     <div style={{ fontSize: '0.8125rem', color: '#6c757d', marginBottom: 4 }}>
                       From <strong>{t.name}</strong> ({t.email}) ·{' '}
                       <Clock size={12} style={{ display: 'inline', verticalAlign: 'middle' }} />{' '}
-                      {new Date(t.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      {formatDate(t.createdAt)}
                     </div>
                     <p style={{ fontSize: '0.8125rem', color: '#495057', margin: 0, lineHeight: 1.5 }}>
                       {t.message}

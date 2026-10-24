@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
@@ -120,7 +121,7 @@ export default function EmployerDashboard() {
                     <div style={{ display: 'flex', gap: '0.75rem', fontSize: '0.775rem', color: '#6c757d' }}>
                       <span><Users size={11} style={{ marginRight: 3, verticalAlign: 'middle' }} />{job.applicationCount || (job as any).applicantsCount || 0} applicants</span>
                       <span><Eye size={11} style={{ marginRight: 3, verticalAlign: 'middle' }} />{job.viewCount || (job as any).viewsCount || 0} views</span>
-                      <span><Clock size={11} style={{ marginRight: 3, verticalAlign: 'middle' }} />{new Date(job.createdAt).toLocaleDateString()}</span>
+                      <span><Clock size={11} style={{ marginRight: 3, verticalAlign: 'middle' }} />{formatDate(job.createdAt)}</span>
                     </div>
                   </div>
                   <span style={{ fontSize: '0.75rem', fontWeight: 600, color: job.status === 'published' ? '#198754' : '#6c757d', background: job.status === 'published' ? '#d1e7dd' : '#e9ecef', padding: '2px 8px', borderRadius: 9999, textTransform: 'capitalize' }}>
@@ -166,7 +167,7 @@ export default function EmployerDashboard() {
                       {a.status?.replace('_', ' ')}
                     </span>
                     <span style={{ fontSize: '0.7rem', color: '#adb5bd', display: 'block' }}>
-                      {new Date(a.createdAt).toLocaleDateString()}
+                      {formatDate(a.createdAt)}
                     </span>
                   </div>
                 </div>

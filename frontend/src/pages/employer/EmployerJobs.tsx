@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { PlusCircle, Eye, Users, Edit, Trash2, Search, Loader2 } from 'lucide-react';
@@ -105,7 +106,7 @@ export default function EmployerJobs() {
                     >
                       {job.title}
                     </Link>
-                    <p className="text-xs text-slate-400 mt-0.5">Posted: {new Date(job.createdAt).toLocaleDateString()}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">Posted: {formatDate(job.createdAt)}</p>
                   </td>
                   <td className="py-3.5 px-4">
                     <Link
@@ -127,7 +128,7 @@ export default function EmployerJobs() {
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-xs text-slate-500 font-medium">
-                    {job.applicationDeadline ? new Date(job.applicationDeadline).toLocaleDateString() : '—'}
+                    {job.applicationDeadline ? formatDate(job.applicationDeadline) : '—'}
                   </td>
                   <td className="py-3.5 px-4">
                     <span

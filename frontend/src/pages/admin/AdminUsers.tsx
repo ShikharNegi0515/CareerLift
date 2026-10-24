@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Search, Loader2 } from 'lucide-react';
 import { UserRole } from '@/types';
@@ -136,7 +137,7 @@ export default function AdminUsers() {
                     </span>
                   </td>
                   <td style={{ padding: '0.875rem 0.5rem', color: '#6c757d', fontSize: '0.8125rem' }}>
-                    {new Date(u.createdAt).toLocaleDateString()}
+                    {formatDate(u.createdAt)}
                   </td>
                   <td style={{ padding: '0.875rem 0.5rem' }}>
                     {u.role === UserRole.SUPER_ADMIN ? (

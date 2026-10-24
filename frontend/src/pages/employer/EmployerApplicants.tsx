@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
@@ -148,7 +149,7 @@ export default function EmployerApplicants() {
       `"${a.applicant?.email || ''}"`,
       `"${a.job?.title || job?.title || ''}"`,
       `"${statusLabels[a.status] || a.status}"`,
-      `"${new Date(a.createdAt).toLocaleDateString()}"`,
+      `"${formatDate(a.createdAt)}"`,
       `"${a.applicant?.seekerProfile?.phone || ''}"`,
       `"${a.resume ? 'Yes' : 'No'}"`,
     ]);
@@ -179,7 +180,7 @@ export default function EmployerApplicants() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return formatDate(dateStr);
   };
 
   if (loading) {

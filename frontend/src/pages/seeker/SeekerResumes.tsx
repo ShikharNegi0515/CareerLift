@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { FileText, Upload, Trash2, Star, Download, Eye, Plus, Loader2, AlertCircle, Sparkles, Check, CheckCircle2 } from 'lucide-react';
 import api from '@/api/client';
@@ -6,12 +7,6 @@ import type { Resume } from '@/types';
 const formatSize = (bytes: number) => {
   if (!bytes) return '0 KB';
   return `${(bytes / 1024).toFixed(0)} KB`;
-};
-
-const formatDate = (dateString: string) => {
-  if (!dateString) return '';
-  const d = new Date(dateString);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
 export default function SeekerResumes() {

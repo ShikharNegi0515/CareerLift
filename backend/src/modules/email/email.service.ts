@@ -178,9 +178,8 @@ export class EmailService {
     inviteToken: string,
     customMessage?: string | null,
   ): Promise<boolean> {
-    const inviteUrl = `${this.frontendUrl}/register?role=employer&inviteToken=${inviteToken}${
-      companyName ? `&company=${encodeURIComponent(companyName)}` : ''
-    }${email ? `&email=${encodeURIComponent(email)}` : ''}`;
+    const inviteUrl = `${this.frontendUrl}/register?role=employer&inviteToken=${inviteToken}${companyName ? `&company=${encodeURIComponent(companyName)}` : ''
+      }${email ? `&email=${encodeURIComponent(email)}` : ''}`;
 
     const html = getRecruiterInviteEmailHtml(contactName, companyName, inviteUrl, customMessage);
     return this.sendMail({
@@ -253,7 +252,75 @@ export class EmailService {
       silent: true,
     });
   }
+
+  async sendSupportTicketNotification(
+    senderName: string,
+    senderEmail: string,
+    subject: string,
+    message: string,
+    ticketId?: string,
+  ): Promise<boolean> {
+    const adminEmail = this.configService.get<string>('SMTP_USER') || this.fromAddress;
+    const now = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short', timeZoneName: 'short' });
+
+    const html = `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f6f9;font-family:Inter,-apple-system,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f9;padding:32px 16px;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+        <tr>
+          <td style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:14px 14px 0 0;padding:28px 32px;text-align:center;">
+            <div style="font-size:28px;font-weight:900;color:#fff;letter-spacing:-0.5px;">CareerLift</div>
+            <div style="color:rgba(255,255,255,0.8);font-size:13px;margin-top:4px;">Support Ticket Notification</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#ffffff;padding:32px;border-radius:0 0 14px 14px;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+            <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:12px 16px;margin-bottom:24px;font-size:13px;color:#92400e;">
+              🎫 New support ticket received at ${now}
+            </div>
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tr><td style="padding-bottom:16px;">
+                <div style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Ticket ID</div>
+                <div style="font-size:13px;color:#374151;font-family:monospace;background:#f3f4f6;padding:6px 10px;border-radius:6px;display:inline-block;">#${ticketId ? ticketId.slice(0, 8).toUpperCase() : 'PENDING'}</div>
+              </td></tr>
+              <tr><td style="padding-bottom:16px;">
+                <div style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">From</div>
+                <div style="font-size:15px;font-weight:700;color:#111827;">${senderName}</div>
+                <a href="mailto:${senderEmail}" style="font-size:13px;color:#6366f1;text-decoration:none;">${senderEmail}</a>
+              </td></tr>
+              <tr><td style="padding-bottom:16px;">
+                <div style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Subject</div>
+                <div style="font-size:15px;font-weight:600;color:#1f2937;">${subject}</div>
+              </td></tr>
+              <tr><td style="padding-bottom:24px;">
+                <div style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Message</div>
+                <div style="background:#f8fafc;border-left:4px solid #6366f1;border-radius:0 8px 8px 0;padding:16px;font-size:14px;line-height:1.7;color:#374151;white-space:pre-wrap;">${message}</div>
+              </td></tr>
+            </table>
+            <div style="text-align:center;margin-top:8px;">
+              <a href="mailto:${senderEmail}?subject=Re: ${encodeURIComponent(subject)}"
+                 style="display:inline-block;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;">
+                Reply to ${senderName} →
+              </a>
+            </div>
+            <div style="margin-top:24px;padding-top:20px;border-top:1px solid #f1f5f9;text-align:center;font-size:12px;color:#9ca3af;">
+              CareerLift Admin · Sent because someone submitted the contact form.
+            </div>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+    return this.sendMail({
+      to: adminEmail,
+      subject: `[CareerLift Support] ${subject} — from ${senderName}`,
+      html,
+    });
+  }
 }
-
-
-

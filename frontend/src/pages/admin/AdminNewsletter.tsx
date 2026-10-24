@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import api from '@/api/client';
 import {
@@ -645,7 +646,7 @@ export default function AdminNewsletter() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-slate-400 font-mono text-[11px]">
-                        {new Date(sub.createdAt).toLocaleDateString()}
+                        {formatDate(sub.createdAt)}
                       </td>
                     </tr>
                   ))
@@ -709,7 +710,7 @@ export default function AdminNewsletter() {
                         </div>
                       </td>
                       <td className="px-6 py-4 text-slate-400 font-mono text-[11px]">
-                        {new Date(camp.sentAt).toLocaleString()}
+                        {formatDate(camp.sentAt)}
                       </td>
                     </tr>
                   ))
