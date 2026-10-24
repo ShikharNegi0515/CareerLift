@@ -255,16 +255,30 @@ export default function Footer() {
 
       {/* Bottom bar */}
       <div className="footer-bottom">
-        <div className="container flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-slate-600 m-0">
-            &copy; {new Date().getFullYear()} <strong className="text-slate-900 font-bold">CareerLift Inc.</strong> All rights reserved.
-          </p>
-          <div className="flex items-center gap-4 text-xs text-slate-500 font-medium">
-            <Link to="/privacy-policy" className="hover:text-[#00a7b5] transition-colors">Privacy Policy</Link>
-            <span>&bull;</span>
-            <Link to="/terms" className="hover:text-[#00a7b5] transition-colors">Terms of Service</Link>
-            <span>&bull;</span>
-            <Link to="/contact" className="hover:text-[#00a7b5] transition-colors">Support</Link>
+        <div className="container flex flex-col gap-4">
+          <div className="p-4 rounded-xl bg-slate-100 border border-slate-200/80 text-[11px] text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+              <span><strong>US Compliance Notice:</strong> CareerLift complies with US Federal EEOC, California SB 1162, New York City Local Law 59, and Washington SB 5761 Pay Transparency Standards. All compensation ranges represent good-faith estimates provided by hiring teams.</span>
+            </div>
+            <span className="shrink-0 font-mono text-[10px] text-slate-400 bg-white px-2.5 py-1 rounded border border-slate-200">
+              SOC2 Type II Ready
+            </span>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+            <p className="text-xs text-slate-600 m-0">
+              &copy; {new Date().getFullYear()} <strong className="text-slate-900 font-bold">CareerLift Inc.</strong> Delaware C-Corp &bull; All rights reserved.
+            </p>
+            <div className="flex items-center gap-4 text-xs text-slate-500 font-medium">
+              <Link to="/privacy-policy" className="hover:text-blue-600 transition-colors">Privacy Policy</Link>
+              <span>&bull;</span>
+              <Link to="/terms" className="hover:text-blue-600 transition-colors">Terms of Service</Link>
+              <span>&bull;</span>
+              <Link to="/contact" className="hover:text-blue-600 transition-colors">Security &amp; Trust</Link>
+              <span>&bull;</span>
+              <span className="text-slate-400">San Francisco &bull; New York</span>
+            </div>
           </div>
         </div>
       </div>

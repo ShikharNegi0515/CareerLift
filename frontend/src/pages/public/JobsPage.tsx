@@ -279,7 +279,7 @@ export default function JobsPage() {
               <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 className="search-input text-slate-900 text-sm font-medium w-full pl-10 pr-3 py-2.5 border-0 focus:ring-0"
-                placeholder="Role, skill, or keyword..."
+                placeholder="Role, tech stack (React, Go, ML)..."
                 value={keyword}
                 onChange={(e) => { setKeyword(e.target.value); setPage(1); }}
               />
@@ -288,7 +288,7 @@ export default function JobsPage() {
               <MapPin size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 className="search-input text-slate-900 text-sm font-medium w-full pl-10 pr-3 py-2.5 border-0 focus:ring-0"
-                placeholder="Location or 'Remote'..."
+                placeholder="San Francisco, NYC, or Remote..."
                 value={location}
                 onChange={(e) => { setLocation(e.target.value); setPage(1); }}
               />
@@ -297,13 +297,13 @@ export default function JobsPage() {
               <Briefcase size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 className="search-input text-slate-900 text-sm font-medium w-full pl-10 pr-3 py-2.5 border-0 focus:ring-0"
-                placeholder="Experience (e.g. Senior)..."
+                placeholder="Level (Senior, Staff, Lead)..."
                 value={experienceText}
                 onChange={(e) => { setExperienceText(e.target.value); setPage(1); }}
               />
             </div>
             <button type="submit" className="btn btn-primary btn-lg w-full font-bold shadow-md shadow-blue-500/20">
-              Search Openings
+              Search US Roles
             </button>
           </form>
 
@@ -311,10 +311,10 @@ export default function JobsPage() {
           <div className="flex gap-2 mt-4 flex-wrap items-center">
             <span className="text-xs font-semibold text-slate-400">Quick Filters:</span>
             {[
-              { key: 'remote', label: 'Remote Only', icon: Zap },
-              { key: 'featured', label: 'Featured', icon: Flame },
-              { key: 'high_salary', label: 'Salary > $100k', icon: DollarSign },
-              { key: 'full_time', label: 'Full Time', icon: Briefcase },
+              { key: 'remote', label: '🇺🇸 Remote (US Only)', icon: Zap },
+              { key: 'high_salary', label: '💰 $120k+ Base', icon: DollarSign },
+              { key: 'featured', label: '⚡ Direct to Founder', icon: Flame },
+              { key: 'full_time', label: '🚀 Full-Time Tech', icon: Briefcase },
             ].map((chip) => {
               const isActive = quickFilter === chip.key;
               const Icon = chip.icon;
@@ -508,11 +508,11 @@ export default function JobsPage() {
 
                           <div className="flex items-center gap-3 mt-2 text-[11px] text-slate-500 flex-wrap">
                             <span className="flex items-center gap-1">
-                              <MapPin size={12} className="text-slate-400" /> {job.location}
+                              <MapPin size={12} className="text-slate-400" /> {job.location || 'Remote (US)'}
                             </span>
                             {job.salaryMin > 0 && (
-                              <span className="flex items-center gap-1 font-mono font-semibold text-slate-700">
-                                <DollarSign size={12} className="text-emerald-600" /> ${(job.salaryMin / 1000).toFixed(0)}k–${(job.salaryMax / 1000).toFixed(0)}k
+                              <span className="flex items-center gap-1 font-mono font-bold text-slate-900 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                <DollarSign size={11} className="text-emerald-600" /> ${(job.salaryMin / 1000).toFixed(0)}k–${(job.salaryMax / 1000).toFixed(0)}k <span className="font-sans font-normal text-slate-400 text-[10px]">/yr</span>
                               </span>
                             )}
                             <span className="flex items-center gap-1 text-slate-400">
@@ -526,6 +526,9 @@ export default function JobsPage() {
                             </span>
                             <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200/50">
                               {job.workModeLabel}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[10px] font-medium border border-purple-200/50">
+                              H-1B Sponsor
                             </span>
                             <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
                               {job.expLabel}

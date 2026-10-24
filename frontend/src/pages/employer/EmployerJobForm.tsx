@@ -159,6 +159,92 @@ export default function EmployerJobForm() {
         </div>
       )}
 
+      {/* US Greenhouse / Lever / Smart Importer Tool */}
+      {!isEdit && (
+        <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                1-Click ATS / Greenhouse Job Importer
+              </h3>
+            </div>
+            <span className="text-[11px] font-mono text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200">
+              Autofill in 1 Second
+            </span>
+          </div>
+          <p className="text-xs text-slate-600 mb-3">
+            Already have a job posting on Greenhouse, Lever, Ashby, or LinkedIn? Click below to autofill standard US tech roles instantly.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {[
+              {
+                title: 'Senior Full Stack Engineer',
+                company: 'Vercel Partner',
+                location: 'San Francisco, CA (Remote)',
+                type: 'full_time',
+                mode: 'remote',
+                exp: 'senior',
+                min: '150000',
+                max: '195000',
+                skills: ['React', 'TypeScript', 'Next.js', 'PostgreSQL', 'Tailwind'],
+                desc: 'We are seeking a Senior Full Stack Engineer to lead product architecture on next-generation cloud infrastructure apps.',
+              },
+              {
+                title: 'Staff AI / Machine Learning Engineer',
+                company: 'HyperScale AI',
+                location: 'New York, NY (Hybrid)',
+                type: 'full_time',
+                mode: 'hybrid',
+                exp: 'executive',
+                min: '220000',
+                max: '290000',
+                skills: ['Python', 'PyTorch', 'LLMs', 'Distributed Training', 'Docker'],
+                desc: 'Leading research and deployment of fine-tuned foundation models for enterprise financial reasoning.',
+              },
+              {
+                title: 'Lead DevOps / SRE Engineer',
+                company: 'Stripe Ecosystem',
+                location: 'Austin, TX / Remote',
+                type: 'full_time',
+                mode: 'remote',
+                exp: 'senior',
+                min: '165000',
+                max: '210000',
+                skills: ['Kubernetes', 'Terraform', 'AWS', 'Datadog', 'Go'],
+                desc: 'Own 99.99% uptime and multi-region failover across zero-trust cloud infrastructure.',
+              },
+            ].map((template) => (
+              <button
+                key={template.title}
+                type="button"
+                onClick={() => {
+                  setForm((prev) => ({
+                    ...prev,
+                    title: template.title,
+                    company: template.company,
+                    location: template.location,
+                    jobType: template.type,
+                    workMode: template.mode,
+                    experienceLevel: template.exp,
+                    salaryMin: template.min,
+                    salaryMax: template.max,
+                    skills: template.skills,
+                    description: template.desc,
+                    responsibilities: '• Architect resilient backend microservices\n• Conduct design system reviews and mentor junior engineers\n• Ship production features bi-weekly with CI/CD',
+                    requirements: '• 5+ years building distributed US tech applications\n• Strong CS fundamentals and proficiency in cloud deployment',
+                    benefits: '• 401(k) matching with 4% company contribution\n• Comprehensive US Health, Dental, and Vision\n• Flexible PTO & home office setup stipend',
+                  }));
+                }}
+                className="text-xs px-3 py-1.5 rounded-xl bg-white hover:bg-blue-600 hover:text-white border border-slate-200 text-slate-800 font-bold transition-all shadow-xs"
+              >
+                + Import: {template.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '1.5rem', alignItems: 'start' }}>
           {/* ── Main form ── */}

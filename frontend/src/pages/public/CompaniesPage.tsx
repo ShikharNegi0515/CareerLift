@@ -112,13 +112,35 @@ export default function CompaniesPage() {
                 setPage(1);
               }}
             >
-              <option value="">All Industries</option>
+              <option value="">All Sectors &amp; Markets</option>
               {INDUSTRIES.map((ind) => (
                 <option key={ind} value={ind}>{ind}</option>
               ))}
             </select>
-            <button type="submit" className="btn btn-secondary">Search</button>
+            <button type="submit" className="btn btn-secondary font-bold">Search</button>
           </form>
+
+          {/* US Venture & Stage Filters */}
+          <div className="flex items-center gap-2 mt-4 flex-wrap">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">US Funding Stage:</span>
+            {['YC Backed', 'Seed & Series A', 'Growth / Series B-C', 'Unicorn ($1B+)', 'Public Tech Enterprise'].map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => {
+                  setKeyword(keyword === st ? '' : st);
+                  setPage(1);
+                }}
+                className={`text-xs px-3 py-1 rounded-full font-semibold transition-all border ${
+                  keyword === st
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                    : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
+                }`}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

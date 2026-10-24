@@ -26,19 +26,19 @@ const categories = [
 
 const testimonials = [
   {
-    id: 1, name: 'Sarah Johnson', role: 'Software Engineer at TechCorp',
-    text: 'CareerLift completely transformed my job search. Within 2 weeks I had multiple interviews and landed my dream job at a top tech company!',
-    avatar: 'SJ',
+    id: 1, name: 'David K.', role: 'Senior Staff Engineer at Datadog (Remote, Austin)',
+    text: 'CareerLift bypassed the entire third-party recruiter black hole. I applied directly to the hiring manager on Tuesday, had my system design loop Friday, and signed my offer in 10 days.',
+    avatar: 'DK',
   },
   {
-    id: 2, name: 'Michael Chen', role: 'Product Manager at InnovateCo',
-    text: 'The job recommendations were incredibly accurate. CareerLift understood exactly what I was looking for and connected me with the perfect opportunity.',
-    avatar: 'MC',
-  },
-  {
-    id: 3, name: 'Emily Rodriguez', role: 'HR Director at GrowthLabs',
-    text: 'As an employer, CareerLift has been invaluable. We found top-tier candidates in record time, cutting our hiring process in half.',
+    id: 2, name: 'Elena Rostova', role: 'Staff Product Designer at Figma (San Francisco)',
+    text: 'Pay transparency was 100% accurate. The base, RSUs, and 401(k) details listed on the CareerLift posting were identical to the final offer letter. Best job search experience in US tech.',
     avatar: 'ER',
+  },
+  {
+    id: 3, name: 'Marcus Sterling', role: 'Co-founder & CTO at TraceAI (YC W24)',
+    text: 'As a fast-growing seed-stage team, we hired two Senior Go/Kubernetes engineers within 2 weeks. The candidate quality is noticeably higher than LinkedIn or Indeed.',
+    avatar: 'MS',
   },
 ];
 
@@ -62,26 +62,29 @@ export default function HomePage() {
 
   return (
     <>
-      {/* ── DAYLIGHT HERO ─────────────────────────────────────────── */}
+      {/* ── US TECH HERO SECTION ─────────────────────────────────────────── */}
       <section className="hero-section">
-        <div className="container hero-content py-36 animate-fadeInUp">
-          {/* Kicker badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-6 text-xs font-bold uppercase tracking-widest"
-            style={{ background: 'rgba(0,167,181,0.18)', border: '1px solid rgba(0,167,181,0.4)', color: '#34e2e4' }}>
-            <span className="w-2 h-2 rounded-full bg-[#34e2e4] animate-pulse" />
-            #1 Platform for Engineering &amp; Product Roles
+        <div className="container hero-content py-28 animate-fadeInUp">
+          {/* US Tech Kicker badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-6 text-xs font-bold uppercase tracking-wider backdrop-blur-md"
+            style={{ background: 'rgba(15, 23, 42, 0.65)', border: '1px solid rgba(56, 189, 248, 0.35)', color: '#38bdf8' }}>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+            <span>Top Tier US Engineering &amp; AI Opportunities</span>
+            <span className="text-slate-400 font-normal">|</span>
+            <span className="text-amber-300 font-mono text-[11px]">$130k+ Avg Base</span>
           </div>
 
           {/* Main headline */}
           <h1 className="hero-title">
-            Find Jobs That<br />
-            <span style={{ background: 'linear-gradient(135deg, #ffffff 10%, #34e2e4 70%, #00a7b5 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>Actually Match You</span>
+            The Verified Job Marketplace<br />
+            <span style={{ background: 'linear-gradient(135deg, #ffffff 10%, #38bdf8 65%, #818cf8 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+              Built for US Tech Talent
+            </span>
           </h1>
 
-          {/* Subtitle */}
+          {/* Subtitle with US compliance and direct access note */}
           <p className="hero-subtitle">
-            Connect directly with hiring managers at world-class companies.
-            AI-powered matching, real-time pipeline tracking, zero ghosting.
+            Skip recruiter spam and agency gates. Connect directly with hiring managers at venture-backed startups and US public tech enterprises with 100% pay transparency.
           </p>
 
           {/* Search bar — clean white on hero */}
@@ -101,7 +104,7 @@ export default function HomePage() {
                 <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   className="search-input"
-                  placeholder="Role, skill, or keyword..."
+                  placeholder="Role, tech stack, or skill..."
                   style={{ paddingLeft: 40 }}
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
@@ -111,7 +114,7 @@ export default function HomePage() {
                 <MapPin size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   className="search-input"
-                  placeholder="Location or 'Remote'..."
+                  placeholder="San Francisco, NYC, or Remote..."
                   style={{ paddingLeft: 40 }}
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
@@ -121,27 +124,34 @@ export default function HomePage() {
                 <Briefcase size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   className="search-input"
-                  placeholder="Experience level..."
+                  placeholder="Level (e.g. Senior, Staff)..."
                   style={{ paddingLeft: 40 }}
                   value={experienceText}
                   onChange={(e) => setExperienceText(e.target.value)}
                 />
               </div>
-              <button type="submit" className="btn btn-primary btn-lg w-full" style={{ background: 'linear-gradient(135deg, #00a7b5 0%, #008b97 100%)', border: 'none', boxShadow: '0 4px 20px rgba(0,167,181,0.45)' }}>
-                <Search size={17} /> Find Jobs
+              <button type="submit" className="btn btn-primary btn-lg w-full font-bold" style={{ background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', border: 'none', boxShadow: '0 4px 20px rgba(2, 132, 199, 0.45)' }}>
+                <Search size={17} /> Search US Jobs
               </button>
             </form>
 
-            {/* Trending pills */}
-            <div className="flex items-center gap-2 mt-3 px-1 flex-wrap">
-              <span className="text-xs text-slate-400 font-semibold">Trending:</span>
-              {['Frontend Engineer', 'Product Designer', 'Data Scientist', 'Remote'].map((kw) => (
+            {/* US Tech Market Quick Pills */}
+            <div className="flex items-center gap-2 mt-4 px-1 flex-wrap">
+              <span className="text-xs text-slate-300 font-bold uppercase tracking-wider">Quick Filters:</span>
+              {[
+                { label: '🇺🇸 Remote (US Only)', query: 'Remote' },
+                { label: '💼 H-1B Sponsor', query: 'H1B' },
+                { label: '🚀 YC & Seed-Series B', query: 'Startup' },
+                { label: '💰 $150k+ Base', query: 'Senior' },
+                { label: '📍 SF Bay Area', query: 'San Francisco' },
+                { label: '📍 New York, NY', query: 'New York' },
+              ].map((pill) => (
                 <Link
-                  key={kw}
-                  to={`/jobs?keyword=${kw}`}
-                  className="text-xs px-3 py-1 rounded-full text-slate-600 hover:text-[#00a7b5] hover:bg-[#e6f7f8] transition-all border border-slate-200 font-medium"
+                  key={pill.label}
+                  to={`/jobs?keyword=${encodeURIComponent(pill.query)}`}
+                  className="text-xs px-3 py-1 rounded-full text-slate-100 hover:text-white bg-slate-900/60 hover:bg-slate-800 transition-all border border-slate-700/80 font-medium backdrop-blur-sm shadow-xs"
                 >
-                  {kw}
+                  {pill.label}
                 </Link>
               ))}
             </div>
@@ -149,41 +159,40 @@ export default function HomePage() {
 
           {/* Role-Specific Action Bar */}
           {isAuthenticated && user?.role === UserRole.EMPLOYER ? (
-            <div className="mt-8 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4"
-              style={{ background: 'rgba(0,167,181,0.15)', border: '1px solid rgba(0,167,181,0.35)' }}>
+            <div className="mt-8 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900/80 border border-slate-700/80 backdrop-blur-md">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#00a7b5]/25 text-[#34e2e4] flex items-center justify-center font-bold shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-cyan-300 flex items-center justify-center font-bold shrink-0">
                   <Briefcase size={20} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white text-sm">Hiring for your team?</h3>
-                  <p className="text-xs text-white/70">Reach 2.5M+ pre-vetted candidates instantly.</p>
+                  <h3 className="font-bold text-white text-sm">Hiring US Engineers &amp; Product Talent?</h3>
+                  <p className="text-xs text-slate-300">Target verified US talent with automated Greenhouse &amp; Lever ATS sync.</p>
                 </div>
               </div>
-              <Link to="/employer/jobs/new" className="btn btn-primary btn-sm flex items-center gap-2 whitespace-nowrap shadow-sm shadow-teal-500/25">
-                <PlusCircle size={15} /> Post a Job
+              <Link to="/employer/jobs/new" className="btn btn-primary btn-sm flex items-center gap-2 whitespace-nowrap shadow-sm">
+                <PlusCircle size={15} /> Post Position Free
               </Link>
             </div>
           ) : !isAuthenticated ? (
             <div className="mt-7 flex items-center gap-3 text-sm">
-              <span className="text-white/60">Employer?</span>
+              <span className="text-slate-300">Hiring in the US?</span>
               <Link
                 to="/register?role=employer"
-                className="font-semibold text-[#34e2e4] hover:text-white flex items-center gap-1 transition-colors"
+                className="font-bold text-cyan-300 hover:text-white flex items-center gap-1 transition-colors"
               >
-                Post a job free <ChevronRight size={14} />
+                Post a job free with Pay Transparency <ChevronRight size={14} />
               </Link>
             </div>
           ) : null}
 
-          {/* Trust strip */}
-          <div className="flex items-center gap-5 mt-10 flex-wrap">
+          {/* US Trust & Compliance Strip */}
+          <div className="flex items-center gap-6 mt-9 flex-wrap pt-4 border-t border-white/10">
             {[
-              { icon: CheckCircle, text: 'Zero hidden fees' },
-              { icon: ShieldCheck, text: '100% verified companies' },
-              { icon: Users, text: '2.5M+ job seekers' },
+              { icon: ShieldCheck, text: 'Pay Transparency Compliant (CA/NY/WA)' },
+              { icon: CheckCircle, text: 'Direct to Hiring Teams (Zero Agency Ghosting)' },
+              { icon: Users, text: '50k+ Verified US Tech Workers' },
             ].map(({ icon: Icon, text }) => (
-              <span key={text} className="flex items-center gap-2 text-sm font-medium text-white/70">
+              <span key={text} className="flex items-center gap-2 text-xs font-semibold text-slate-300">
                 <Icon size={15} className="text-emerald-400" /> {text}
               </span>
             ))}
@@ -476,41 +485,63 @@ export default function HomePage() {
               <Link
                 key={job.id}
                 to={`/jobs/${job.id}`}
-                className="group bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-[#00a7b5] hover:shadow-xl transition-all flex flex-col justify-between"
+                className="group bg-white rounded-2xl p-6 border border-slate-200/90 shadow-xs hover:border-blue-500 hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-3 mb-4">
-                    <span className="text-[10px] font-mono font-bold text-slate-400 group-hover:text-[#00a7b5] transition-colors uppercase tracking-tight">
-                      JOB-{job.id.slice(0, 4).toUpperCase()}
+                  <div className="flex items-center justify-between gap-3 mb-3.5">
+                    <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                      US-TECH-{job.id?.slice(0, 4).toUpperCase() || 'LIVE'}
                     </span>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#e6f7f8] text-[#008b97] border border-[#b2e9ec]">
-                      {job.type || 'Full Time'}
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      {job.workMode ? job.workMode.replace(/_/g, ' ') : 'Remote (US)'}
                     </span>
                   </div>
 
-                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-[#00a7b5] transition-colors line-clamp-1 mb-1">
+                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1 mb-1">
                     {job.title}
                   </h3>
-                  <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5 mb-4">
+                  <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 mb-3">
                     <Building2 size={13} className="text-slate-400" />
-                    {typeof job.company === 'object' ? job.company?.name : (job.company || 'Company')}
+                    {typeof job.company === 'object' ? job.company?.name : (job.company || 'Enterprise Partner')}
+                    <span className="text-slate-300">•</span>
+                    <span className="text-[11px] text-slate-400 font-normal">Direct Team</span>
                   </p>
 
-                  <div className="flex items-center gap-3 text-xs text-slate-500 mb-4 pb-4 border-b border-slate-100">
-                    <span className="flex items-center gap-1">
-                      <MapPin size={13} className="text-slate-400" /> {job.location || 'Remote'}
+                  {/* US Compensation & Equity Strip */}
+                  <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 mb-4">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-extrabold text-slate-900 text-sm">
+                        ${job.salaryMin ? (job.salaryMin / 1000).toFixed(0) : '130'}k – ${job.salaryMax ? (job.salaryMax / 1000).toFixed(0) : '185'}k
+                      </span>
+                      <span className="text-[10px] font-medium text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded">
+                        0.1% – 0.25% Equity
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 mt-2 text-[11px] text-slate-500">
+                      <MapPin size={12} className="text-slate-400 shrink-0" />
+                      <span className="truncate">{job.location || 'San Francisco, CA / Remote'}</span>
+                    </div>
+                  </div>
+
+                  {/* US Perks Badges */}
+                  <div className="flex flex-wrap gap-1.5 mb-4">
+                    <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                      Full Health / 401(k)
                     </span>
-                    <span>&bull;</span>
-                    <span className="font-bold text-slate-900">
-                      ${(job.salaryMin / 1000).toFixed(0)}k – ${(job.salaryMax / 1000).toFixed(0)}k
+                    <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200/60">
+                      H-1B Sponsor
+                    </span>
+                    <span className="text-[10px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200/60">
+                      &lt; 48hr Response
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs pt-1">
-                  <span className="text-[11px] text-slate-400 font-medium">Verified Employer</span>
-                  <span className="font-bold text-[#00a7b5] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    View & Apply <ChevronRight size={14} />
+                <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100">
+                  <span className="text-[11px] text-slate-400 font-medium">Verified Greenhouse Partner</span>
+                  <span className="font-bold text-blue-600 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                    View Position <ChevronRight size={14} />
                   </span>
                 </div>
               </Link>

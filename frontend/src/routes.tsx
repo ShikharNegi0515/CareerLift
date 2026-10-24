@@ -16,6 +16,7 @@ import BlogPage from '@/pages/public/BlogPage';
 import BlogPostPage from '@/pages/public/BlogPostPage';
 import AboutPage from '@/pages/public/AboutPage';
 import ContactPage from '@/pages/public/ContactPage';
+import SalaryCalculatorPage from '@/pages/public/SalaryCalculatorPage';
 import PrivacyPolicyPage from '@/pages/public/PrivacyPolicyPage';
 import TermsPage from '@/pages/public/TermsPage';
 import NotFoundPage from '@/pages/public/NotFoundPage';
@@ -107,6 +108,7 @@ export default function AppRoutes() {
         <Route path="/companies/:slug" element={<CompanyDetailPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
+        <Route path="/salaries" element={<SalaryCalculatorPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />

@@ -71,51 +71,60 @@ export default function Navbar() {
               aria-haspopup="true"
               aria-expanded={jobsOpen}
             >
-              Jobs
+              Explore Jobs
               <ChevronDown
                 className="w-3.5 h-3.5 text-slate-400 transition-transform duration-200"
                 style={{ transform: jobsOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
               />
             </button>
 
-            {/* Invisible bridge: fills the gap between button bottom and panel top so the mouse doesn't leave the hover zone */}
+            {/* Invisible bridge */}
             <div className="absolute top-full left-0 w-full h-3" />
 
             {jobsOpen && (
               <div
-                className="absolute left-0 w-56 bg-white border border-slate-100 rounded-2xl py-2 z-[9999] animate-fadeIn"
+                className="absolute left-0 w-64 bg-white border border-slate-200/90 rounded-2xl py-2.5 z-[9999] shadow-2xl shadow-slate-900/10 animate-fadeIn"
                 style={{
-                  top: 'calc(100% + 10px)',
-                  boxShadow: '0 20px 40px -8px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06)',
+                  top: 'calc(100% + 8px)',
                 }}
               >
                 <Link
                   to="/jobs"
-                  className="block px-4 py-2.5 text-xs font-bold text-slate-800 hover:text-[#00a7b5] hover:bg-slate-50 transition-colors rounded-xl mx-1"
+                  className="flex items-center justify-between px-4 py-2.5 text-xs font-bold text-slate-900 hover:text-blue-600 hover:bg-blue-50/50 transition-colors rounded-xl mx-1.5"
                   onClick={() => setJobsOpen(false)}
                 >
-                  Browse All Jobs
-                </Link>
-                <Link
-                  to="/jobs?type=full_time"
-                  className="block px-4 py-2 text-xs font-medium text-slate-600 hover:text-[#00a7b5] hover:bg-slate-50 transition-colors rounded-xl mx-1"
-                  onClick={() => setJobsOpen(false)}
-                >
-                  Full Time Openings
+                  <span>Browse All US Roles</span>
+                  <span className="text-[10px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Live</span>
                 </Link>
                 <Link
                   to="/jobs?workMode=remote"
-                  className="block px-4 py-2 text-xs font-medium text-slate-600 hover:text-[#00a7b5] hover:bg-slate-50 transition-colors rounded-xl mx-1"
+                  className="flex items-center justify-between px-4 py-2 text-xs font-medium text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 transition-colors rounded-xl mx-1.5"
                   onClick={() => setJobsOpen(false)}
                 >
-                  Remote Opportunities
+                  <span>Remote (US Only)</span>
+                  <span className="text-[10px] text-slate-400">🇺🇸 Nationwide</span>
+                </Link>
+                <Link
+                  to="/jobs?keyword=H1B"
+                  className="flex items-center justify-between px-4 py-2 text-xs font-medium text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 transition-colors rounded-xl mx-1.5"
+                  onClick={() => setJobsOpen(false)}
+                >
+                  <span>Visa Sponsorship (H-1B)</span>
+                  <span className="text-[10px] text-purple-600 font-bold">Fast-Track</span>
+                </Link>
+                <Link
+                  to="/jobs?type=full_time"
+                  className="block px-4 py-2 text-xs font-medium text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 transition-colors rounded-xl mx-1.5"
+                  onClick={() => setJobsOpen(false)}
+                >
+                  Full-Time Tech Careers
                 </Link>
                 <Link
                   to="/jobs?type=internship"
-                  className="block px-4 py-2 text-xs font-medium text-slate-600 hover:text-[#00a7b5] hover:bg-slate-50 transition-colors rounded-xl mx-1"
+                  className="block px-4 py-2 text-xs font-medium text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 transition-colors rounded-xl mx-1.5"
                   onClick={() => setJobsOpen(false)}
                 >
-                  Internships &amp; Fellowships
+                  Summer 2026 Internships
                 </Link>
               </div>
             )}
@@ -124,11 +133,19 @@ export default function Navbar() {
           <NavLink to="/companies" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Companies
           </NavLink>
+          <NavLink to="/salaries" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <span className="flex items-center gap-1.5">
+              Salary Benchmark
+              <span className="text-[9px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.2 rounded">
+                US 2026
+              </span>
+            </span>
+          </NavLink>
           <NavLink to="/blog" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Blog
+            Insights
           </NavLink>
           <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            About Us
+            About
           </NavLink>
           <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Contact
@@ -142,16 +159,16 @@ export default function Navbar() {
               {user.role === UserRole.EMPLOYER ? (
                 <Link
                   to="/employer/jobs/new"
-                  className="px-5 py-2 rounded-full bg-[#00a7b5] hover:bg-[#008b97] text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all flex items-center gap-1.5"
                 >
                   <Briefcase size={14} /> Post a Job
                 </Link>
               ) : (
                 <Link
                   to="/dashboard/applications"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#e6f7f8] text-[#008b97] hover:bg-[#d5f3f5] text-xs font-bold border border-[#b2e9ec] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold border border-blue-200 transition-colors"
                 >
-                  <span className="w-2 h-2 rounded-full bg-[#00a7b5]" />
+                  <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
                   My Applications
                 </Link>
               )}
