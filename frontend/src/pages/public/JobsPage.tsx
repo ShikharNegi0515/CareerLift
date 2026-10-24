@@ -8,6 +8,7 @@ import {
 import type { Resume } from '@/types';
 import api from '../../api/client';
 import { useAuth } from '@/store/auth';
+import { formatTimeAgo, formatUSTime } from '@/utils/date';
 
 const PAGE_SIZE = 8;
 
@@ -37,7 +38,8 @@ export default function JobsPage() {
     jobTypeLabel: j.jobType ? j.jobType.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'Full Time',
     workModeLabel: j.workMode ? j.workMode.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'On-site',
     expLabel: j.experienceLevel ? j.experienceLevel.charAt(0).toUpperCase() + j.experienceLevel.slice(1) : 'Mid',
-    postedLabel: j.createdAt ? new Date(j.createdAt).toLocaleDateString() : 'Recently',
+    postedLabel: formatTimeAgo(j.createdAt),
+    postedUSTime: formatUSTime(j.createdAt),
     jobTypeKey: j.jobType || '',
     workModeKey: j.workMode || '',
     expKey: j.experienceLevel || '',
@@ -157,7 +159,13 @@ export default function JobsPage() {
 
     api.get('/jobs', { params })
       .then(res => {
-        const norm = res.data.map(normalizeJob);
+        // Sort strictly by createdAt descending so newest jobs are first
+        const sorted = (res.data || []).slice().sort((a: any, b: any) => {
+          const dateA = new Date(a.createdAt || 0).getTime();
+          const dateB = new Date(b.createdAt || 0).getTime();
+          return dateB - dateA;
+        });
+        const norm = sorted.map(normalizeJob);
         setAllJobs(norm);
         if (norm.length > 0 && !selectedJob) {
           setSelectedJob(norm[0]);

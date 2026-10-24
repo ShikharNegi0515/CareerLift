@@ -6,7 +6,7 @@ import api from '../../api/client';
 import {
   Search, MapPin, Briefcase, ChevronRight, Monitor, HeartPulse,
   GraduationCap, TrendingUp, Building2, Cpu, Palette, ShieldCheck,
-  Users, Star, ArrowRight, CheckCircle, Zap, PlusCircle
+  Users, Star, ArrowRight, CheckCircle, Zap, PlusCircle, Clock
 } from 'lucide-react';
 
 // ─── Mock data ───────────────────────────────────────────────────────────────
@@ -45,6 +45,8 @@ const testimonials = [
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
+import { formatTimeAgo, formatUSTime } from '@/utils/date';
+
 export default function HomePage() {
   const { user, isAuthenticated } = useAuth();
   const [featuredJobs, setFeaturedJobs] = useState<any[]>([]);
@@ -56,7 +58,15 @@ export default function HomePage() {
 
   useEffect(() => {
     api.get('/jobs')
-      .then(res => setFeaturedJobs(res.data.slice(0, 6)))
+      .then(res => {
+        // Sort strictly by createdAt descending so the latest posted jobs appear first
+        const sorted = (res.data || []).slice().sort((a: any, b: any) => {
+          const dateA = new Date(a.createdAt || 0).getTime();
+          const dateB = new Date(b.createdAt || 0).getTime();
+          return dateB - dateA;
+        });
+        setFeaturedJobs(sorted.slice(0, 6));
+      })
       .catch(console.error);
   }, []);
 
@@ -489,9 +499,18 @@ export default function HomePage() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-3.5">
-                    <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                      US-TECH-{job.id?.slice(0, 4).toUpperCase() || 'LIVE'}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                        US-TECH-{job.id?.slice(0, 4).toUpperCase() || 'LIVE'}
+                      </span>
+                      <span
+                        className="text-[11px] font-medium text-slate-500 flex items-center gap-1"
+                        title={job.createdAt ? `Posted on ${formatUSTime(job.createdAt)} (US Pacific Time)` : ''}
+                      >
+                        <Clock size={12} className="text-slate-400" />
+                        <span>{formatTimeAgo(job.createdAt)}</span>
+                      </span>
+                    </div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       {job.workMode ? job.workMode.replace(/_/g, ' ') : 'Remote (US)'}

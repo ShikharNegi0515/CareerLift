@@ -134,12 +134,7 @@ export default function Navbar() {
             Companies
           </NavLink>
           <NavLink to="/salaries" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            <span className="flex items-center gap-1.5">
-              Salary Benchmark
-              <span className="text-[9px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.2 rounded">
-                US 2026
-              </span>
-            </span>
+            Salaries
           </NavLink>
           <NavLink to="/blog" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Insights

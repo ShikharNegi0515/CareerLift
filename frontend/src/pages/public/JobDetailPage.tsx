@@ -8,6 +8,7 @@ import {
 import api from '@/api/client';
 import { useAuth } from '@/store/auth';
 import type { Resume } from '@/types';
+import { formatTimeAgo, formatUSTime } from '@/utils/date';
 
 // Fallback mock job data if the job isn't found in the database
 const defaultMockJob = {
@@ -148,7 +149,8 @@ export default function JobDetailPage() {
             experienceLevel: raw.experienceLevel ? raw.experienceLevel.charAt(0).toUpperCase() + raw.experienceLevel.slice(1) : 'Mid',
             salaryMin: raw.salaryMin || 100000,
             salaryMax: raw.salaryMax || 140000,
-            postedAt: raw.createdAt ? new Date(raw.createdAt).toLocaleDateString() : 'Recently',
+            postedAt: formatTimeAgo(raw.createdAt),
+            postedAtUSTime: formatUSTime(raw.createdAt),
             deadline: raw.applicationDeadline ? new Date(raw.applicationDeadline).toLocaleDateString() : 'Open until filled',
             category: raw.category?.name || 'Technology',
             description: raw.description || defaultMockJob.description,
