@@ -3,7 +3,8 @@ import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import {
   Search, MapPin, Briefcase, Building2, ChevronLeft, ChevronRight,
   SlidersHorizontal, Clock, DollarSign, Bookmark, Sparkles, Zap, Flame, X,
-  CheckCircle, AlertCircle, Loader2, FileText, Upload
+  CheckCircle, AlertCircle, Loader2, FileText, Upload, LayoutGrid, List,
+  ShieldCheck, ArrowUpRight
 } from 'lucide-react';
 import type { Resume } from '@/types';
 import api from '../../api/client';
@@ -30,6 +31,7 @@ export default function JobsPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'split' | 'dense'>('split');
 
   const normalizeJob = (j: any) => ({
     ...j,
@@ -446,15 +448,38 @@ export default function JobsPage() {
               </div>
             </aside>
 
-            {/* Middle: Job Cards List (5 cols in 2-column mode) */}
-            <div className="lg:col-span-5 space-y-3">
-              <div className="flex items-center justify-between px-1 mb-2">
+            {/* Middle & Right Results Area */}
+            <div className={viewMode === 'dense' ? 'lg:col-span-9 space-y-4' : 'lg:col-span-5 space-y-3'}>
+              <div className="flex items-center justify-between px-1 mb-2 flex-wrap gap-2">
                 <span className="text-xs font-bold text-slate-500">
                   Showing <strong className="text-slate-900">{filtered.length}</strong> matching roles
                 </span>
-                <span className="text-[11px] text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/50">
-                  LinkedIn Split View
-                </span>
+                
+                {/* View Mode Toggle: Split vs. Dense Table */}
+                <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 gap-1 shadow-2xs">
+                  <button
+                    onClick={() => setViewMode('split')}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                      viewMode === 'split'
+                        ? 'bg-blue-50 text-blue-700 shadow-2xs font-extrabold'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    <LayoutGrid size={13} />
+                    <span>Split View</span>
+                  </button>
+                  <button
+                    onClick={() => setViewMode('dense')}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                      viewMode === 'dense'
+                        ? 'bg-blue-600 text-white shadow-2xs font-extrabold'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    <List size={13} />
+                    <span>Dense Table (Otta / Levels)</span>
+                  </button>
+                </div>
               </div>
 
               {loading ? (
@@ -480,6 +505,93 @@ export default function JobsPage() {
                   <Search size={40} className="text-slate-300 mx-auto mb-3" />
                   <h4 className="font-bold text-slate-800 text-sm">No jobs match your criteria</h4>
                   <p className="text-xs text-slate-500 mt-1">Try resetting your filters or adjusting your search term.</p>
+                </div>
+              ) : viewMode === 'dense' ? (
+                /* Elegant & Spacious High-Density List View (LinkedIn / Otta Style) */
+                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs divide-y divide-slate-100">
+                  {paginated.map((job) => {
+                    const isApplied = appliedJobIds.has(job.id);
+                    const isSaved = savedIds.has(job.id);
+
+                    return (
+                      <div
+                        key={job.id}
+                        className="p-4 sm:p-5 hover:bg-slate-50/70 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group"
+                      >
+                        {/* Company & Role */}
+                        <div className="flex items-center gap-3.5 min-w-[280px]">
+                          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100 text-blue-700 font-extrabold text-sm flex items-center justify-center shrink-0 border border-blue-200/60 shadow-2xs">
+                            {job.companyInitial}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <Link
+                                to={`/jobs/${job.slug || job.id}`}
+                                className="font-extrabold text-sm text-slate-900 group-hover:text-blue-600 transition-colors truncate"
+                              >
+                                {job.title}
+                              </Link>
+                              {job.isFeatured && (
+                                <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 shrink-0">
+                                  Featured
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 text-xs text-slate-500 font-medium mt-0.5">
+                              <span className="font-bold text-slate-700">{job.companyName}</span>
+                              <span>·</span>
+                              <span>{job.location || 'Remote (US)'}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Badges / Metadata */}
+                        <div className="flex items-center gap-2 flex-wrap text-xs">
+                          <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/60 text-[11px]">
+                            {job.workModeLabel}
+                          </span>
+                          <span className="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-semibold border border-purple-200/50 text-[11px]">
+                            H-1B Sponsor
+                          </span>
+                          <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium text-[11px]">
+                            {job.expLabel}
+                          </span>
+                        </div>
+
+                        {/* Salary & Posted */}
+                        <div className="text-left md:text-right shrink-0">
+                          <div className="font-mono font-black text-slate-900 text-sm">
+                            {job.salaryMin > 0 ? `$${(job.salaryMin / 1000).toFixed(0)}k – $${(job.salaryMax / 1000).toFixed(0)}k` : 'Competitive'}
+                          </div>
+                          <div className="text-[11px] text-slate-400 mt-0.5">
+                            {job.postedLabel}
+                          </div>
+                        </div>
+
+                        {/* Action buttons */}
+                        <div className="flex items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+                          <Link
+                            to={`/jobs/${job.slug || job.id}`}
+                            className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-slate-100 transition-colors"
+                          >
+                            Details
+                          </Link>
+                          {isApplied ? (
+                            <span className="px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                              ✓ Applied
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => handleOpenApply(job)}
+                              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition-all shadow-sm shadow-blue-500/20"
+                            >
+                              1-Click Apply
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 paginated.map((job) => {
@@ -598,8 +710,9 @@ export default function JobsPage() {
               )}
             </div>
 
-            {/* Right: Sticky LinkedIn-Style Live Detail Pane (4 cols) */}
-            <div className="hidden lg:block lg:col-span-4 sticky top-24">
+            {/* Right: Sticky LinkedIn-Style Live Detail Pane (4 cols) - visible in split viewMode */}
+            {viewMode === 'split' && (
+              <div className="hidden lg:block lg:col-span-4 sticky top-24">
               {selectedJob ? (
                 <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm max-h-[82vh] overflow-y-auto">
                   {/* Top company & job header */}
@@ -706,6 +819,7 @@ export default function JobsPage() {
                 </div>
               )}
             </div>
+            )}
 
           </div>
         </div>

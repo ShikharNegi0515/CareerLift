@@ -191,110 +191,108 @@ export default function SalaryCalculatorPage() {
   }, [data, selectedHub]);
 
   return (
-    <div className="min-h-screen bg-[#f8fcfe] py-8 sm:py-12 px-4 sm:px-6 font-sans text-slate-800">
-      <div className="max-w-6xl mx-auto space-y-7">
+    <div className="min-h-screen bg-slate-50/70 py-10 sm:py-14 px-4 sm:px-6 font-sans text-slate-900 antialiased">
+      <div className="max-w-6xl mx-auto space-y-8">
 
-        {/* ── Top Hero Header (Crisp Clean Light Aesthetic) ── */}
-        <div className="text-center max-w-3xl mx-auto space-y-3 pt-2">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00a7b5]/10 border border-[#00a7b5]/30 text-[#008b97] text-xs font-mono font-bold uppercase tracking-wider shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-[#00a7b5] animate-ping" />
-            <span>2026 US Tech Market Compensation Benchmark</span>
+        {/* ── Top Hero Header (Crisp Clean High-Contrast Light Tech Aesthetic) ── */}
+        <div className="text-center max-w-3xl mx-auto space-y-4 pt-2">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-semibold tracking-wide shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-[#00a7b5] animate-pulse" />
+            <span>2026 US Tech Compensation Benchmark</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-            Know Your Market Worth in <span className="bg-gradient-to-r from-[#00a7b5] to-blue-600 bg-clip-text text-transparent">US Tech</span>
+            Know Your Market Worth in <span className="bg-gradient-to-r from-[#00a7b5] via-teal-600 to-blue-600 bg-clip-text text-transparent">US Tech</span>
           </h1>
 
-          <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
+          <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-normal">
             Real compensation data aggregated from mandatory <strong>California (SB 1162)</strong> and <strong>New York City (Local Law 59)</strong> employer disclosures, verified offers, and SEC filings.
           </p>
 
-          <div className="flex items-center justify-center gap-3 sm:gap-6 pt-1 text-xs text-slate-600 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 font-semibold bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+          <div className="flex items-center justify-center gap-2.5 sm:gap-4 pt-1 text-xs text-slate-600 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 font-medium bg-white px-3 py-1.5 rounded-full border border-slate-200/80 shadow-2xs">
               <ShieldCheck size={14} className="text-emerald-600" /> 100% Transparency Compliant
             </span>
-            <span className="inline-flex items-center gap-1.5 font-semibold bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 font-medium bg-white px-3 py-1.5 rounded-full border border-slate-200/80 shadow-2xs">
               <TrendingUp size={14} className="text-[#00a7b5]" /> Weekly Live Calibration
             </span>
-            <span className="inline-flex items-center gap-1.5 font-semibold bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 font-medium bg-white px-3 py-1.5 rounded-full border border-slate-200/80 shadow-2xs">
               <Building2 size={14} className="text-indigo-600" /> 500+ Verified US Tech Teams
             </span>
           </div>
         </div>
 
         {/* ── Interactive Role / Seniority / Location Controller ── */}
-        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+        <div className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 flex-wrap gap-2">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
               <SlidersHorizontal size={14} className="text-[#00a7b5]" />
               <span>Compensation Calculator Controls</span>
             </div>
             <div className="text-xs font-medium text-slate-500">
-              Active Location: <strong className="text-slate-900">{hub.name}</strong> ({hub.stat})
+              Active Metro Hub: <strong className="text-slate-900 font-bold">{hub.name}</strong> ({hub.stat})
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
             {/* Role Track */}
             <div>
-              <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Role &amp; Discipline
               </label>
               <div className="relative">
                 <select
                   value={selectedRole}
                   onChange={(e) => setSelectedRole(e.target.value)}
-                  className="w-full bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:border-[#00a7b5] focus:ring-4 focus:ring-[#00a7b5]/15 transition-all outline-none cursor-pointer appearance-none shadow-2xs"
+                  className="w-full bg-slate-50 hover:bg-slate-100/70 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#00a7b5] focus:ring-2 focus:ring-[#00a7b5]/20 transition-all outline-none cursor-pointer appearance-none shadow-2xs"
                 >
                   {ROLES.map((r) => (
                     <option key={r} value={r}>{r}</option>
                   ))}
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
-                  <ChevronRight size={16} className="rotate-90 text-slate-400" />
-                </div>
+                <ChevronRight size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 rotate-90 text-slate-400 pointer-events-none" />
               </div>
             </div>
 
-            {/* Seniority Tier */}
+            {/* Seniority Level */}
             <div>
-              <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Seniority Level
               </label>
               <div className="relative">
                 <select
                   value={selectedLevel}
                   onChange={(e) => setSelectedLevel(e.target.value)}
-                  className="w-full bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:border-[#00a7b5] focus:ring-4 focus:ring-[#00a7b5]/15 transition-all outline-none cursor-pointer appearance-none shadow-2xs"
+                  className="w-full bg-slate-50 hover:bg-slate-100/70 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#00a7b5] focus:ring-2 focus:ring-[#00a7b5]/20 transition-all outline-none cursor-pointer appearance-none shadow-2xs"
                 >
                   {LEVELS.map((lvl) => (
-                    <option key={lvl.id} value={lvl.id}>{lvl.badge} - {lvl.name} ({lvl.years})</option>
+                    <option key={lvl.id} value={lvl.id}>
+                      {lvl.badge} — {lvl.name} ({lvl.years})
+                    </option>
                   ))}
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
-                  <ChevronRight size={16} className="rotate-90 text-slate-400" />
-                </div>
+                <ChevronRight size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 rotate-90 text-slate-400 pointer-events-none" />
               </div>
             </div>
 
-            {/* Location & Metro Hub */}
+            {/* Metro Hub */}
             <div>
-              <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Metro Hub &amp; Cost of Labor
               </label>
               <div className="relative">
                 <select
                   value={selectedHub}
                   onChange={(e) => setSelectedHub(e.target.value)}
-                  className="w-full bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:border-[#00a7b5] focus:ring-4 focus:ring-[#00a7b5]/15 transition-all outline-none cursor-pointer appearance-none shadow-2xs"
+                  className="w-full bg-slate-50 hover:bg-slate-100/70 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#00a7b5] focus:ring-2 focus:ring-[#00a7b5]/20 transition-all outline-none cursor-pointer appearance-none shadow-2xs"
                 >
                   {HUBS.map((h) => (
-                    <option key={h.id} value={h.id}>{h.name} ({h.stat})</option>
+                    <option key={h.id} value={h.id}>
+                      {h.name} ({h.stat})
+                    </option>
                   ))}
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
-                  <ChevronRight size={16} className="rotate-90 text-slate-400" />
-                </div>
+                <ChevronRight size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 rotate-90 text-slate-400 pointer-events-none" />
               </div>
             </div>
           </div>
@@ -308,14 +306,14 @@ export default function SalaryCalculatorPage() {
                 <button
                   key={lvl.id}
                   onClick={() => setSelectedLevel(lvl.id)}
-                  className={`px-3.5 py-1.5 rounded-full font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
                     isActive
-                      ? 'bg-[#00a7b5] text-white shadow-sm ring-2 ring-[#00a7b5]/30'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 border border-slate-200/70'
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
                   }`}
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-white' : 'bg-slate-400'}`} />
-                  <span>{lvl.badge} &bull; {lvl.name}</span>
+                  <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-slate-400'}`} />
+                  <span>{lvl.badge} · {lvl.name}</span>
                 </button>
               );
             })}
@@ -325,115 +323,115 @@ export default function SalaryCalculatorPage() {
         {/* ── All-Light Premium FinTech Metric Cards (Clean, High-Contrast & Beautiful) ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
 
-          {/* 1. Total Comp Card (Light Teal Highlight Card) */}
-          <div className="bg-gradient-to-b from-[#e6f7f8] via-white to-white rounded-3xl p-6 border-2 border-[#00a7b5]/40 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          {/* 1. Total Comp Card (Clean Light Teal Accent) */}
+          <div className="bg-gradient-to-b from-teal-50/70 via-white to-white rounded-2xl p-5 sm:p-6 border-2 border-teal-500/40 shadow-sm flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-[#008b97] text-xs">
-                  <Flame size={14} className="text-[#00a7b5]" /> Estimated Total Comp
+              <div className="flex items-center justify-between mb-2">
+                <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-teal-800 text-xs">
+                  <Flame size={14} className="text-teal-600" /> Estimated Total Comp
                 </span>
-                <span className="bg-[#00a7b5] text-white px-2 py-0.5 rounded-full text-[10px] font-mono font-bold shadow-2xs">
+                <span className="bg-teal-600 text-white px-2 py-0.5 rounded text-[10px] font-mono font-bold">
                   Annual
                 </span>
               </div>
-              <div className="text-4xl sm:text-5xl font-black font-mono tracking-tight text-slate-900 mt-1">
+              <div className="text-3xl sm:text-4xl font-extrabold font-mono tracking-tight text-slate-900 mt-1">
                 ${Math.round(totalComp / 1000)}k
               </div>
-              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+              <p className="text-xs text-slate-600 mt-2 leading-relaxed font-normal">
                 Total annual package across base salary, equity, and target bonuses.
               </p>
             </div>
-            <div className="mt-5 pt-3.5 border-t border-[#00a7b5]/20 flex items-center justify-between text-xs text-slate-600">
+            <div className="mt-4 pt-3 border-t border-teal-100 flex items-center justify-between text-xs text-slate-600">
               <span className="font-medium text-[11px]">YoY Market Demand:</span>
-              <span className="font-extrabold text-[#008b97] font-mono bg-[#00a7b5]/10 border border-[#00a7b5]/30 px-2 py-0.5 rounded-lg text-xs">
+              <span className="font-bold text-teal-800 font-mono bg-teal-100/70 border border-teal-200 px-2 py-0.5 rounded text-xs">
                 {data.growthRate}
               </span>
             </div>
           </div>
 
           {/* 2. Base Salary Card */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-slate-600 text-xs">
-                  <DollarSign size={14} className="text-[#00a7b5]" /> Median Base Salary
+              <div className="flex items-center justify-between mb-2">
+                <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-slate-600 text-xs">
+                  <DollarSign size={14} className="text-blue-600" /> Median Base Salary
                 </span>
-                <span className="bg-[#00a7b5]/10 text-[#008b97] font-mono font-bold px-2 py-0.5 rounded-full text-[10px] border border-[#00a7b5]/20">
+                <span className="bg-slate-100 text-slate-700 font-mono font-bold px-2 py-0.5 rounded text-[10px] border border-slate-200">
                   {basePct}% of TC
                 </span>
               </div>
-              <div className="text-3xl sm:text-4xl font-black font-mono text-slate-900 tracking-tight mt-1">
-                ${Math.round(baseMedian / 1000)}k <span className="text-xs font-semibold text-slate-400 font-sans">/yr</span>
+              <div className="text-3xl sm:text-4xl font-extrabold font-mono text-slate-900 tracking-tight mt-1">
+                ${Math.round(baseMedian / 1000)}k <span className="text-xs font-semibold text-slate-500 font-sans">/yr</span>
               </div>
-              <div className="text-xs text-slate-500 mt-2">
-                Disclosed Band: <strong className="text-slate-800 font-mono font-bold">${Math.round(baseMin / 1000)}k &ndash; ${Math.round(baseMax / 1000)}k</strong>
+              <div className="text-xs text-slate-600 mt-2">
+                Disclosed Band: <strong className="text-slate-900 font-mono font-bold">${Math.round(baseMin / 1000)}k – ${Math.round(baseMax / 1000)}k</strong>
               </div>
             </div>
-            <div className="mt-5 pt-3.5 border-t border-slate-100">
+            <div className="mt-4 pt-3 border-t border-slate-100">
               <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
                 <span>Base Component:</span>
-                <span className="font-mono font-bold text-[#008b97]">{basePct}%</span>
+                <span className="font-mono font-bold text-slate-800">{basePct}%</span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                <div style={{ width: `${basePct}%` }} className="h-full bg-[#00a7b5] rounded-full" />
+              <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div style={{ width: `${basePct}%` }} className="h-full bg-blue-600 rounded-full" />
               </div>
             </div>
           </div>
 
           {/* 3. Annual Stock / Equity Card */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-slate-600 text-xs">
-                  <Award size={14} className="text-indigo-500" /> Annual Stock / RSUs
+              <div className="flex items-center justify-between mb-2">
+                <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-slate-600 text-xs">
+                  <Award size={14} className="text-indigo-600" /> Annual Stock / RSUs
                 </span>
-                <span className="bg-indigo-50 text-indigo-700 font-mono font-bold px-2 py-0.5 rounded-full text-[10px] border border-indigo-200">
+                <span className="bg-indigo-50 text-indigo-700 font-mono font-bold px-2 py-0.5 rounded text-[10px] border border-indigo-200">
                   {equityPct}% of TC
                 </span>
               </div>
-              <div className="text-3xl sm:text-4xl font-black font-mono text-indigo-600 tracking-tight mt-1">
-                ${Math.round(equityAvg / 1000)}k <span className="text-xs font-semibold text-slate-400 font-sans">/yr</span>
+              <div className="text-3xl sm:text-4xl font-extrabold font-mono text-indigo-600 tracking-tight mt-1">
+                ${Math.round(equityAvg / 1000)}k <span className="text-xs font-semibold text-slate-500 font-sans">/yr</span>
               </div>
-              <div className="text-xs text-slate-500 mt-2">
+              <div className="text-xs text-slate-600 mt-2">
                 Typical Grant: 4-yr vest with standard 1-yr cliff
               </div>
             </div>
-            <div className="mt-5 pt-3.5 border-t border-slate-100">
+            <div className="mt-4 pt-3 border-t border-slate-100">
               <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
                 <span>Equity Component:</span>
                 <span className="font-mono font-bold text-indigo-600">{equityPct}%</span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                 <div style={{ width: `${equityPct}%` }} className="h-full bg-indigo-500 rounded-full" />
               </div>
             </div>
           </div>
 
           {/* 4. Target Annual Bonus Card */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-slate-600 text-xs">
-                  <TrendingUp size={14} className="text-emerald-500" /> Target Annual Bonus
+              <div className="flex items-center justify-between mb-2">
+                <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-slate-600 text-xs">
+                  <Sparkles size={14} className="text-amber-500" /> Target Annual Bonus
                 </span>
-                <span className="bg-emerald-50 text-emerald-700 font-mono font-bold px-2 py-0.5 rounded-full text-[10px] border border-emerald-200">
+                <span className="bg-amber-50 text-amber-700 font-mono font-bold px-2 py-0.5 rounded text-[10px] border border-amber-200">
                   {bonusPct}% of TC
                 </span>
               </div>
-              <div className="text-3xl sm:text-4xl font-black font-mono text-emerald-600 tracking-tight mt-1">
-                ${Math.round(annualBonus / 1000)}k <span className="text-xs font-semibold text-slate-400 font-sans">/yr</span>
+              <div className="text-3xl sm:text-4xl font-extrabold font-mono text-amber-600 tracking-tight mt-1">
+                ${Math.round(annualBonus / 1000)}k <span className="text-xs font-semibold text-slate-500 font-sans">/yr</span>
               </div>
-              <div className="text-xs text-slate-500 mt-2">
-                Based on {Math.round(data.bonusRate * 100)}% standard company target rate
+              <div className="text-xs text-slate-600 mt-2">
+                Target Bonus Rate: <strong className="text-slate-900 font-mono font-bold">{Math.round(data.bonusRate * 100)}% of Base</strong>
               </div>
             </div>
-            <div className="mt-5 pt-3.5 border-t border-slate-100">
+            <div className="mt-4 pt-3 border-t border-slate-100">
               <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
                 <span>Bonus Component:</span>
-                <span className="font-mono font-bold text-emerald-600">{bonusPct}%</span>
+                <span className="font-mono font-bold text-amber-600">{bonusPct}%</span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                <div style={{ width: `${bonusPct}%` }} className="h-full bg-emerald-500 rounded-full" />
+              <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div style={{ width: `${bonusPct}%` }} className="h-full bg-amber-500 rounded-full" />
               </div>
             </div>
           </div>

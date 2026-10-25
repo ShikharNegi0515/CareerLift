@@ -113,55 +113,55 @@ export default function SalaryCompareSimulator() {
   };
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-sm space-y-6">
+    <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
       {/* ── Sub Navigation Tabs ── */}
-      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-slate-100">
+      <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-slate-100">
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            <Sparkles className="text-[#00a7b5] w-6 h-6" /> US Tech Comp Intelligence Suite
+            <Sparkles className="text-[#00a7b5] w-5 h-5" /> US Tech Comp Intelligence Suite
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Compare verified packages, model take-home after state taxes, simulate RSU vesting, or submit compensation.
           </p>
         </div>
 
-        <div className="flex items-center bg-slate-100 p-1 rounded-2xl gap-1 text-xs font-bold">
+        <div className="flex items-center bg-slate-100 p-1 rounded-xl gap-1 text-xs font-bold">
           <button
             onClick={() => setActiveTab('compare')}
-            className={`px-3.5 py-2 rounded-xl transition-all ${
+            className={`px-3.5 py-2 rounded-lg transition-all ${
               activeTab === 'compare'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs font-extrabold'
+                : 'text-slate-600 hover:text-slate-900 font-semibold'
             }`}
           >
             ⚖️ Head-to-Head Compare
           </button>
           <button
             onClick={() => setActiveTab('tax')}
-            className={`px-3.5 py-2 rounded-xl transition-all ${
+            className={`px-3.5 py-2 rounded-lg transition-all ${
               activeTab === 'tax'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs font-extrabold'
+                : 'text-slate-600 hover:text-slate-900 font-semibold'
             }`}
           >
             🏛️ Take-Home Tax Simulator
           </button>
           <button
             onClick={() => setActiveTab('vesting')}
-            className={`px-3.5 py-2 rounded-xl transition-all ${
+            className={`px-3.5 py-2 rounded-lg transition-all ${
               activeTab === 'vesting'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs font-extrabold'
+                : 'text-slate-600 hover:text-slate-900 font-semibold'
             }`}
           >
             📈 RSU Vesting Curve
           </button>
           <button
             onClick={() => setActiveTab('submit')}
-            className={`px-3.5 py-2 rounded-xl transition-all ${
+            className={`px-3.5 py-2 rounded-lg transition-all ${
               activeTab === 'submit'
-                ? 'bg-[#00a7b5] text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#00a7b5] text-white shadow-xs font-extrabold'
+                : 'text-slate-600 hover:text-slate-900 font-semibold'
             }`}
           >
             + Add Anonymous Offer
