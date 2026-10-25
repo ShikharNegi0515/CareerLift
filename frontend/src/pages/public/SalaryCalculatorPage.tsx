@@ -692,13 +692,15 @@ export default function SalaryCalculatorPage() {
               </div>
 
               {/* Chart 2: US Metro Hub Comparative Bar Chart */}
-              <div className="pt-3 border-t border-slate-100">
-                <div className="flex items-center justify-between pb-2 mb-2">
+              <div className="pt-4 border-t border-slate-100 space-y-3">
+                <div className="flex items-center justify-between pb-1 flex-wrap gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-800">
                     <Compass size={15} className="text-[#00a7b5]" />
                     <span>US Metro Total Comp Benchmark ({selectedLevel} Tier)</span>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-mono">Click bar to select hub</span>
+                  <span className="text-[11px] font-bold text-slate-500 font-mono">
+                    Active: <span className="text-[#008b97] font-black">{hub.name}</span> ({hub.stat})
+                  </span>
                 </div>
 
                 <div className="h-44 w-full">
@@ -714,40 +716,58 @@ export default function SalaryCalculatorPage() {
                     >
                       <XAxis
                         dataKey="name"
-                        tick={{ fill: '#475569', fontSize: 11, fontWeight: 'bold' }}
+                        tick={{ fill: '#334155', fontSize: 11, fontWeight: 'bold' }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <YAxis
                         tickFormatter={(val) => `$${val}k`}
-                        tick={{ fill: '#64748b', fontSize: 10 }}
+                        tick={{ fill: '#64748b', fontSize: 10, fontWeight: 'bold' }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <Tooltip
                         cursor={{ fill: 'rgba(0, 167, 181, 0.08)' }}
-                        formatter={(val: any) => [`$${val}k TC`, 'Estimated Annual Total']}
+                        formatter={(val: any) => [`$${val}k Annual TC`, 'Total Compensation']}
                         contentStyle={{
-                          backgroundColor: '#ffffff',
-                          border: '1px solid #e2e8f0',
+                          backgroundColor: '#0f172a',
+                          border: '1px solid #334155',
                           borderRadius: '12px',
-                          color: '#0f172a',
+                          color: '#ffffff',
                           fontSize: '12px',
                           fontWeight: 'bold',
-                          boxShadow: '0 4px 12px rgba(0,0,0,0.08)'
+                          boxShadow: '0 8px 20px rgba(0,0,0,0.15)'
                         }}
                       />
-                      <Bar dataKey="tc" radius={[6, 6, 0, 0]} barSize={26}>
+                      <Bar dataKey="tc" radius={[6, 6, 0, 0]} barSize={28}>
                         {metroComparisonData.map((entry) => (
                           <Cell
                             key={`metro-${entry.id}`}
                             fill={entry.isActive ? '#00a7b5' : '#cbd5e1'}
-                            className="cursor-pointer transition-colors hover:opacity-85"
+                            className="cursor-pointer transition-all duration-300 hover:opacity-80"
                           />
                         ))}
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
+                </div>
+
+                {/* Metro Quick Pick Pills */}
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                  {metroComparisonData.map((m) => (
+                    <button
+                      key={m.id}
+                      onClick={() => setSelectedHub(m.id)}
+                      className={`px-2.5 py-1.5 rounded-xl text-center border transition-all cursor-pointer ${
+                        m.isActive
+                          ? 'bg-[#00a7b5]/10 border-[#00a7b5] text-[#008b97] font-black shadow-xs'
+                          : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600 font-semibold'
+                      }`}
+                    >
+                      <div className="truncate">{m.name}</div>
+                      <div className="font-mono text-[11px] font-bold text-slate-900">${m.tc}k</div>
+                    </button>
+                  ))}
                 </div>
               </div>
 

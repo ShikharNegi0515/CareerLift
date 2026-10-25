@@ -4,13 +4,14 @@ import { useAuth } from '@/store/auth';
 import {
   Briefcase, Mail, Lock, Eye, EyeOff, User, AlertCircle, Loader2,
   Briefcase as BriefcaseIcon, Search, Building2, Globe,
-  ShieldCheck, MapPin, Users, Sparkles, CheckCircle2
+  ShieldCheck, MapPin, Users, Sparkles, CheckCircle2, Phone,
+  UploadCloud, FileText, ArrowLeft, Check, Award
 } from 'lucide-react';
 import { UserRole } from '@/types';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { register } = useAuth();
 
   const paramRole = searchParams.get('role');
@@ -24,9 +25,13 @@ export default function RegisterPage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState(paramEmail);
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  // Job Seeker optional resume
+  const [resumeName, setResumeName] = useState<string>('');
 
   // Employer verification fields
   const [companyName, setCompanyName] = useState(paramCompany);
@@ -35,6 +40,8 @@ export default function RegisterPage() {
   const [industry, setIndustry] = useState('Technology & Software');
   const [companySize, setCompanySize] = useState('11-50 employees');
   const [location, setLocation] = useState('');
+  const [hiringExperience, setHiringExperience] = useState('3-5 years');
+  const [hiringLevel, setHiringLevel] = useState('Mid to Senior (L4-L6)');
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -42,6 +49,8 @@ export default function RegisterPage() {
   useEffect(() => {
     if (paramRole === 'employer') {
       setRole(UserRole.EMPLOYER);
+    } else {
+      setRole(UserRole.JOB_SEEKER);
     }
     if (paramEmail && !email) {
       setEmail(paramEmail);
@@ -51,9 +60,26 @@ export default function RegisterPage() {
     }
   }, [paramRole, paramEmail, paramCompany]);
 
+  const handleRoleToggle = (newRole: UserRole.JOB_SEEKER | UserRole.EMPLOYER) => {
+    setRole(newRole);
+    setError('');
+    setSearchParams(newRole === UserRole.EMPLOYER ? { role: 'employer' } : {});
+  };
+
   const isFreeEmail =
     role === UserRole.EMPLOYER &&
     /@(gmail|yahoo|hotmail|outlook|aol|icloud)\.com$/i.test(email.trim());
+
+  const handleResumeSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setResumeName(file.name);
+    }
+  };
+
+  const handleGoogleMock = () => {
+    setError('Google Fast-Track Registration requires active enterprise OAuth credentials. Please complete the verified direct registration below.');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +98,7 @@ export default function RegisterPage() {
         return;
       }
       if (!jobTitle.trim()) {
-        setError('Please specify your job title / role at the company.');
+        setError('Please specify your work designation / job title.');
         return;
       }
       if (!companyWebsite.trim()) {
@@ -113,383 +139,537 @@ export default function RegisterPage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(135deg, #f8f9fa 0%, #e8f0fe 100%)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '2.5rem 1rem',
-      }}
-    >
-      <div style={{ width: '100%', maxWidth: role === UserRole.EMPLOYER ? 640 : 480, transition: 'max-width 0.3s ease' }}>
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
-            <Briefcase size={28} style={{ color: '#0d6efd' }} />
-            <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.625rem', color: '#0d6efd' }}>CareerLift</span>
+    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 font-sans text-slate-900">
+      {/* ── Left Hero Side (Matching Pagaar India Split Screen) ── */}
+      <div className="hidden lg:flex lg:w-5/12 bg-gradient-to-br from-[#003847] via-[#005763] to-[#00a7b5] p-12 flex-col justify-between text-white relative overflow-hidden">
+        {/* Ambient decorative blurs */}
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#00a7b5]/30 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
+
+        {/* Top Back Link */}
+        <div className="z-10">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-xs font-bold text-cyan-200 hover:text-white transition-colors bg-white/10 px-3.5 py-1.5 rounded-full backdrop-blur-md border border-white/15"
+          >
+            <ArrowLeft size={14} /> Back to CareerLift
           </Link>
         </div>
 
-        <div className="card" style={{ boxShadow: '0 8px 40px rgba(0,0,0,0.10)', padding: '2rem' }}>
-          <h2 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.5rem', color: '#212529', marginBottom: '0.375rem', textAlign: 'center' }}>
-            {role === UserRole.EMPLOYER ? 'Register as Verified Employer' : 'Create Your Account'}
-          </h2>
-          {inviteToken && (
-            <div
-              style={{
-                marginBottom: '1.5rem',
-                padding: '1rem 1.25rem',
-                backgroundColor: '#eff6ff',
-                border: '1px solid #bfdbfe',
-                borderRadius: '0.75rem',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '0.75rem',
-              }}
-            >
-              <div
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '50%',
-                  backgroundColor: '#dbeafe',
-                  color: '#1d4ed8',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  marginTop: '2px',
-                }}
-              >
-                <Sparkles size={18} />
-              </div>
-              <div style={{ fontSize: '0.875rem', lineHeight: '1.4' }}>
-                <div style={{ fontWeight: 700, color: '#1e3a8a', marginBottom: '2px' }}>
-                  Exclusive Partner Invitation Activated
-                </div>
-                <div style={{ color: '#1e40af' }}>
-                  Welcome! You're claiming a direct recruiter invite{paramCompany ? ` for ${paramCompany}` : ''}. Finish setting up your account to post jobs and access top talent.
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Role selector */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1.75rem' }}>
-            {[
-              { value: UserRole.JOB_SEEKER, label: 'Job Seeker', desc: 'Find jobs & advance your career', icon: Search },
-              { value: UserRole.EMPLOYER, label: 'Employer', desc: 'Post jobs & hire verified talent', icon: BriefcaseIcon },
-            ].map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  setRole(opt.value as any);
-                  setError('');
-                }}
-                style={{
-                  padding: '1rem',
-                  border: `2px solid ${role === opt.value ? '#0d6efd' : '#e9ecef'}`,
-                  borderRadius: 8,
-                  background: role === opt.value ? '#e8f0fe' : '#fff',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  transition: 'all 0.2s',
-                }}
-              >
-                <opt.icon size={22} style={{ color: role === opt.value ? '#0d6efd' : '#6c757d', marginBottom: 6 }} />
-                <p style={{ fontWeight: 700, fontSize: '0.875rem', color: role === opt.value ? '#0d6efd' : '#212529', marginBottom: 2 }}>{opt.label}</p>
-                <p style={{ fontSize: '0.75rem', color: '#6c757d' }}>{opt.desc}</p>
-              </button>
-            ))}
+        {/* Center Content */}
+        <div className="z-10 space-y-6 my-auto max-w-md">
+          <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-lg">
+            {role === UserRole.EMPLOYER ? (
+              <Building2 size={28} className="text-cyan-300" />
+            ) : (
+              <Briefcase size={28} className="text-cyan-300" />
+            )}
           </div>
 
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/30 text-cyan-200 text-xs font-mono font-bold">
+              <Sparkles size={13} /> {role === UserRole.EMPLOYER ? 'VERIFIED EMPLOYER REGISTRATION' : 'JOIN CAREERLIFT FOR FREE'}
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+              {role === UserRole.EMPLOYER
+                ? 'Hire Pre-Vetted US Tech Talent Free'
+                : 'Accelerate Your US Tech Career'}
+            </h1>
+
+            <p className="text-cyan-100 text-sm leading-relaxed font-normal">
+              {role === UserRole.EMPLOYER
+                ? 'Create your verified company hiring profile. Post unlimited verified positions with California SB 1162 / NYC pay transparency compliance, and access qualified engineers.'
+                : 'Sign up to discover verified engineering compensation benchmarks, apply directly to hiring managers with zero agency middleman fees, and track your applications in real-time.'}
+            </p>
+          </div>
+
+          {/* Social Proof Checklist */}
+          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2.5 text-xs font-semibold text-white">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+              <span>100% Free Job Postings &amp; Applications</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+              <span>Direct Engineering Manager &amp; Recruiter Messaging</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+              <span>Built-in ATS Resume Scanner &amp; Google XYZ Bullet Optimizer</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer info */}
+        <div className="z-10 text-xs text-cyan-200/80 font-mono">
+          Trusted by 500+ Verified US Tech Teams &bull; California SB 1162 Compliant
+        </div>
+      </div>
+
+      {/* ── Right Form Side (Dynamic Seeker vs Recruiter Dossier) ── */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-12 overflow-y-auto">
+        <div className={`w-full ${role === UserRole.EMPLOYER ? 'max-w-2xl' : 'max-w-lg'} space-y-6 transition-all duration-300`}>
+          {/* Mobile Back & Brand */}
+          <div className="flex items-center justify-between lg:hidden pb-2">
+            <Link to="/" className="inline-flex items-center gap-2 text-slate-900 font-black text-xl">
+              <div className="w-8 h-8 rounded-lg bg-[#00a7b5] flex items-center justify-center text-white">
+                <Briefcase size={16} />
+              </div>
+              <span>CareerLift</span>
+            </Link>
+            <Link to="/" className="text-xs font-bold text-slate-500 hover:text-slate-800">
+              Back to Home
+            </Link>
+          </div>
+
+          {/* Title Header */}
+          <div className="space-y-1">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              {role === UserRole.EMPLOYER ? 'Create your Recruiter Profile' : 'Create your account'}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500">
+              Already have an account?{' '}
+              <Link to="/login" className="font-extrabold text-[#008b97] hover:underline">
+                Sign in here
+              </Link>
+            </p>
+          </div>
+
+          {/* Role Switcher Pill Bar (Pagaar India Style) */}
+          <div className="grid grid-cols-2 p-1.5 bg-slate-200/80 rounded-2xl gap-1 text-xs font-extrabold border border-slate-300/50">
+            <button
+              type="button"
+              onClick={() => handleRoleToggle(UserRole.JOB_SEEKER)}
+              className={`py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                role === UserRole.JOB_SEEKER
+                  ? 'bg-white text-slate-900 shadow-xs font-black'
+                  : 'text-slate-600 hover:text-slate-900 font-bold'
+              }`}
+            >
+              <User size={15} className={role === UserRole.JOB_SEEKER ? 'text-[#00a7b5]' : 'text-slate-400'} />
+              <span>Job Seeker</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleRoleToggle(UserRole.EMPLOYER)}
+              className={`py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                role === UserRole.EMPLOYER
+                  ? 'bg-white text-slate-900 shadow-xs font-black'
+                  : 'text-slate-600 hover:text-slate-900 font-bold'
+              }`}
+            >
+              <Briefcase size={15} className={role === UserRole.EMPLOYER ? 'text-[#00a7b5]' : 'text-slate-400'} />
+              <span>Recruiter / Employer</span>
+            </button>
+          </div>
+
+          {/* Google Fast Track Button (Pagaar India UI) */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <span>Fast Track Registration</span>
+              <span className="text-[#008b97] font-extrabold flex items-center gap-1">
+                <Sparkles size={11} /> 1-Click Setup
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleGoogleMock}
+              className="w-full py-2.5 px-4 bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center gap-3 shadow-2xs cursor-pointer"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+              </svg>
+              <span>{role === UserRole.EMPLOYER ? 'Sign up as Recruiter with Google' : 'Sign up with Google'}</span>
+            </button>
+          </div>
+
+          {/* Divider */}
+          <div className="relative flex items-center justify-center">
+            <div className="border-t border-slate-200 w-full" />
+            <span className="bg-slate-50 px-3 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 shrink-0">
+              OR REGISTER WITH MANUAL FORM
+            </span>
+          </div>
+
+          {/* Error Message */}
           {error && (
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, background: '#f8d7da', border: '1px solid #f5c2c7', borderRadius: 6, padding: '0.75rem', marginBottom: '1.25rem' }}>
-              <AlertCircle size={16} style={{ color: '#842029', flexShrink: 0, marginTop: 1 }} />
-              <span style={{ color: '#842029', fontSize: '0.875rem' }}>{error}</span>
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2.5">
+              <AlertCircle size={16} className="text-rose-600 shrink-0 mt-0.5" />
+              <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit}>
-            {/* Account Owner Contact Details */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <div className="form-group">
-                <label className="form-label">First Name</label>
-                <div style={{ position: 'relative' }}>
-                  <User size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-                  <input className="form-control" style={{ paddingLeft: 34 }} placeholder="John" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+          {/* ── Form Section ── */}
+          <form onSubmit={handleSubmit} className="space-y-5">
+
+            {/* Section 1: Personal Contact Details */}
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+              <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
+                <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">1</span>
+                <span>Personal Details</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                    First Name *
+                  </label>
+                  <div className="relative">
+                    <User size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      required
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="e.g. Alex"
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                    Last Name *
+                  </label>
+                  <div className="relative">
+                    <User size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      required
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder="e.g. Vance"
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                    />
+                  </div>
                 </div>
               </div>
-              <div className="form-group">
-                <label className="form-label">Last Name</label>
-                <div style={{ position: 'relative' }}>
-                  <User size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-                  <input className="form-control" style={{ paddingLeft: 34 }} placeholder="Doe" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
-                </div>
-              </div>
-            </div>
 
-            <div className="form-group">
-              <label className="form-label">
-                {role === UserRole.EMPLOYER ? 'Work / Business Email' : 'Email Address'}
-              </label>
-              <div style={{ position: 'relative' }}>
-                <Mail size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-                <input
-                  type="email"
-                  className="form-control"
-                  style={{ paddingLeft: 34 }}
-                  placeholder={role === UserRole.EMPLOYER ? 'recruiter@company.com' : 'you@example.com'}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  autoComplete="email"
-                />
-              </div>
-              {isFreeEmail && (
-                <p style={{ marginTop: '0.35rem', fontSize: '0.75rem', color: '#b02a37', display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <AlertCircle size={13} />
-                  Tip: Official company email domains (@yourcompany.com) are verified much faster.
-                </p>
-              )}
-            </div>
-
-            {/* Employer Verification Section */}
-            {role === UserRole.EMPLOYER && (
-              <div
-                style={{
-                  background: '#f8fafd',
-                  border: '1.5px solid #d0e2ff',
-                  borderRadius: 10,
-                  padding: '1.25rem',
-                  marginTop: '1.25rem',
-                  marginBottom: '1.25rem',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '0.85rem' }}>
-                  <ShieldCheck size={20} style={{ color: '#0d6efd' }} />
-                  <div>
-                    <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0d6efd', margin: 0 }}>
-                      Employer Verification & Business Boundaries
-                    </h3>
-                    <p style={{ fontSize: '0.75rem', color: '#6c757d', margin: 0 }}>
-                      Provide verifiable company information to prevent fraudulent postings
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                    {role === UserRole.EMPLOYER ? 'Work / Business Email *' : 'Email Address *'}
+                  </label>
+                  <div className="relative">
+                    <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={role === UserRole.EMPLOYER ? 'recruiter@company.com' : 'you@example.com'}
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                    />
+                  </div>
+                  {isFreeEmail && (
+                    <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                      <AlertCircle size={12} />
+                      Tip: Official business domains (@yourcompany.com) are approved instantly.
                     </p>
-                  </div>
+                  )}
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
-                  <div className="form-group" style={{ marginBottom: '0.85rem' }}>
-                    <label className="form-label" style={{ fontSize: '0.8rem' }}>Company Legal Name *</label>
-                    <div style={{ position: 'relative' }}>
-                      <Building2 size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-                      <input
-                        className="form-control"
-                        style={{ paddingLeft: 34, fontSize: '0.875rem' }}
-                        placeholder="e.g. Acme Technologies Inc."
-                        value={companyName}
-                        onChange={(e) => setCompanyName(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="form-group" style={{ marginBottom: '0.85rem' }}>
-                    <label className="form-label" style={{ fontSize: '0.8rem' }}>Your Work Designation / Title *</label>
-                    <div style={{ position: 'relative' }}>
-                      <Briefcase size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-                      <input
-                        className="form-control"
-                        style={{ paddingLeft: 34, fontSize: '0.875rem' }}
-                        placeholder="e.g. Talent Acquisition Lead / HR"
-                        value={jobTitle}
-                        onChange={(e) => setJobTitle(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="form-group" style={{ marginBottom: '0.85rem' }}>
-                  <label className="form-label" style={{ fontSize: '0.8rem' }}>Company Website *</label>
-                  <div style={{ position: 'relative' }}>
-                    <Globe size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
+                <div>
+                  <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                    Mobile Number (Optional)
+                  </label>
+                  <div className="relative">
+                    <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
-                      type="url"
-                      className="form-control"
-                      style={{ paddingLeft: 34, fontSize: '0.875rem' }}
-                      placeholder="https://acmecorp.com"
-                      value={companyWebsite}
-                      onChange={(e) => setCompanyWebsite(e.target.value)}
-                      required
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+1 (555) 000-0000"
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
                     />
                   </div>
                 </div>
+              </div>
+            </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
-                  <div className="form-group" style={{ marginBottom: '0.85rem' }}>
-                    <label className="form-label" style={{ fontSize: '0.8rem' }}>Company Size *</label>
-                    <div style={{ position: 'relative' }}>
-                      <Users size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-                      <select
-                        className="form-control"
-                        style={{ paddingLeft: 34, fontSize: '0.875rem' }}
-                        value={companySize}
-                        onChange={(e) => setCompanySize(e.target.value)}
-                      >
-                        <option value="1-10 employees">1-10 employees (Startup)</option>
-                        <option value="11-50 employees">11-50 employees (Small)</option>
-                        <option value="51-200 employees">51-200 employees (Mid-Market)</option>
-                        <option value="201-500 employees">201-500 employees (Upper Mid)</option>
-                        <option value="500+ employees">500+ employees (Enterprise)</option>
-                      </select>
-                    </div>
+            {/* Section 2 (Seeker Only): Upload Resume (Pagaar India Feature) */}
+            {role === UserRole.JOB_SEEKER && (
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100 text-xs">
+                  <div className="flex items-center gap-2 font-black text-slate-900 uppercase tracking-wider">
+                    <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">2</span>
+                    <span>Upload Resume</span>
                   </div>
-
-                  <div className="form-group" style={{ marginBottom: '0.85rem' }}>
-                    <label className="form-label" style={{ fontSize: '0.8rem' }}>Industry *</label>
-                    <select
-                      className="form-control"
-                      style={{ fontSize: '0.875rem' }}
-                      value={industry}
-                      onChange={(e) => setIndustry(e.target.value)}
-                    >
-                      <option value="Technology & Software">Technology & Software</option>
-                      <option value="Financial Services & Fintech">Financial Services & Fintech</option>
-                      <option value="Healthcare & Life Sciences">Healthcare & Life Sciences</option>
-                      <option value="E-Commerce & Retail">E-Commerce & Retail</option>
-                      <option value="Education & EdTech">Education & EdTech</option>
-                      <option value="Manufacturing & Logistics">Manufacturing & Logistics</option>
-                      <option value="Consulting & Agency">Consulting & Agency</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" style={{ fontSize: '0.8rem' }}>Headquarters Location *</label>
-                  <div style={{ position: 'relative' }}>
-                    <MapPin size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-                    <input
-                      className="form-control"
-                      style={{ paddingLeft: 34, fontSize: '0.875rem' }}
-                      placeholder="e.g. San Francisco, CA or London, UK"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    marginTop: '0.85rem',
-                    padding: '0.55rem 0.75rem',
-                    background: '#e7f1ff',
-                    borderRadius: 6,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  <ShieldCheck size={14} style={{ color: '#0d6efd', flexShrink: 0 }} />
-                  <span style={{ fontSize: '0.72rem', color: '#084298', lineHeight: 1.3 }}>
-                    Verification Safeguard: All employer accounts are checked against public registries. Unverified accounts cannot post public jobs.
+                  <span className="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full text-[10px] flex items-center gap-1">
+                    ⚡ 80% higher chance of HR callbacks
                   </span>
+                </div>
+
+                <div className="relative border-2 border-dashed border-slate-200 hover:border-[#00a7b5] rounded-xl p-4 text-center bg-slate-50/50 transition-colors cursor-pointer group">
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    onChange={handleResumeSelect}
+                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  />
+                  <div className="flex flex-col items-center justify-center space-y-1">
+                    <UploadCloud size={24} className="text-slate-400 group-hover:text-[#00a7b5] transition-colors" />
+                    <span className="text-xs font-bold text-slate-800">
+                      {resumeName ? (
+                        <span className="text-emerald-700 flex items-center gap-1">
+                          <Check size={14} /> {resumeName}
+                        </span>
+                      ) : (
+                        'Click to browse or drag & drop your resume'
+                      )}
+                    </span>
+                    <span className="text-[10px] text-slate-400">Accepted: PDF, Word (Max 5MB)</span>
+                  </div>
                 </div>
               </div>
             )}
 
-            <div className="form-group">
-              <label className="form-label">Password</label>
-              <div style={{ position: 'relative' }}>
-                <Lock size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className="form-control"
-                  style={{ paddingLeft: 34, paddingRight: 36 }}
-                  placeholder="Min. 8 characters"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  autoComplete="new-password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: 'absolute',
-                    right: 12,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    color: '#adb5bd',
-                  }}
-                >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
+            {/* Section 2 (Employer Only): Professional Details & Company (Pagaar India Recruiter Dossier) */}
+            {role === UserRole.EMPLOYER && (
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
+                  <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">2</span>
+                  <span>Professional Details &amp; Company</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                      Current Company Name *
+                    </label>
+                    <div className="relative">
+                      <Building2 size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        required
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        placeholder="e.g. Stripe, Acme Corp"
+                        className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                      Current Designation / Job Title *
+                    </label>
+                    <div className="relative">
+                      <BriefcaseIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        required
+                        value={jobTitle}
+                        onChange={(e) => setJobTitle(e.target.value)}
+                        placeholder="e.g. Lead Tech Recruiter, VP Engineering"
+                        className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                      Official Company Website *
+                    </label>
+                    <div className="relative">
+                      <Globe size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="url"
+                        required
+                        value={companyWebsite}
+                        onChange={(e) => setCompanyWebsite(e.target.value)}
+                        placeholder="https://company.com"
+                        className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                      Headquarters Location *
+                    </label>
+                    <div className="relative">
+                      <MapPin size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        required
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        placeholder="e.g. San Francisco, CA / New York, NY"
+                        className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                      Industry Sector
+                    </label>
+                    <select
+                      value={industry}
+                      onChange={(e) => setIndustry(e.target.value)}
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                    >
+                      <option value="Technology & Software">Technology &amp; Software</option>
+                      <option value="AI & Machine Learning">AI &amp; Machine Learning</option>
+                      <option value="Financial Services & Fintech">Financial Services &amp; Fintech</option>
+                      <option value="Healthcare & Life Sciences">Healthcare &amp; Life Sciences</option>
+                      <option value="E-Commerce & Retail">E-Commerce &amp; Retail</option>
+                      <option value="Cloud Infrastructure & DevOps">Cloud Infrastructure &amp; DevOps</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                      Company Headcount
+                    </label>
+                    <select
+                      value={companySize}
+                      onChange={(e) => setCompanySize(e.target.value)}
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                    >
+                      <option value="1-10 employees">1-10 employees (Seed / Early)</option>
+                      <option value="11-50 employees">11-50 employees (Series A/B)</option>
+                      <option value="51-200 employees">51-200 employees (Mid-Market)</option>
+                      <option value="201-500 employees">201-500 employees (Growth Tech)</option>
+                      <option value="500+ employees">500+ employees (Public Enterprise)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Section 3 (Employer Only): Hiring Preferences (Pagaar India Feature) */}
+            {role === UserRole.EMPLOYER && (
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
+                  <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">3</span>
+                  <span>Hiring Preferences</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                      Experience in Hiring
+                    </label>
+                    <select
+                      value={hiringExperience}
+                      onChange={(e) => setHiringExperience(e.target.value)}
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                    >
+                      <option value="Less than 1 year">Less than 1 year</option>
+                      <option value="1-3 years">1-3 years</option>
+                      <option value="3-5 years">3-5 years</option>
+                      <option value="5+ years">5+ years (Senior Recruiter)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                      Primary Seniority Level Hired
+                    </label>
+                    <select
+                      value={hiringLevel}
+                      onChange={(e) => setHiringLevel(e.target.value)}
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                    >
+                      <option value="Entry / Graduate (L3)">Entry / Graduate (L3)</option>
+                      <option value="Mid to Senior (L4-L6)">Mid to Senior (L4-L6)</option>
+                      <option value="Staff / Principal / Director (L7+)">Staff / Principal / Director (L7+)</option>
+                      <option value="All Levels">All Levels</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Section: Password Security */}
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+              <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
+                <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">
+                  {role === UserRole.EMPLOYER ? '4' : '3'}
+                </span>
+                <span>Security &amp; Password</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                    Password (Min. 8 chars) *
+                  </label>
+                  <div className="relative">
+                    <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Min. 8 characters"
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-8 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    >
+                      {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                    Confirm Password *
+                  </label>
+                  <div className="relative">
+                    <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter password"
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Confirm Password</label>
-              <div style={{ position: 'relative' }}>
-                <Lock size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className={`form-control ${confirmPassword && password !== confirmPassword ? 'error' : ''}`}
-                  style={{ paddingLeft: 34 }}
-                  placeholder="Repeat password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                  autoComplete="new-password"
-                />
-              </div>
-              {confirmPassword && password !== confirmPassword && (
-                <p className="form-error">Passwords do not match</p>
-              )}
-            </div>
-
+            {/* Submit Button */}
             <button
-              id="register-submit"
               type="submit"
-              className="btn btn-primary"
               disabled={loading}
-              style={{ width: '100%', padding: '0.75rem', fontSize: '1rem', marginTop: '0.5rem' }}
+              className="w-full py-3.5 px-6 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-black text-sm uppercase tracking-wider transition-all shadow-md shadow-[#00a7b5]/20 hover:shadow-lg hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
-                  <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} />{' '}
-                  {role === UserRole.EMPLOYER ? 'Verifying & Registering...' : 'Creating account...'}
+                  <Loader2 size={16} className="animate-spin" />
+                  <span>{role === UserRole.EMPLOYER ? 'Verifying Recruiter Dossier...' : 'Creating CareerLift Account...'}</span>
                 </>
               ) : role === UserRole.EMPLOYER ? (
-                'Submit & Register Employer Account'
+                <span>Complete Recruiter Setup &amp; Post Free</span>
               ) : (
-                'Create Account'
+                <span>Create Free Job Seeker Account</span>
               )}
             </button>
-          </form>
 
-          <div style={{ textAlign: 'center', marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid #e9ecef' }}>
-            <p style={{ color: '#6c757d', fontSize: '0.9375rem' }}>
-              Already have an account?{' '}
-              <Link to="/login" style={{ color: '#0d6efd', fontWeight: 600, textDecoration: 'none' }}>Sign in</Link>
+            <p className="text-center text-[11px] text-slate-400">
+              By registering, you agree to CareerLift's{' '}
+              <Link to="/about" className="text-slate-600 underline">Terms of Service</Link> and{' '}
+              <Link to="/about" className="text-slate-600 underline">Privacy Policy</Link>.
             </p>
-          </div>
+          </form>
         </div>
-
-        <p style={{ textAlign: 'center', color: '#adb5bd', fontSize: '0.8125rem', marginTop: '1.5rem' }}>
-          By creating an account, you agree to our{' '}
-          <Link to="/about" style={{ color: '#6c757d' }}>Terms of Service</Link> and{' '}
-          <Link to="/about" style={{ color: '#6c757d' }}>Privacy Policy</Link>
-        </p>
       </div>
-      <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }

@@ -113,231 +113,400 @@ export default function SalaryCompareSimulator() {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+    <div className="bg-white rounded-3xl p-6 sm:p-9 border border-slate-200/90 shadow-md space-y-7">
       {/* ── Sub Navigation Tabs ── */}
-      <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-slate-100">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-slate-100">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            <Sparkles className="text-[#00a7b5] w-5 h-5" /> US Tech Comp Intelligence Suite
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-bold tracking-wide mb-2 shadow-2xs">
+            <Sparkles className="text-[#00a7b5] w-3.5 h-3.5" />
+            <span>Interactive US Compensation Suite</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            Head-to-Head Company &amp; Offer Intelligence
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Compare verified packages, model take-home after state taxes, simulate RSU vesting, or submit compensation.
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl font-normal">
+            Directly benchmark verified Big Tech compensation packages, calculate exact take-home after state &amp; federal taxes, or model 4-year RSU vesting growth.
           </p>
         </div>
 
-        <div className="flex items-center bg-slate-100 p-1 rounded-xl gap-1 text-xs font-bold">
+        <div className="flex items-center bg-slate-100/90 p-1.5 rounded-2xl gap-1.5 text-xs font-bold border border-slate-200/60 overflow-x-auto">
           <button
             onClick={() => setActiveTab('compare')}
-            className={`px-3.5 py-2 rounded-lg transition-all ${
+            className={`px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'compare'
-                ? 'bg-white text-slate-900 shadow-xs font-extrabold'
-                : 'text-slate-600 hover:text-slate-900 font-semibold'
+                ? 'bg-white text-slate-900 shadow-sm font-black'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 font-bold'
             }`}
           >
-            ⚖️ Head-to-Head Compare
+            <Scale size={15} className={activeTab === 'compare' ? 'text-[#00a7b5]' : 'text-slate-400'} />
+            <span>Head-to-Head Arena</span>
           </button>
           <button
             onClick={() => setActiveTab('tax')}
-            className={`px-3.5 py-2 rounded-lg transition-all ${
+            className={`px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'tax'
-                ? 'bg-white text-slate-900 shadow-xs font-extrabold'
-                : 'text-slate-600 hover:text-slate-900 font-semibold'
+                ? 'bg-white text-slate-900 shadow-sm font-black'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 font-bold'
             }`}
           >
-            🏛️ Take-Home Tax Simulator
+            <Calculator size={15} className={activeTab === 'tax' ? 'text-[#00a7b5]' : 'text-slate-400'} />
+            <span>Take-Home Tax</span>
           </button>
           <button
             onClick={() => setActiveTab('vesting')}
-            className={`px-3.5 py-2 rounded-lg transition-all ${
+            className={`px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'vesting'
-                ? 'bg-white text-slate-900 shadow-xs font-extrabold'
-                : 'text-slate-600 hover:text-slate-900 font-semibold'
+                ? 'bg-white text-slate-900 shadow-sm font-black'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 font-bold'
             }`}
           >
-            📈 RSU Vesting Curve
+            <TrendingUp size={15} className={activeTab === 'vesting' ? 'text-[#00a7b5]' : 'text-slate-400'} />
+            <span>RSU Vesting Curve</span>
           </button>
           <button
             onClick={() => setActiveTab('submit')}
-            className={`px-3.5 py-2 rounded-lg transition-all ${
+            className={`px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'submit'
-                ? 'bg-[#00a7b5] text-white shadow-xs font-extrabold'
-                : 'text-slate-600 hover:text-slate-900 font-semibold'
+                ? 'bg-[#00a7b5] text-white shadow-sm font-black'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 font-bold'
             }`}
           >
-            + Add Anonymous Offer
+            <Send size={14} className={activeTab === 'submit' ? 'text-white' : 'text-slate-400'} />
+            <span>Submit Offer</span>
           </button>
         </div>
       </div>
 
-      {/* ── TAB 1: HEAD-TO-HEAD COMPANY COMPARISON ── */}
+      {/* ── TAB 1: HEAD-TO-HEAD COMPANY COMPARISON (Elite Levels.fyi VS Arena) ── */}
       {activeTab === 'compare' && (
         <div className="space-y-6 animate-fadeIn">
-          {/* Company Selectors */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Company A */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 block mb-2">
-                Company A
-              </label>
-              <select
-                value={compAId}
-                onChange={(e) => setCompAId(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-[#00a7b5]"
-              >
-                {companyKeys.map((k) => (
-                  <option key={k} value={k}>{COMPANY_PROFILES[k].name}</option>
-                ))}
-              </select>
+          {/* Header Bar with Seniority Selector & Live Advantage Pill */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white shadow-md">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">Live Compensation Delta</span>
+              </div>
+              <div className="text-sm sm:text-base font-black text-white mt-0.5">
+                {levelA.total === levelB.total ? (
+                  <span>Both companies offer identical packages at this tier</span>
+                ) : levelA.total > levelB.total ? (
+                  <span>
+                    <strong className="text-blue-400">{compA.name}</strong> leads by{' '}
+                    <span className="text-emerald-400 font-mono font-black">+${Math.abs(levelA.total - levelB.total).toLocaleString()}</span>/yr ({(((levelA.total - levelB.total) / levelB.total) * 100).toFixed(1)}% premium)
+                  </span>
+                ) : (
+                  <span>
+                    <strong className="text-emerald-400">{compB.name}</strong> leads by{' '}
+                    <span className="text-emerald-400 font-mono font-black">+${Math.abs(levelB.total - levelA.total).toLocaleString()}</span>/yr ({(((levelB.total - levelA.total) / levelA.total) * 100).toFixed(1)}% premium)
+                  </span>
+                )}
+              </div>
             </div>
 
-            {/* Company B */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 block mb-2">
-                Company B
-              </label>
-              <select
-                value={compBId}
-                onChange={(e) => setCompBId(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-[#00a7b5]"
-              >
-                {companyKeys.map((k) => (
-                  <option key={k} value={k}>{COMPANY_PROFILES[k].name}</option>
-                ))}
-              </select>
+            {/* Seniority Selector Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto bg-slate-950/60 p-1 rounded-xl border border-slate-700/60 text-xs font-bold shrink-0">
+              {['L3 (Entry)', 'L4 (Mid)', 'L5 (Senior)', 'L6 (Staff)'].map((lvlName, idx) => (
+                <button
+                  key={lvlName}
+                  onClick={() => setSelectedLevelIdx(idx)}
+                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                    selectedLevelIdx === idx
+                      ? 'bg-[#00a7b5] text-white shadow-sm font-black'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                  }`}
+                >
+                  {lvlName}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Seniority Tier Selector */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-bold">
-            <span className="text-slate-500 text-xs font-semibold mr-1 shrink-0">Seniority Tier:</span>
-            {['Junior / Entry (L3)', 'Mid-Level (L4)', 'Senior Engineer (L5)', 'Staff / Lead (L6)'].map((lvlName, idx) => (
-              <button
-                key={lvlName}
-                onClick={() => setSelectedLevelIdx(idx)}
-                className={`px-3 py-1.5 rounded-full shrink-0 transition-all ${
-                  selectedLevelIdx === idx
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                {lvlName}
-              </button>
-            ))}
+          {/* Company Selectors with VS Badge */}
+          <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-center">
+            {/* Company A Selector */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-blue-50/70 to-white border-2 border-blue-200/80 shadow-xs relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 rounded-full blur-xl pointer-events-none" />
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 font-mono flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-blue-600" />
+                  Primary Company
+                </span>
+                <span className="text-xs font-mono font-bold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                  {compA.stockSymbol}
+                </span>
+              </div>
+              <div className="relative">
+                <select
+                  value={compAId}
+                  onChange={(e) => setCompAId(e.target.value)}
+                  className="w-full bg-white border border-blue-300 rounded-xl px-4 py-3 text-base font-black text-slate-900 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/15 shadow-2xs cursor-pointer appearance-none"
+                >
+                  {companyKeys.map((k) => (
+                    <option key={k} value={k}>{COMPANY_PROFILES[k].name}</option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-blue-500">
+                  <ChevronRight size={18} className="rotate-90" />
+                </div>
+              </div>
+            </div>
+
+            {/* Floating VS Badge (Desktop Center) */}
+            <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-tr from-slate-900 to-slate-800 text-white font-black text-sm items-center justify-center border-4 border-white shadow-xl z-10 tracking-widest ring-4 ring-slate-100">
+              VS
+            </div>
+
+            {/* Company B Selector */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-emerald-50/70 to-white border-2 border-emerald-200/80 shadow-xs relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full blur-xl pointer-events-none" />
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 font-mono flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                  Contender Company
+                </span>
+                <span className="text-xs font-mono font-bold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                  {compB.stockSymbol}
+                </span>
+              </div>
+              <div className="relative">
+                <select
+                  value={compBId}
+                  onChange={(e) => setCompBId(e.target.value)}
+                  className="w-full bg-white border border-emerald-300 rounded-xl px-4 py-3 text-base font-black text-slate-900 outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/15 shadow-2xs cursor-pointer appearance-none"
+                >
+                  {companyKeys.map((k) => (
+                    <option key={k} value={k}>{COMPANY_PROFILES[k].name}</option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-emerald-500">
+                  <ChevronRight size={18} className="rotate-90" />
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Side-by-Side Comparison Cards */}
+          {/* Side-by-Side Comparison Arena (Rich Card Visuals) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Comp A Card */}
-            <div className="rounded-3xl p-6 border-2 border-blue-200 bg-gradient-to-b from-blue-50/40 to-white space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-700">
-                    {compA.stockSymbol || compA.tier}
-                  </span>
-                  <h3 className="text-xl font-black text-slate-900 mt-1">{compA.name}</h3>
-                  <p className="text-xs text-slate-500">{levelA.title} · <strong className="text-slate-800">{levelA.level}</strong></p>
+            <div className={`rounded-3xl p-6 sm:p-7 border-2 transition-all relative overflow-hidden shadow-sm flex flex-col justify-between ${
+              levelA.total >= levelB.total
+                ? 'bg-gradient-to-b from-blue-50/40 via-white to-white border-blue-500 ring-2 ring-blue-500/20'
+                : 'bg-white border-slate-200 hover:border-slate-300'
+            }`}>
+              {levelA.total > levelB.total && (
+                <div className="absolute top-0 right-0 bg-blue-600 text-white font-black text-[10px] uppercase tracking-wider px-3.5 py-1 rounded-bl-xl shadow-xs">
+                  🏆 Top Earner Tier
                 </div>
-                <div className="text-right">
-                  <div className="text-2xl font-black text-blue-600">${(levelA.total / 1000).toFixed(0)}k</div>
-                  <div className="text-[10px] font-extrabold text-slate-400 uppercase">Annual Total Comp</div>
-                </div>
-              </div>
+              )}
 
-              {/* Progress bars */}
-              <div className="space-y-2.5 pt-2 text-xs">
-                <div>
-                  <div className="flex justify-between font-bold text-slate-700 mb-1">
-                    <span>Base Salary:</span>
-                    <span>${levelA.base.toLocaleString()}</span>
+              <div className="space-y-6">
+                <div className="flex items-start justify-between pb-4 border-b border-slate-100 gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-lg flex items-center justify-center shadow-md shadow-blue-500/20">
+                      {compA.logoInitial}
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-black text-slate-900 tracking-tight leading-snug">{compA.name}</h3>
+                      <p className="text-xs font-bold text-blue-600 mt-0.5 flex items-center gap-1.5">
+                        <span>{levelA.title}</span>
+                        <span className="text-slate-300">•</span>
+                        <span className="font-mono bg-blue-100/70 text-blue-800 px-2 py-0.5 rounded-md font-black">{levelA.level}</span>
+                      </p>
+                    </div>
                   </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-blue-600 rounded-full" style={{ width: `${(levelA.base / levelA.total) * 100}%` }} />
+
+                  <div className="text-right">
+                    <div className="text-3xl sm:text-4xl font-black font-mono text-slate-900 tracking-tight">
+                      ${(levelA.total / 1000).toFixed(0)}k
+                    </div>
+                    <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+                      Annual Total Comp
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex justify-between font-bold text-slate-700 mb-1">
-                    <span>Annual Equity (RSU):</span>
-                    <span>${levelA.equity.toLocaleString()}</span>
+                {/* Progress bars & Breakdowns */}
+                <div className="space-y-4 pt-1 text-xs">
+                  <div>
+                    <div className="flex justify-between items-baseline mb-1.5">
+                      <span className="font-bold text-slate-600 flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block" />
+                        Base Salary
+                      </span>
+                      <div className="text-right">
+                        <span className="font-mono font-black text-slate-900 text-sm">${levelA.base.toLocaleString()}</span>
+                        <span className="text-slate-400 font-semibold ml-1.5">({Math.round((levelA.base / levelA.total) * 100)}%)</span>
+                      </div>
+                    </div>
+                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                      <div className="h-full bg-blue-600 rounded-full transition-all duration-500" style={{ width: `${(levelA.base / levelA.total) * 100}%` }} />
+                    </div>
                   </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${(levelA.equity / levelA.total) * 100}%` }} />
+
+                  <div>
+                    <div className="flex justify-between items-baseline mb-1.5">
+                      <span className="font-bold text-slate-600 flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block" />
+                        Annual Equity (RSU)
+                      </span>
+                      <div className="text-right">
+                        <span className="font-mono font-black text-indigo-600 text-sm">${levelA.equity.toLocaleString()}</span>
+                        <span className="text-slate-400 font-semibold ml-1.5">({Math.round((levelA.equity / levelA.total) * 100)}%)</span>
+                      </div>
+                    </div>
+                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                      <div className="h-full bg-indigo-500 rounded-full transition-all duration-500" style={{ width: `${(levelA.equity / levelA.total) * 100}%` }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between items-baseline mb-1.5">
+                      <span className="font-bold text-slate-600 flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
+                        Target Bonus
+                      </span>
+                      <div className="text-right">
+                        <span className="font-mono font-black text-emerald-600 text-sm">${levelA.bonus.toLocaleString()}</span>
+                        <span className="text-slate-400 font-semibold ml-1.5">({Math.round((levelA.bonus / levelA.total) * 100)}%)</span>
+                      </div>
+                    </div>
+                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                      <div className="h-full bg-emerald-500 rounded-full transition-all duration-500" style={{ width: `${(levelA.bonus / levelA.total) * 100}%` }} />
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex justify-between font-bold text-slate-700 mb-1">
-                    <span>Target Bonus:</span>
-                    <span>${levelA.bonus.toLocaleString()}</span>
+                {/* Details Dossier Grid */}
+                <div className="pt-4 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs bg-slate-50/80 p-4 rounded-2xl border border-slate-100">
+                  <div className="space-y-0.5">
+                    <span className="text-slate-400 block text-[10px] font-black uppercase tracking-wider">Work Policy</span>
+                    <strong className="text-slate-900 font-bold block">{compA.remotePolicy}</strong>
                   </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${(levelA.bonus / levelA.total) * 100}%` }} />
+                  <div className="space-y-0.5">
+                    <span className="text-slate-400 block text-[10px] font-black uppercase tracking-wider">Vesting Model</span>
+                    <strong className="text-slate-900 font-bold block">{compA.vestingSchedule}</strong>
+                  </div>
+                  <div className="space-y-0.5">
+                    <span className="text-slate-400 block text-[10px] font-black uppercase tracking-wider">USCIS H-1B Approval</span>
+                    <strong className="text-emerald-700 font-extrabold block">{compA.h1bStats.approvalRate}% Verified</strong>
+                  </div>
+                  <div className="space-y-0.5">
+                    <span className="text-slate-400 block text-[10px] font-black uppercase tracking-wider">Green Card Timeline</span>
+                    <strong className="text-slate-900 font-bold block">{compA.h1bStats.dayOneGreenCard ? 'Day-1 Perm Eligible' : 'After 1 Year'}</strong>
                   </div>
                 </div>
-              </div>
-
-              <div className="pt-3 border-t border-blue-100/80 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
-                <div><strong>Remote:</strong> {compA.remotePolicy}</div>
-                <div><strong>Vesting:</strong> {compA.vestingSchedule}</div>
-                <div><strong>H-1B Approval:</strong> {compA.h1bStats.approvalRate}%</div>
-                <div><strong>Day 1 GC:</strong> {compA.h1bStats.dayOneGreenCard ? '✅ Yes' : '⏳ After 1 yr'}</div>
               </div>
             </div>
 
             {/* Comp B Card */}
-            <div className="rounded-3xl p-6 border-2 border-emerald-200 bg-gradient-to-b from-emerald-50/40 to-white space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700">
-                    {compB.stockSymbol || compB.tier}
-                  </span>
-                  <h3 className="text-xl font-black text-slate-900 mt-1">{compB.name}</h3>
-                  <p className="text-xs text-slate-500">{levelB.title} · <strong className="text-slate-800">{levelB.level}</strong></p>
+            <div className={`rounded-3xl p-6 sm:p-7 border-2 transition-all relative overflow-hidden shadow-sm flex flex-col justify-between ${
+              levelB.total >= levelA.total
+                ? 'bg-gradient-to-b from-emerald-50/40 via-white to-white border-emerald-500 ring-2 ring-emerald-500/20'
+                : 'bg-white border-slate-200 hover:border-slate-300'
+            }`}>
+              {levelB.total > levelA.total && (
+                <div className="absolute top-0 right-0 bg-emerald-600 text-white font-black text-[10px] uppercase tracking-wider px-3.5 py-1 rounded-bl-xl shadow-xs">
+                  🏆 Top Earner Tier
                 </div>
-                <div className="text-right">
-                  <div className="text-2xl font-black text-emerald-600">${(levelB.total / 1000).toFixed(0)}k</div>
-                  <div className="text-[10px] font-extrabold text-slate-400 uppercase">Annual Total Comp</div>
-                </div>
-              </div>
+              )}
 
-              {/* Progress bars */}
-              <div className="space-y-2.5 pt-2 text-xs">
-                <div>
-                  <div className="flex justify-between font-bold text-slate-700 mb-1">
-                    <span>Base Salary:</span>
-                    <span>${levelB.base.toLocaleString()}</span>
+              <div className="space-y-6">
+                <div className="flex items-start justify-between pb-4 border-b border-slate-100 gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white font-black text-lg flex items-center justify-center shadow-md shadow-emerald-500/20">
+                      {compB.logoInitial}
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-black text-slate-900 tracking-tight leading-snug">{compB.name}</h3>
+                      <p className="text-xs font-bold text-emerald-600 mt-0.5 flex items-center gap-1.5">
+                        <span>{levelB.title}</span>
+                        <span className="text-slate-300">•</span>
+                        <span className="font-mono bg-emerald-100/70 text-emerald-800 px-2 py-0.5 rounded-md font-black">{levelB.level}</span>
+                      </p>
+                    </div>
                   </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${(levelB.base / levelB.total) * 100}%` }} />
+
+                  <div className="text-right">
+                    <div className="text-3xl sm:text-4xl font-black font-mono text-slate-900 tracking-tight">
+                      ${(levelB.total / 1000).toFixed(0)}k
+                    </div>
+                    <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+                      Annual Total Comp
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex justify-between font-bold text-slate-700 mb-1">
-                    <span>Annual Equity (RSU):</span>
-                    <span>${levelB.equity.toLocaleString()}</span>
+                {/* Progress bars & Breakdowns */}
+                <div className="space-y-4 pt-1 text-xs">
+                  <div>
+                    <div className="flex justify-between items-baseline mb-1.5">
+                      <span className="font-bold text-slate-600 flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" />
+                        Base Salary
+                      </span>
+                      <div className="text-right">
+                        <span className="font-mono font-black text-slate-900 text-sm">${levelB.base.toLocaleString()}</span>
+                        <span className="text-slate-400 font-semibold ml-1.5">({Math.round((levelB.base / levelB.total) * 100)}%)</span>
+                      </div>
+                    </div>
+                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                      <div className="h-full bg-emerald-600 rounded-full transition-all duration-500" style={{ width: `${(levelB.base / levelB.total) * 100}%` }} />
+                    </div>
                   </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${(levelB.equity / levelB.total) * 100}%` }} />
+
+                  <div>
+                    <div className="flex justify-between items-baseline mb-1.5">
+                      <span className="font-bold text-slate-600 flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block" />
+                        Annual Equity (RSU)
+                      </span>
+                      <div className="text-right">
+                        <span className="font-mono font-black text-indigo-600 text-sm">${levelB.equity.toLocaleString()}</span>
+                        <span className="text-slate-400 font-semibold ml-1.5">({Math.round((levelB.equity / levelB.total) * 100)}%)</span>
+                      </div>
+                    </div>
+                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                      <div className="h-full bg-indigo-500 rounded-full transition-all duration-500" style={{ width: `${(levelB.equity / levelB.total) * 100}%` }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between items-baseline mb-1.5">
+                      <span className="font-bold text-slate-600 flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+                        Target Bonus
+                      </span>
+                      <div className="text-right">
+                        <span className="font-mono font-black text-amber-600 text-sm">${levelB.bonus.toLocaleString()}</span>
+                        <span className="text-slate-400 font-semibold ml-1.5">({Math.round((levelB.bonus / levelB.total) * 100)}%)</span>
+                      </div>
+                    </div>
+                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                      <div className="h-full bg-amber-500 rounded-full transition-all duration-500" style={{ width: `${(levelB.bonus / levelB.total) * 100}%` }} />
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex justify-between font-bold text-slate-700 mb-1">
-                    <span>Target Bonus:</span>
-                    <span>${levelB.bonus.toLocaleString()}</span>
+                {/* Details Dossier Grid */}
+                <div className="pt-4 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs bg-slate-50/80 p-4 rounded-2xl border border-slate-100">
+                  <div className="space-y-0.5">
+                    <span className="text-slate-400 block text-[10px] font-black uppercase tracking-wider">Work Policy</span>
+                    <strong className="text-slate-900 font-bold block">{compB.remotePolicy}</strong>
                   </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-amber-500 rounded-full" style={{ width: `${(levelB.bonus / levelB.total) * 100}%` }} />
+                  <div className="space-y-0.5">
+                    <span className="text-slate-400 block text-[10px] font-black uppercase tracking-wider">Vesting Model</span>
+                    <strong className="text-slate-900 font-bold block">{compB.vestingSchedule}</strong>
+                  </div>
+                  <div className="space-y-0.5">
+                    <span className="text-slate-400 block text-[10px] font-black uppercase tracking-wider">USCIS H-1B Approval</span>
+                    <strong className="text-emerald-700 font-extrabold block">{compB.h1bStats.approvalRate}% Verified</strong>
+                  </div>
+                  <div className="space-y-0.5">
+                    <span className="text-slate-400 block text-[10px] font-black uppercase tracking-wider">Green Card Timeline</span>
+                    <strong className="text-slate-900 font-bold block">{compB.h1bStats.dayOneGreenCard ? 'Day-1 Perm Eligible' : 'After 1 Year'}</strong>
                   </div>
                 </div>
-              </div>
-
-              <div className="pt-3 border-t border-emerald-100/80 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
-                <div><strong>Remote:</strong> {compB.remotePolicy}</div>
-                <div><strong>Vesting:</strong> {compB.vestingSchedule}</div>
-                <div><strong>H-1B Approval:</strong> {compB.h1bStats.approvalRate}%</div>
-                <div><strong>Day 1 GC:</strong> {compB.h1bStats.dayOneGreenCard ? '✅ Yes' : '⏳ After 1 yr'}</div>
               </div>
             </div>
           </div>

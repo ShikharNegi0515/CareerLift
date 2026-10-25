@@ -4,7 +4,7 @@ import { useAuth } from '@/store/auth';
 import { UserRole } from '@/types';
 import {
   Briefcase, Menu, X, ChevronDown, User, LogOut,
-  LayoutDashboard, Building2
+  LayoutDashboard, Building2, UserPlus
 } from 'lucide-react';
 
 import NotificationBell from './NotificationBell';
@@ -238,15 +238,36 @@ export default function Navbar() {
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <Link to="/login" className="px-4 py-2 text-xs font-bold text-slate-700 hover:text-[#00a7b5] transition-colors">
-                Sign In
-              </Link>
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              {/* 1. Sign In (with User Icon, clean text/hover) */}
               <Link
-                to="/jobs"
-                className="px-6 py-2.5 rounded-full bg-[#00a7b5] hover:bg-[#008b97] text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all hover:scale-105"
+                to="/login"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-[#00a7b5] transition-colors rounded-xl"
               >
-                Find Jobs
+                <User size={15} className="text-slate-500" />
+                <span>Sign In</span>
+              </Link>
+
+              {/* 2. Register (Rounded pill with UserPlus Icon and soft border) */}
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 rounded-full shadow-2xs hover:border-[#00a7b5] hover:text-[#00a7b5] transition-all"
+              >
+                <UserPlus size={15} className="text-[#00a7b5]" />
+                <span>Register</span>
+              </Link>
+
+              {/* 3. Post Job [FREE badge] (Navy/Dark slate button with glowing neon green FREE badge) */}
+              <Link
+                to="/register?role=employer"
+                className="relative inline-flex items-center gap-1.5 px-4 py-2 sm:px-4.5 sm:py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm transition-all shadow-md shadow-slate-900/15 hover:shadow-lg hover:scale-105 active:scale-95 group"
+              >
+                {/* Floating 'FREE' pill badge */}
+                <span className="absolute -top-2.5 -right-1 bg-emerald-500 text-white font-black text-[9px] px-1.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs border-2 border-white animate-pulse">
+                  FREE
+                </span>
+                <Briefcase size={14} className="text-[#00a7b5] group-hover:scale-110 transition-transform" />
+                <span>Post Job</span>
               </Link>
             </div>
           )}
@@ -269,6 +290,7 @@ export default function Navbar() {
             <Link to="/" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Home</Link>
             <Link to="/jobs" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Browse Jobs</Link>
             <Link to="/companies" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Companies</Link>
+            <Link to="/salaries" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Salaries</Link>
             <Link to="/blog" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Blog & Advice</Link>
             <Link to="/about" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>About Us</Link>
             <Link to="/contact" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Contact</Link>
@@ -283,9 +305,39 @@ export default function Navbar() {
                 </button>
               </>
             ) : (
-              <div className="flex flex-col gap-2 pt-1">
-                <Link to="/login" className="btn btn-outline w-full text-center py-2.5 font-bold" onClick={() => setMobileOpen(false)}>Sign In</Link>
-                <Link to="/register" className="btn btn-primary w-full text-center py-2.5 font-bold" onClick={() => setMobileOpen(false)}>Get Started</Link>
+              <div className="flex flex-col gap-2.5 pt-1">
+                {/* 1. Sign In */}
+                <Link
+                  to="/login"
+                  className="flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <User size={16} className="text-slate-500" />
+                  <span>Sign In</span>
+                </Link>
+
+                {/* 2. Register */}
+                <Link
+                  to="/register"
+                  className="flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm text-slate-900 bg-white border border-slate-300 hover:border-[#00a7b5] hover:text-[#00a7b5]"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <UserPlus size={16} className="text-[#00a7b5]" />
+                  <span>Register</span>
+                </Link>
+
+                {/* 3. Post Job FREE */}
+                <Link
+                  to="/register?role=employer"
+                  className="relative flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm text-white bg-slate-900 hover:bg-slate-800 shadow-md"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <Briefcase size={16} className="text-[#00a7b5]" />
+                  <span>Post Job</span>
+                  <span className="bg-emerald-500 text-white font-black text-[9px] px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                    FREE
+                  </span>
+                </Link>
               </div>
             )}
           </nav>
