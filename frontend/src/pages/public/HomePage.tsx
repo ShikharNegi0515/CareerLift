@@ -8,6 +8,7 @@ import {
   GraduationCap, TrendingUp, Building2, Cpu, Palette, ShieldCheck,
   Users, Star, ArrowRight, CheckCircle, Zap, PlusCircle, Clock
 } from 'lucide-react';
+import GlobalPresenceSection from '@/components/home/GlobalPresenceSection';
 
 // ─── Mock data ───────────────────────────────────────────────────────────────
 
@@ -368,6 +369,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── Global Presence & Chapters 3D Tilt Section (Nixtio Showcase Style) ─── */}
+      <GlobalPresenceSection />
 
       {/* ── Section 2: Split Showcase - "How CareerLift Works for Job Seekers" (MediaNV Style) ─── */}
       <section className="py-24 bg-slate-50/70 border-b border-slate-200/80">

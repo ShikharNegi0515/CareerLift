@@ -28,6 +28,27 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [userMenuOpen]);
 
+  const [isHidden, setIsHidden] = useState(false);
+
+  // Hide navbar when inside the Global Showcase section
+  useEffect(() => {
+    const handleScroll = () => {
+      const section = document.getElementById('global-presence-section');
+      if (!section) {
+        setIsHidden(false);
+        return;
+      }
+      const rect = section.getBoundingClientRect();
+      // Section is active if top is <= 60px and bottom is >= 60px
+      const inSection = rect.top <= 60 && rect.bottom >= 60;
+      setIsHidden(inSection);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const dashboardPath =
     user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN
       ? '/admin'
@@ -36,7 +57,13 @@ export default function Navbar() {
       : '/dashboard';
 
   return (
-    <header className="sticky top-4 z-50 px-3 sm:px-4 w-full">
+    <header
+      className={`sticky top-4 z-50 px-3 sm:px-4 w-full transition-all duration-500 ease-in-out ${
+        isHidden
+          ? 'opacity-0 -translate-y-24 pointer-events-none'
+          : 'opacity-100 translate-y-0'
+      }`}
+    >
       <div className="navbar-pill pointer-events-auto flex items-center justify-between h-14 sm:h-16 px-4 sm:px-6" style={{ overflow: 'visible' }}>
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 group" aria-label="CareerLift Home">
