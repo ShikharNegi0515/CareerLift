@@ -38,34 +38,16 @@ const LINE_2_ITEMS: TalentItem[] = [
 ];
 
 const ROMB_PINS = [
-  { id: 'pin1', num: 15, top: '42.5%', left: '27.2%', name: 'Canada' },
-  { id: 'pin2', num: 7, top: '48.2%', left: '29.8%', name: 'USA' },
-  { id: 'pin3', num: 67, top: '44.5%', left: '45.8%', name: 'Spain & Portugal' },
-  { id: 'pin4', num: 57, top: '39.8%', left: '49.2%', name: 'France & Central Europe' },
-  { id: 'pin5', num: 89, top: '33.5%', left: '51.0%', name: 'Poland & Northern Europe' },
-  { id: 'pin6', num: 966, top: '36.5%', left: '54.8%', name: 'Ukraine' },
-  { id: 'pin7', num: 9, top: '47.5%', left: '56.5%', name: 'Turkey' },
-  { id: 'pin8', num: 67, top: '57.8%', left: '62.5%', name: 'UAE (Dubai)' },
+  { id: 'pin1', num: 480, top: '32.5%', left: '86.0%', name: 'New York Metro' },
+  { id: 'pin2', num: 360, top: '42.5%', left: '9.0%', name: 'San Francisco & Bay Area' },
+  { id: 'pin3', num: 240, top: '58.5%', left: '12.0%', name: 'Los Angeles & SoCal' },
+  { id: 'pin4', num: 190, top: '35.0%', left: '62.5%', name: 'Chicago & Midwest' },
+  { id: 'pin5', num: 285, top: '69.0%', left: '46.5%', name: 'Austin & Texas' },
+  { id: 'pin6', num: 140, top: '11.0%', left: '12.5%', name: 'Seattle & Pacific NW' },
+  { id: 'pin7', num: 110, top: '85.0%', left: '78.5%', name: 'Miami & South Florida' },
+  { id: 'pin8', num: 155, top: '42.5%', left: '83.0%', name: 'Washington, DC Metro' },
 ];
 
-const CITY_PINS = [
-  { id: 'canada1', top: '39.5%', left: '28.5%' },
-  { id: 'usa1', top: '44.8%', left: '30.2%' },
-  { id: 'spain1', top: '45.2%', left: '45.0%' },
-  { id: 'spain2', top: '46.8%', left: '44.6%' },
-  { id: 'portugal1', top: '47.2%', left: '43.5%' },
-  { id: 'france1', top: '41.8%', left: '47.2%' },
-  { id: 'france2', top: '43.0%', left: '48.0%' },
-  { id: 'poland1', top: '35.8%', left: '50.6%' },
-  { id: 'poland2', top: '37.2%', left: '51.8%' },
-  { id: 'czech1', top: '38.5%', left: '50.2%' },
-  { id: 'ukraine1', top: '36.2%', left: '53.5%' },
-  { id: 'ukraine2', top: '38.0%', left: '54.2%' },
-  { id: 'ukraine3', top: '37.5%', left: '55.5%' },
-  { id: 'ukraine4', top: '39.0%', left: '56.0%' },
-  { id: 'turkey1', top: '44.5%', left: '56.0%' },
-  { id: 'uae1', top: '55.5%', left: '62.2%' },
-];
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
@@ -139,48 +121,46 @@ export default function GlobalPresenceSection() {
     };
   }, []);
 
-  // ─── PHASE 1: Cards tilt & fly into world map (0.0 → 0.25)
-  const tiltRaw = remap(scrollProgress, 0.0, 0.25);
+  // ─── PHASE 1: Cards tilt & fly into world map (0.0 → 0.22)
+  const tiltRaw = remap(scrollProgress, 0.0, 0.22);
   const tiltEased = easeInOutQuart(tiltRaw);
 
   const rotationX = lerp(0, 48, tiltEased);
   const cardsTranslateY = lerp(0, 260, easeInQuart(tiltRaw));
   const cardsScale = lerp(1, 0.55, easeInQuart(tiltRaw));
   const cardsTranslateZ = lerp(0, 120, tiltEased);
-  const cardsOpacity = lerp(1, 0, clamp01(remap(scrollProgress, 0.16, 0.25)));
+  const cardsOpacity = lerp(1, 0, clamp01(remap(scrollProgress, 0.14, 0.22)));
 
-  // ─── PHASE 2: Map rises up (0.18 → 0.38)
-  const mapRaw = remap(scrollProgress, 0.18, 0.38);
+  // ─── PHASE 2: Map rises up (0.16 → 0.32)
+  const mapRaw = remap(scrollProgress, 0.16, 0.32);
   const mapEased = easeOutCubic(mapRaw);
   const mapTranslateY = lerp(100, 0, mapEased);
   const mapOpacity = lerp(0, 1, mapEased);
 
-  // Text 1: "10 countries" (in: 0.28→0.44, out: 0.48→0.56)
-  const t1In = easeOutCubic(remap(scrollProgress, 0.28, 0.44));
-  const t1Out = easeInOutQuart(remap(scrollProgress, 0.48, 0.56));
+  // Text 1: "50 states"
+  // Fades in gently (0.24→0.35), HOLDS visible (0.35→0.48), fades out (0.48→0.55)
+  const t1In = easeOutCubic(remap(scrollProgress, 0.24, 0.35));
+  const t1Out = easeInOutQuart(remap(scrollProgress, 0.48, 0.55));
   const text1Opacity = clamp01(t1In - t1Out);
-  const text1Y = lerp(lerp(28, 0, t1In), -20, t1Out);
+  const text1Y = lerp(lerp(24, 0, t1In), -16, t1Out);
   const showText1 = text1Opacity > 0.01;
 
-  // Text 2: "33 cities" (in: 0.56→0.70, out: 0.72→0.80)
-  const t2In = easeOutCubic(remap(scrollProgress, 0.56, 0.70));
-  const t2Out = easeInOutQuart(remap(scrollProgress, 0.72, 0.80));
+  // Text 2: "8 regional hubs"
+  // Fades in gently (0.54→0.64), HOLDS visible for ~14% of scroll (0.64→0.78), fades out (0.78→0.85)
+  const t2In = easeOutCubic(remap(scrollProgress, 0.54, 0.64));
+  const t2Out = easeInOutQuart(remap(scrollProgress, 0.78, 0.85));
   const text2Opacity = clamp01(t2In - t2Out);
-  const text2Y = lerp(lerp(28, 0, t2In), -20, t2Out);
+  const text2Y = lerp(lerp(24, 0, t2In), -16, t2Out);
   const showText2 = text2Opacity > 0.01;
 
-  // City dots (0.50 → 0.64)
-  const cityDotsOpacity = clamp01(easeOutCubic(remap(scrollProgress, 0.50, 0.64)));
-
-  // Text 3: Mission statement (in: 0.80→0.94)
-  const t3In = easeOutCubic(remap(scrollProgress, 0.80, 0.94));
+  // Text 3: Mission statement (in: 0.85→0.95)
+  const t3In = easeOutCubic(remap(scrollProgress, 0.85, 0.95));
   const text3Opacity = t3In;
-  const text3Y = lerp(40, 0, t3In);
+  const text3Y = lerp(32, 0, t3In);
   const showText3 = text3Opacity > 0.01;
 
-  // Count pins & city dots trigger points
-  const pinsTriggered = scrollProgress >= 0.62;
-  const cityDotsTriggered = scrollProgress >= 0.50;
+  // Count pins trigger point
+  const pinsTriggered = scrollProgress >= 0.58;
 
   return (
     <section
@@ -189,7 +169,7 @@ export default function GlobalPresenceSection() {
       style={{
         position: 'relative',
         width: '100%',
-        height: '270vh',
+        height: '320vh',
         background: 'linear-gradient(180deg, #f2f4f7 0%, #eef0f4 100%)',
       }}
     >
@@ -220,7 +200,7 @@ export default function GlobalPresenceSection() {
         <div
           style={{
             position: 'absolute',
-            top: '8vh',
+            top: '5vh',
             left: 0,
             right: 0,
             zIndex: 30,
@@ -246,7 +226,7 @@ export default function GlobalPresenceSection() {
                 Official Board chapters
               </p>
               <h2 style={{ fontSize: 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>
-                10 countries
+                50 states
               </h2>
             </div>
           )}
@@ -269,7 +249,7 @@ export default function GlobalPresenceSection() {
                 Official Board chapters
               </p>
               <h2 style={{ fontSize: 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>
-                33 cities
+                8 regional hubs
               </h2>
             </div>
           )}
@@ -291,13 +271,13 @@ export default function GlobalPresenceSection() {
             >
               <h2
                 style={{
-                  fontSize: 'clamp(1.6rem, 3.8vw, 3.5rem)',
+                  fontSize: 'clamp(1.35rem, 2.5vw, 2.35rem)',
                   fontWeight: 800,
                   color: '#1a1a1a',
-                  lineHeight: 1.15,
-                  letterSpacing: '-0.025em',
+                  lineHeight: 1.25,
+                  letterSpacing: '-0.02em',
                   margin: 0,
-                  maxWidth: '60rem',
+                  maxWidth: '52rem',
                   textAlign: 'center',
                 }}
               >
@@ -388,7 +368,7 @@ export default function GlobalPresenceSection() {
             zIndex: 10,
             left: 0,
             right: 0,
-            top: '22vh',
+            top: '25vh',
             bottom: 0,
             display: 'flex',
             alignItems: 'flex-start',
@@ -399,41 +379,27 @@ export default function GlobalPresenceSection() {
             willChange: 'opacity, transform',
           }}
         >
-          <div style={{ position: 'relative', width: '100%', maxWidth: '100vw', aspectRatio: '2.24 / 1', maxHeight: '78vh' }}>
+          <div
+            style={{
+              position: 'relative',
+              width: 'min(80vw, calc(65vh * 959 / 593))',
+              aspectRatio: '959 / 593',
+            }}
+          >
             <img
-              src="/images/showcase/map-countries.png"
-              alt="World Map"
-              style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center top', userSelect: 'none', pointerEvents: 'none', display: 'block' }}
+              src="/images/showcase/usa-map.svg"
+              alt="USA Map"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'fill',
+                userSelect: 'none',
+                pointerEvents: 'none',
+                display: 'block',
+                filter: 'drop-shadow(0 16px 36px rgba(100, 116, 139, 0.12))',
+              }}
               draggable={false}
             />
-
-            {/* City dots — all animate in at once with CSS timing stagger */}
-            <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-              {CITY_PINS.map((pin, idx) => (
-                <div
-                  key={pin.id}
-                  style={{
-                    position: 'absolute',
-                    top: pin.top,
-                    left: pin.left,
-                    width: '0.875rem',
-                    height: '0.875rem',
-                    borderRadius: '50%',
-                    background: '#ea7600',
-                    border: '2.5px solid rgba(255,255,255,0.9)',
-                    transform: 'translate(-50%, -50%)',
-                    boxShadow: '0 2px 8px rgba(234,118,0,0.5)',
-                    pointerEvents: 'none',
-                    // Hidden until trigger, then CSS animation fires — no scroll tracking
-                    opacity: cityDotsTriggered ? undefined : 0,
-                    animation: cityDotsTriggered
-                      ? `dot-pop 0.4s cubic-bezier(0.34,1.56,0.64,1) both`
-                      : 'none',
-                    animationDelay: cityDotsTriggered ? `${idx * 30}ms` : '0ms',
-                  }}
-                />
-              ))}
-            </div>
 
             {/* Count pins — all fire at once on single scroll trigger, CSS stagger */}
             <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
