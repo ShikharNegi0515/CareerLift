@@ -9,6 +9,8 @@ import {
   Users, Star, ArrowRight, CheckCircle, Zap, PlusCircle, Clock
 } from 'lucide-react';
 import GlobalPresenceSection from '@/components/home/GlobalPresenceSection';
+import MissionShowcaseSection from '@/components/home/MissionShowcaseSection';
+import JobSeekerShowcaseSection from '@/components/home/JobSeekerShowcaseSection';
 
 // ─── Mock data ───────────────────────────────────────────────────────────────
 
@@ -373,106 +375,11 @@ export default function HomePage() {
       {/* ── Global Presence & Chapters 3D Tilt Section (Nixtio Showcase Style) ─── */}
       <GlobalPresenceSection />
 
-      {/* ── Section 2: Split Showcase - "How CareerLift Works for Job Seekers" (MediaNV Style) ─── */}
-      <section className="py-24 bg-slate-50/70 border-b border-slate-200/80">
-        <div className="container">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            {/* Left Copy */}
-            <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#e6f7f8] text-[#008b97] border border-[#b2e9ec] text-xs font-bold uppercase tracking-wider mb-4">
-                For Job Seekers
-              </div>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-5">
-                <span className="text-[#00a7b5]">Apply in seconds.</span> Track every stage with total transparency.
-              </h2>
-              <p className="text-slate-600 text-base leading-relaxed mb-8">
-                Say goodbye to ghosting. CareerLift offers direct access to hiring managers, real-time application status updates, and automated interview scheduling.
-              </p>
+      {/* ── Nixtio Mission & Values Scroll-Driven Text Darkening Section ─── */}
+      <MissionShowcaseSection />
 
-              <div className="space-y-4">
-                {[
-                  {
-                    title: 'One-Click Instant Application',
-                    desc: 'Upload your resume once or use our direct parser to apply to top-tier companies in one click.',
-                    icon: Zap,
-                  },
-                  {
-                    title: 'Live Stage Tracking (Jira-style Pipeline)',
-                    desc: 'Monitor whether your resume is under review, shortlisted, or scheduled for technical interview.',
-                    icon: CheckCircle,
-                  },
-                  {
-                    title: 'Direct Messaging & Interview Invitations',
-                    desc: 'Communicate directly with recruiters without agency spam or endless third-party email threads.',
-                    icon: Users,
-                  },
-                ].map((item) => (
-                  <div key={item.title} className="flex items-start gap-4 p-4 rounded-xl bg-white border border-slate-200/70 shadow-sm">
-                    <div className="w-10 h-10 rounded-lg bg-[#e6f7f8] text-[#00a7b5] flex items-center justify-center shrink-0">
-                      <item.icon size={20} />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-slate-900 text-sm mb-1">{item.title}</h4>
-                      <p className="text-xs text-slate-500 leading-relaxed">{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-8">
-                <Link to="/jobs" className="btn btn-primary btn-lg shadow-md shadow-teal-500/25">
-                  Explore Active Openings <ArrowRight size={18} />
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Mockup: Live Jira/SaaS Style Interactive Candidate Preview Card with Real Photo */}
-            <div className="relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200 bg-white">
-                <img
-                  src="/images/candidate_showcase.jpg"
-                  alt="Candidate accelerating career with CareerLift"
-                  className="w-full h-80 object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent"></div>
-
-                {/* Floating Real-time Jira Card on top of photo */}
-                <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-white/60 shadow-xl">
-                  <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 mb-2.5">
-                    <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-500">
-                      <span className="text-[#00a7b5]">APP-STAGE</span>
-                      <span>/</span>
-                      <span className="text-slate-900">APPLICATION #8492</span>
-                    </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#e6f7f8] text-[#008b97] border border-[#b2e9ec]">
-                      Interview Scheduled
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h5 className="font-bold text-xs text-slate-900">Staff Frontend Engineer</h5>
-                      <p className="text-[11px] text-slate-500">Stripe &bull; San Francisco (Remote)</p>
-                    </div>
-                    <span className="font-mono text-xs font-bold text-[#00a7b5]">$165k - $195k</span>
-                  </div>
-
-                  {/* Progress bar stages */}
-                  <div className="grid grid-cols-4 gap-1.5 text-center text-[9px] font-bold mt-3">
-                    <div className="py-1 rounded bg-[#00a7b5] text-white">Applied</div>
-                    <div className="py-1 rounded bg-[#00a7b5] text-white">Review</div>
-                    <div className="py-1 rounded bg-[#00a7b5] text-white">Interview</div>
-                    <div className="py-1 rounded bg-slate-100 text-slate-400">Offer</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Decorative background blur glow */}
-              <div className="absolute -inset-2 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-3xl opacity-10 blur-xl -z-10"></div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ── Section 2: Split Showcase - "How CareerLift Works for Job Seekers" (Nixtio Scroll Text Scrub Style) ─── */}
+      <JobSeekerShowcaseSection />
 
       {/* ── Section 3: Featured Job Board (Jira-inspired Ticket Cards) ─────────────── */}
       <section className="py-24 bg-white border-b border-slate-200/80">
