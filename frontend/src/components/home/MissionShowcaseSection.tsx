@@ -95,7 +95,7 @@ export const MissionShowcaseSection: React.FC = () => {
       style={{ minHeight: '260vh' }}
     >
       {/* Sticky full-screen viewport */}
-      <div className="sticky top-0 h-screen w-full flex flex-col justify-between overflow-hidden px-6 sm:px-12 lg:px-20 py-12 lg:py-16">
+      <div className="sticky top-0 h-screen w-full flex flex-col justify-between overflow-hidden px-8 sm:px-14 lg:px-24 py-10 lg:py-14">
         
         {/* Top spacer or brand indicator */}
         <div className="w-full flex items-center justify-between text-xs font-mono uppercase tracking-widest text-slate-400">
@@ -106,11 +106,11 @@ export const MissionShowcaseSection: React.FC = () => {
         </div>
 
         {/* Center Main Stage — Exact Nixtio Layout: Left 45% Giant Title, Right 55% Animated Scrub Paragraph */}
-        <div className="w-full max-w-7xl mx-auto my-auto relative min-h-[300px] flex items-center">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+        <div className="w-full max-w-7xl mx-auto my-auto relative min-h-[360px] flex items-center">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
             
-            {/* Left Giant Title (Slides up/down between Mission & Values) */}
-            <div className="lg:col-span-5 relative h-24 sm:h-32 lg:h-40 overflow-hidden">
+            {/* Left Giant Title (Slides up/down between Mission & Values) - Nixtio 5.375rem (86px+) font */}
+            <div className="lg:col-span-5 relative h-32 sm:h-44 lg:h-52 overflow-hidden">
               {/* Mission Title */}
               <div
                 className="absolute inset-0 flex items-center transition-all duration-700 ease-[cubic-bezier(0.62,0.05,0.01,0.99)]"
@@ -120,7 +120,7 @@ export const MissionShowcaseSection: React.FC = () => {
                   pointerEvents: isSlide2 ? 'none' : 'auto',
                 }}
               >
-                <h2 className="text-5xl sm:text-7xl lg:text-[5.5rem] font-bold text-[#212322] tracking-tighter leading-none">
+                <h2 className="text-6xl sm:text-8xl lg:text-[7.25rem] font-bold text-[#212322] tracking-tighter leading-none select-none">
                   Mission
                 </h2>
               </div>
@@ -134,14 +134,14 @@ export const MissionShowcaseSection: React.FC = () => {
                   pointerEvents: isSlide2 ? 'auto' : 'none',
                 }}
               >
-                <h2 className="text-5xl sm:text-7xl lg:text-[5.5rem] font-bold text-[#212322] tracking-tighter leading-none">
+                <h2 className="text-6xl sm:text-8xl lg:text-[7.25rem] font-bold text-[#212322] tracking-tighter leading-none select-none">
                   Values
                 </h2>
               </div>
             </div>
 
-            {/* Right Animated Scrub Paragraph */}
-            <div className="lg:col-span-7 relative min-h-[180px] sm:min-h-[220px]">
+            {/* Right Animated Scrub Paragraph - Nixtio 2rem - 2.85rem (45px) font */}
+            <div className="lg:col-span-7 relative min-h-[220px] sm:min-h-[280px] lg:pt-4">
               {/* Slide 1 Text */}
               <div
                 className="transition-all duration-700 ease-[cubic-bezier(0.62,0.05,0.01,0.99)]"
@@ -155,7 +155,7 @@ export const MissionShowcaseSection: React.FC = () => {
                   pointerEvents: isSlide2 ? 'none' : 'auto',
                 }}
               >
-                <p className="text-2xl sm:text-3xl lg:text-[2.25rem] font-bold leading-[1.25] tracking-tight">
+                <p className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.2] tracking-tight">
                   <CharacterScrubText
                     text="To foster modern business culture and elevate the global competitiveness of entrepreneurs and ambitious talent."
                     progress={slide1CharProgress}
@@ -178,7 +178,7 @@ export const MissionShowcaseSection: React.FC = () => {
                   pointerEvents: !isSlide2 ? 'none' : 'auto',
                 }}
               >
-                <p className="text-2xl sm:text-3xl lg:text-[2.25rem] font-bold leading-[1.25] tracking-tight">
+                <p className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.2] tracking-tight">
                   <CharacterScrubText
                     text="CareerLift is built on honesty, openness, mutual respect and support, win-win partnerships, and a deep commitment to career growth, transparency, and innovation."
                     progress={slide2CharProgress}
@@ -192,12 +192,12 @@ export const MissionShowcaseSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Sub-paragraph — exactly matching Nixtio's .mission-text__bottom */}
-        <div className="w-full max-w-7xl mx-auto pt-6 border-t border-slate-100 flex flex-col sm:flex-row justify-between gap-4 text-sm sm:text-base text-slate-500 font-medium">
-          <p className="font-semibold text-slate-900 max-w-md">
+        {/* Bottom Sub-paragraph — matching Nixtio's .mission-text__bottom (1.25rem / 20px font) */}
+        <div className="w-full max-w-7xl mx-auto pt-8 border-t border-slate-200/90 flex flex-col sm:flex-row justify-between gap-6 text-base sm:text-lg lg:text-[1.25rem] leading-[1.5] tracking-tight">
+          <p className="font-bold text-[#212322] max-w-lg">
             Overall, the geography of our members spans more than 50 states and international hubs.
           </p>
-          <p className="max-w-xl text-slate-500">
+          <p className="max-w-2xl text-[#545859] font-medium">
             This means that in every key market, CareerLift members have “their person” — across high-impact tech, design, engineering, and leadership roles, ready to connect.
           </p>
         </div>
