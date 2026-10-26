@@ -116,10 +116,15 @@ export default function GlobalPresenceSection() {
         return;
       }
 
-      // Frame-rate independent exponential smoothing (lambda ~ 11.5)
-      // Produces silky smooth 60fps/120fps/144fps interpolation
-      const decay = 1 - Math.exp(-11.5 * dt);
-      const next = current + diff * decay;
+      // Smooth cinema damping (lambda ~ 5.5, max step cap to prevent whip-pan on fast swipe)
+      // Gives a deliberate, high-end Apple/Stripe momentum feel so fast flings don't skip stages
+      const maxChange = 0.035; // Prevents sudden jumps during aggressive trackpad flick
+      const decay = 1 - Math.exp(-5.5 * dt);
+      const unclampedNext = current + diff * decay;
+      const step = unclampedNext - current;
+      const clampedStep = Math.max(-maxChange, Math.min(maxChange, step));
+      const next = current + clampedStep;
+
       smoothProgressRef.current = next;
       setScrollProgress(next);
 
@@ -149,40 +154,41 @@ export default function GlobalPresenceSection() {
     };
   }, []);
 
-  // ─── PHASE 1: Cards tilt & fly into world map (0.0 → 0.22)
-  const tiltRaw = remap(scrollProgress, 0.0, 0.22);
+  // ─── PHASE 1: Cards showcase & 3D dive into map (0.0 → 0.24)
+  // Cards remain flat and visible up to 0.08, then tilt smoothly (0.08 → 0.24)
+  const tiltRaw = remap(scrollProgress, 0.06, 0.24);
   const tiltEased = easeInOutQuart(tiltRaw);
 
   const rotationX = lerp(0, 48, tiltEased);
   const cardsTranslateY = lerp(0, 260, easeInQuart(tiltRaw));
   const cardsScale = lerp(1, 0.55, easeInQuart(tiltRaw));
   const cardsTranslateZ = lerp(0, 120, tiltEased);
-  const cardsOpacity = lerp(1, 0, clamp01(remap(scrollProgress, 0.14, 0.22)));
+  const cardsOpacity = lerp(1, 0, clamp01(remap(scrollProgress, 0.16, 0.25)));
 
-  // ─── PHASE 2: Map rises up (0.16 → 0.32)
-  const mapRaw = remap(scrollProgress, 0.16, 0.32);
+  // ─── PHASE 2: Map rises up gracefully (0.18 → 0.32)
+  const mapRaw = remap(scrollProgress, 0.18, 0.32);
   const mapEased = easeOutCubic(mapRaw);
   const mapTranslateY = lerp(100, 0, mapEased);
   const mapOpacity = lerp(0, 1, mapEased);
 
   // Text 1: "50 states"
-  // Fades in gently (0.24→0.35), HOLDS visible (0.35→0.48), fades out (0.48→0.55)
-  const t1In = easeOutCubic(remap(scrollProgress, 0.24, 0.35));
+  // Fades in gently (0.24→0.33), generous HOLD time (0.33→0.48), fades out (0.48→0.55)
+  const t1In = easeOutCubic(remap(scrollProgress, 0.24, 0.33));
   const t1Out = easeInOutQuart(remap(scrollProgress, 0.48, 0.55));
   const text1Opacity = clamp01(t1In - t1Out);
   const text1Y = lerp(lerp(24, 0, t1In), -16, t1Out);
   const showText1 = text1Opacity > 0.01;
 
   // Text 2: "8 regional hubs"
-  // Fades in gently (0.54→0.64), HOLDS visible for ~14% of scroll (0.64→0.78), fades out (0.78→0.85)
-  const t2In = easeOutCubic(remap(scrollProgress, 0.54, 0.64));
-  const t2Out = easeInOutQuart(remap(scrollProgress, 0.78, 0.85));
+  // Fades in smoothly (0.54→0.62), long HOLD time (0.62→0.79), fades out (0.79→0.86)
+  const t2In = easeOutCubic(remap(scrollProgress, 0.54, 0.62));
+  const t2Out = easeInOutQuart(remap(scrollProgress, 0.79, 0.86));
   const text2Opacity = clamp01(t2In - t2Out);
   const text2Y = lerp(lerp(24, 0, t2In), -16, t2Out);
   const showText2 = text2Opacity > 0.01;
 
-  // Text 3: Mission statement (in: 0.85→0.95)
-  const t3In = easeOutCubic(remap(scrollProgress, 0.85, 0.95));
+  // Text 3: Mission statement (0.86 → 0.94, stays visible until exit)
+  const t3In = easeOutCubic(remap(scrollProgress, 0.86, 0.94));
   const text3Opacity = t3In;
   const text3Y = lerp(32, 0, t3In);
   const showText3 = text3Opacity > 0.01;
@@ -191,13 +197,13 @@ export default function GlobalPresenceSection() {
   // Dark highlighted hub states crossfade in when transitioning to "8 regional hubs" (0.52 → 0.64)
   const hubStatesOpacity = clamp01(easeOutCubic(remap(scrollProgress, 0.52, 0.64)));
 
-  // Pointers (dots for the 8 cities): Appear with "8 regional hubs" (0.54 → 0.82), fade out as number pins pop in
-  const pointersTriggered = scrollProgress >= 0.54 && scrollProgress < 0.84;
-  const pointersFade = remap(scrollProgress, 0.82, 0.86);
+  // Pointers (dots for the 8 cities): Appear with "8 regional hubs" (0.54 → 0.84)
+  const pointersTriggered = scrollProgress >= 0.54 && scrollProgress < 0.86;
+  const pointersFade = remap(scrollProgress, 0.83, 0.87);
   const pointersOpacity = clamp01((1 - pointersFade));
 
-  // Count number badges: Appear only in the final text stage (Mission statement, >= 0.84)
-  const numberPinsTriggered = scrollProgress >= 0.84;
+  // Count number badges: Appear in final stage (Mission statement, >= 0.86)
+  const numberPinsTriggered = scrollProgress >= 0.86;
 
   return (
     <section
@@ -206,7 +212,7 @@ export default function GlobalPresenceSection() {
       style={{
         position: 'relative',
         width: '100%',
-        height: '320vh',
+        height: '460vh',
         background: 'linear-gradient(180deg, #f2f4f7 0%, #eef0f4 100%)',
       }}
     >
