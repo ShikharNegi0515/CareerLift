@@ -38,14 +38,14 @@ const LINE_2_ITEMS: TalentItem[] = [
 ];
 
 const ROMB_PINS = [
-  { id: 'pin1', num: 480, top: '32.5%', left: '86.0%', name: 'New York Metro' },
-  { id: 'pin2', num: 360, top: '42.5%', left: '9.0%', name: 'San Francisco & Bay Area' },
-  { id: 'pin3', num: 240, top: '58.5%', left: '12.0%', name: 'Los Angeles & SoCal' },
-  { id: 'pin4', num: 190, top: '35.0%', left: '62.5%', name: 'Chicago & Midwest' },
-  { id: 'pin5', num: 285, top: '69.0%', left: '46.5%', name: 'Austin & Texas' },
-  { id: 'pin6', num: 140, top: '11.0%', left: '12.5%', name: 'Seattle & Pacific NW' },
-  { id: 'pin7', num: 110, top: '85.0%', left: '78.5%', name: 'Miami & South Florida' },
-  { id: 'pin8', num: 155, top: '42.5%', left: '83.0%', name: 'Washington, DC Metro' },
+  { id: 'pin1', num: 480, top: '31.2%', left: '88.1%', name: 'New York Metro' },
+  { id: 'pin2', num: 360, top: '40.1%', left: '8.1%',  name: 'San Francisco & Bay Area' },
+  { id: 'pin3', num: 240, top: '57.0%', left: '12.3%', name: 'Los Angeles & SoCal' },
+  { id: 'pin4', num: 190, top: '34.6%', left: '63.8%', name: 'Chicago & Midwest' },
+  { id: 'pin5', num: 285, top: '73.4%', left: '52.1%', name: 'Austin & Texas' },
+  { id: 'pin6', num: 140, top: '9.8%',  left: '11.5%', name: 'Seattle & Pacific NW' },
+  { id: 'pin7', num: 110, top: '88.0%', left: '82.9%', name: 'Miami & South Florida' },
+  { id: 'pin8', num: 155, top: '42.5%', left: '83.6%', name: 'Washington, DC Metro' },
 ];
 
 
@@ -159,8 +159,17 @@ export default function GlobalPresenceSection() {
   const text3Y = lerp(32, 0, t3In);
   const showText3 = text3Opacity > 0.01;
 
-  // Count pins trigger point
-  const pinsTriggered = scrollProgress >= 0.58;
+  // ─── MAP STATES & PINS INTERACTION ───
+  // Dark highlighted hub states crossfade in when transitioning to "8 regional hubs" (0.52 → 0.64)
+  const hubStatesOpacity = clamp01(easeOutCubic(remap(scrollProgress, 0.52, 0.64)));
+
+  // Pointers (dots for the 8 cities): Appear with "8 regional hubs" (0.54 → 0.82), fade out as number pins pop in
+  const pointersTriggered = scrollProgress >= 0.54 && scrollProgress < 0.84;
+  const pointersFade = remap(scrollProgress, 0.82, 0.86);
+  const pointersOpacity = clamp01((1 - pointersFade));
+
+  // Count number badges: Appear only in the final text stage (Mission statement, >= 0.84)
+  const numberPinsTriggered = scrollProgress >= 0.84;
 
   return (
     <section
@@ -386,6 +395,7 @@ export default function GlobalPresenceSection() {
               aspectRatio: '959 / 593',
             }}
           >
+            {/* 1. Base USA Map (All states neutral) */}
             <img
               src="/images/showcase/usa-map.svg"
               alt="USA Map"
@@ -401,13 +411,64 @@ export default function GlobalPresenceSection() {
               draggable={false}
             />
 
-            {/* Count pins — all fire at once on single scroll trigger, CSS stagger */}
-            <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+            {/* 2. Dark Highlighted Hub States Overlay (Crossfades in when '8 regional hubs' arrives) */}
+            <img
+              src="/images/showcase/usa-map-hubs.svg"
+              alt="USA Map Hubs Highlighted"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'fill',
+                userSelect: 'none',
+                pointerEvents: 'none',
+                display: 'block',
+                opacity: hubStatesOpacity,
+                transition: 'opacity 0.25s ease-out',
+                zIndex: 2,
+              }}
+              draggable={false}
+            />
+
+            {/* 3. Pointers for all 8 cities (Active during '8 regional hubs' text) */}
+            <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 4 }}>
+              {ROMB_PINS.map((pin, idx) => (
+                <div
+                  key={`pointer-${pin.id}`}
+                  style={{
+                    position: 'absolute',
+                    top: pin.top,
+                    left: pin.left,
+                    transform: 'translate(-50%, -50%)',
+                    opacity: pointersTriggered ? pointersOpacity : 0,
+                    transition: 'opacity 0.3s ease',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <img
+                    src="/images/showcase/pin-map.svg"
+                    alt={pin.name}
+                    style={{
+                      width: '18px',
+                      height: '18px',
+                      display: 'block',
+                      filter: 'drop-shadow(0 2px 6px rgba(234, 118, 0, 0.6))',
+                      animation: pointersTriggered ? `dot-pop 0.4s cubic-bezier(0.34,1.56,0.64,1) both` : 'none',
+                      animationDelay: `${idx * 40}ms`,
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* 4. Count Number Badges — Pop up ONLY when the last text (Mission statement) comes */}
+            <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 6 }}>
               {ROMB_PINS.map((pin, idx) => (
                 <div
                   key={pin.id}
                   title={`${pin.name}: ${pin.num} members`}
-                  className={pinsTriggered ? 'gp-pin-active' : 'gp-pin-hidden'}
+                  className={numberPinsTriggered ? 'gp-pin-active' : 'gp-pin-hidden'}
                   style={{
                     position: 'absolute',
                     top: pin.top,
@@ -425,14 +486,12 @@ export default function GlobalPresenceSection() {
                     letterSpacing: '-0.02em',
                     boxShadow: '0 4px 16px rgba(234,118,0,0.55), 0 1px 4px rgba(0,0,0,0.15)',
                     cursor: 'pointer',
-                    pointerEvents: pinsTriggered ? 'auto' : 'none',
-                    zIndex: 5,
-                    // CSS animation fires once when pinsTriggered becomes true
-                    animation: pinsTriggered
+                    pointerEvents: numberPinsTriggered ? 'auto' : 'none',
+                    zIndex: 6,
+                    animation: numberPinsTriggered
                       ? `pin-pop 0.55s cubic-bezier(0.34,1.56,0.64,1) both`
                       : 'none',
-                    // Each pin gets a tiny CSS delay — all complete within 300ms total
-                    animationDelay: pinsTriggered ? `${idx * 35}ms` : '0ms',
+                    animationDelay: numberPinsTriggered ? `${idx * 40}ms` : '0ms',
                   }}
                   onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = 'translate(-50%, -50%) scale(1.12)'; }}
                   onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.transform = 'translate(-50%, -50%)'; }}
