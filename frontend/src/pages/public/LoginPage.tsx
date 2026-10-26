@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
-import { Briefcase, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, User, Search, CheckCircle2, Sparkles, ArrowLeft } from 'lucide-react';
+import { Briefcase, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, User, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { UserRole } from '@/types';
 
 export default function LoginPage() {
@@ -38,60 +38,88 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 font-sans text-slate-900">
-      {/* ── Left Hero Side (Pagaar India Gradient Tech Hero) ── */}
-      <div className="hidden lg:flex lg:w-5/12 bg-gradient-to-br from-[#003847] via-[#005763] to-[#00a7b5] p-12 flex-col justify-between text-white relative overflow-hidden">
-        {/* Background glow orbs */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#00a7b5]/30 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
+      {/* ── Left Hero Side (Steve Jobs Pop-Art Hero) ── */}
+      <div className="hidden lg:flex lg:w-5/12 flex-col justify-between text-white relative overflow-hidden" style={{ background: '#0a0a0a' }}>
+        {/* Full-bleed Steve Jobs artwork */}
+        <img
+          src="/images/jobs_art_hero.jpg"
+          alt="Steve Jobs pop-art"
+          className="absolute inset-0 w-full h-full object-cover object-top"
+          style={{ opacity: 0.55 }}
+        />
+
+        {/* Layered gradients over the image */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent pointer-events-none" />
+
+        {/* Subtle dot-grid texture */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
+          }}
+        />
 
         {/* Back to Home Link */}
-        <div className="z-10">
+        <div className="z-10 p-8">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-cyan-200 hover:text-white transition-colors bg-white/10 px-3.5 py-1.5 rounded-full backdrop-blur-md border border-white/15"
+            className="inline-flex items-center gap-2 text-xs font-bold text-white/70 hover:text-white transition-colors bg-white/10 px-3.5 py-1.5 rounded-full backdrop-blur-md border border-white/15"
           >
             <ArrowLeft size={14} /> Back to CareerLift
           </Link>
         </div>
 
-        {/* Hero Card & Content */}
-        <div className="z-10 space-y-6 my-auto max-w-md">
-          <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-lg">
-            <Briefcase size={28} className="text-cyan-300" />
-          </div>
-
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/30 text-cyan-200 text-xs font-mono font-bold">
-              <Sparkles size={13} /> {activeTab === 'employer' ? 'RECRUITER ACCESS' : 'JOB SEEKER ACCESS'}
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-              {activeTab === 'employer'
-                ? 'Welcome back to your Hiring HQ'
-                : 'Welcome back to CareerLift'}
+        {/* Bottom content block */}
+        <div className="z-10 p-8 space-y-5">
+          {/* Big JOBS wordmark */}
+          <div className="space-y-1">
+            <p className="text-[10px] font-black uppercase tracking-[0.35em] text-cyan-400 font-mono">CareerLift Presents</p>
+            <h1
+              className="font-black leading-none tracking-tighter"
+              style={{
+                fontSize: 'clamp(3.5rem, 7vw, 5.5rem)',
+                background: 'linear-gradient(135deg, #ffffff 30%, #00d4e8 70%, #00a7b5 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}
+            >
+              JOBS
             </h1>
-            <p className="text-cyan-100 text-sm leading-relaxed font-normal">
-              {activeTab === 'employer'
-                ? 'Manage active US job requisitions, review qualified applicants with ATS scores, and send verified offers.'
-                : 'Discover verified US tech compensation, connect directly with engineering hiring managers, and track applications with zero recruiter spam.'}
+            <p className="text-white/60 text-xs font-mono font-semibold tracking-widest uppercase">
+              {activeTab === 'employer' ? '— Recruiter Portal' : '— Your Career, Elevated'}
             </p>
           </div>
 
-          {/* Social Proof Badges */}
-          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-white">
-              <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
-              <span>100% Verified Tech Roles & SB 1162 Salary Disclosures</span>
+          {/* Tagline */}
+          <p className="text-white/75 text-sm leading-relaxed max-w-xs font-medium">
+            {activeTab === 'employer'
+              ? 'Manage requisitions, review ATS-scored applicants, and send verified offers — all in one place.'
+              : 'Verified US tech salaries. Direct hiring manager access. Zero recruiter spam.'}
+          </p>
+
+          {/* Trust badges */}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
+                <CheckCircle2 size={11} className="text-emerald-400" />
+              </div>
+              <span className="text-xs font-bold text-white/80">100% Verified Roles · SB 1162 Pay Transparent</span>
             </div>
-            <div className="flex items-center gap-2 text-xs font-bold text-white">
-              <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
-              <span>Direct HR & Engineering Manager Contact</span>
+            <div className="flex items-center gap-2.5">
+              <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
+                <CheckCircle2 size={11} className="text-emerald-400" />
+              </div>
+              <span className="text-xs font-bold text-white/80">Direct HR & Engineering Manager Contact</span>
             </div>
           </div>
-        </div>
 
-        {/* Footer info */}
-        <div className="z-10 text-xs text-cyan-200/80 font-mono">
-          © 2026 CareerLift Inc. • Compliant with US Pay Transparency Laws
+          {/* Footer */}
+          <p className="text-[10px] text-white/30 font-mono pt-2">
+            © 2026 CareerLift Inc. · US Pay Transparency Compliant
+          </p>
         </div>
       </div>
 
