@@ -37,15 +37,25 @@ const LINE_2_ITEMS: TalentItem[] = [
   { id: 'm12', name: 'Iryna Polishchuk', role: 'Managing Partner at Legal Aid', type: 'member', image: '/images/mentors/member-12.jpg' },
 ];
 
-const ROMB_PINS = [
-  { id: 'pin1', num: 480, top: '31.2%', left: '88.1%', name: 'New York Metro' },
-  { id: 'pin2', num: 360, top: '40.1%', left: '8.1%',  name: 'San Francisco & Bay Area' },
-  { id: 'pin3', num: 240, top: '57.0%', left: '12.3%', name: 'Los Angeles & SoCal' },
-  { id: 'pin4', num: 190, top: '34.6%', left: '63.8%', name: 'Chicago & Midwest' },
-  { id: 'pin5', num: 285, top: '73.4%', left: '52.1%', name: 'Austin & Texas' },
-  { id: 'pin6', num: 140, top: '9.8%',  left: '11.5%', name: 'Seattle & Pacific NW' },
-  { id: 'pin7', num: 110, top: '88.0%', left: '82.9%', name: 'Miami & South Florida' },
-  { id: 'pin8', num: 155, top: '42.5%', left: '83.6%', name: 'Washington, DC Metro' },
+interface HubPin {
+  id: string;
+  num: number;
+  top: string;
+  left: string;
+  city: string;
+  state: string;
+  region: string;
+}
+
+const ROMB_PINS: HubPin[] = [
+  { id: 'pin1', num: 480, top: '31.2%', left: '88.1%', city: 'New York City', state: 'New York', region: 'Northeast' },
+  { id: 'pin2', num: 360, top: '40.1%', left: '8.1%',  city: 'San Francisco', state: 'California', region: 'Bay Area & West Coast' },
+  { id: 'pin3', num: 240, top: '57.0%', left: '12.3%', city: 'Los Angeles', state: 'California', region: 'Southern California' },
+  { id: 'pin4', num: 190, top: '34.6%', left: '63.8%', city: 'Chicago', state: 'Illinois', region: 'Midwest' },
+  { id: 'pin5', num: 285, top: '73.4%', left: '52.1%', city: 'Austin', state: 'Texas', region: 'Texas & South' },
+  { id: 'pin6', num: 140, top: '9.8%',  left: '11.5%', city: 'Seattle', state: 'Washington', region: 'Pacific Northwest' },
+  { id: 'pin7', num: 110, top: '88.0%', left: '82.9%', city: 'Miami', state: 'Florida', region: 'Southeast' },
+  { id: 'pin8', num: 155, top: '42.5%', left: '83.6%', city: 'Washington', state: 'District of Columbia', region: 'Mid-Atlantic' },
 ];
 
 
@@ -83,22 +93,36 @@ export default function GlobalPresenceSection() {
   const smoothProgressRef = useRef(0);
   const rafRef = useRef<number>(0);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [hoveredPin, setHoveredPin] = useState<HubPin | null>(null);
+
+  const lastTimeRef = useRef<number>(0);
+  const isRunningRef = useRef<boolean>(false);
 
   useEffect(() => {
-    const tick = () => {
+    const tick = (now: number) => {
+      if (!lastTimeRef.current) lastTimeRef.current = now;
+      const dt = Math.min((now - lastTimeRef.current) / 1000, 0.1);
+      lastTimeRef.current = now;
+
       const target = rawProgressRef.current;
       const current = smoothProgressRef.current;
       const diff = target - current;
-      // Stop the loop when close enough (saves CPU)
-      if (Math.abs(diff) < 0.0001) {
+
+      if (Math.abs(diff) < 0.00005) {
         smoothProgressRef.current = target;
         setScrollProgress(target);
+        isRunningRef.current = false;
+        lastTimeRef.current = 0;
         return;
       }
-      // Lerp factor 0.085 = smooth gliding with immediate reverse responsiveness
-      const next = current + diff * 0.085;
+
+      // Frame-rate independent exponential smoothing (lambda ~ 11.5)
+      // Produces silky smooth 60fps/120fps/144fps interpolation
+      const decay = 1 - Math.exp(-11.5 * dt);
+      const next = current + diff * decay;
       smoothProgressRef.current = next;
       setScrollProgress(next);
+
       rafRef.current = requestAnimationFrame(tick);
     };
 
@@ -108,9 +132,12 @@ export default function GlobalPresenceSection() {
       const totalScrollable = containerRef.current.offsetHeight - window.innerHeight;
       if (totalScrollable <= 0) return;
       rawProgressRef.current = clamp01(-rect.top / totalScrollable);
-      // Kick off the RAF loop (idempotent — only one runs at a time)
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(tick);
+
+      if (!isRunningRef.current) {
+        isRunningRef.current = true;
+        lastTimeRef.current = 0;
+        rafRef.current = requestAnimationFrame(tick);
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -118,6 +145,7 @@ export default function GlobalPresenceSection() {
     return () => {
       window.removeEventListener('scroll', handleScroll);
       cancelAnimationFrame(rafRef.current);
+      isRunningRef.current = false;
     };
   }, []);
 
@@ -338,7 +366,7 @@ export default function GlobalPresenceSection() {
           >
             {/* Row 1 — scrolls left */}
             <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-              <div style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 26s linear infinite', gap: '1.25rem', alignItems: 'stretch' }}>
+              <div style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 26s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}>
                 {[...LINE_1_ITEMS, ...LINE_1_ITEMS, ...LINE_1_ITEMS].map((item, idx) => (
                   <div key={`r1-${item.id}-${idx}`} className="gp-card">
                     <img src={item.image} alt={item.name} loading="eager" className="gp-card-photo" />
@@ -354,7 +382,7 @@ export default function GlobalPresenceSection() {
 
             {/* Row 2 — scrolls right */}
             <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-              <div style={{ display: 'flex', width: 'max-content', animation: 'marquee-right 26s linear infinite', gap: '1.25rem', alignItems: 'stretch' }}>
+              <div style={{ display: 'flex', width: 'max-content', animation: 'marquee-right 26s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}>
                 {[...LINE_2_ITEMS, ...LINE_2_ITEMS, ...LINE_2_ITEMS].map((item, idx) => (
                   <div key={`r2-${item.id}-${idx}`} className="gp-card">
                     <img src={item.image} alt={item.name} loading="eager" className="gp-card-photo" />
@@ -411,7 +439,7 @@ export default function GlobalPresenceSection() {
               draggable={false}
             />
 
-            {/* 2. Dark Highlighted Hub States Overlay (Crossfades in when '8 regional hubs' arrives) */}
+            {/* 2. Highlighted Hub States Overlay (Continuous fluid crossfade) */}
             <img
               src="/images/showcase/usa-map-hubs.svg"
               alt="USA Map Hubs Highlighted"
@@ -425,8 +453,8 @@ export default function GlobalPresenceSection() {
                 pointerEvents: 'none',
                 display: 'block',
                 opacity: hubStatesOpacity,
-                transition: 'opacity 0.25s ease-out',
                 zIndex: 2,
+                willChange: 'opacity',
               }}
               draggable={false}
             />
@@ -448,7 +476,7 @@ export default function GlobalPresenceSection() {
                 >
                   <img
                     src="/images/showcase/pin-map.svg"
-                    alt={pin.name}
+                    alt={`${pin.city}, ${pin.state}`}
                     style={{
                       width: '18px',
                       height: '18px',
@@ -464,41 +492,95 @@ export default function GlobalPresenceSection() {
 
             {/* 4. Count Number Badges — Pop up ONLY when the last text (Mission statement) comes */}
             <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 6 }}>
-              {ROMB_PINS.map((pin, idx) => (
-                <div
-                  key={pin.id}
-                  title={`${pin.name}: ${pin.num} members`}
-                  className={numberPinsTriggered ? 'gp-pin-active' : 'gp-pin-hidden'}
-                  style={{
-                    position: 'absolute',
-                    top: pin.top,
-                    left: pin.left,
-                    width: pin.num >= 100 ? '4rem' : '3.25rem',
-                    height: pin.num >= 100 ? '4rem' : '3.25rem',
-                    borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #f09020 0%, #ea7600 50%, #d96800 100%)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#fff',
-                    fontWeight: 700,
-                    fontSize: pin.num >= 1000 ? '0.85rem' : '1rem',
-                    letterSpacing: '-0.02em',
-                    boxShadow: '0 4px 16px rgba(234,118,0,0.55), 0 1px 4px rgba(0,0,0,0.15)',
-                    cursor: 'pointer',
-                    pointerEvents: numberPinsTriggered ? 'auto' : 'none',
-                    zIndex: 6,
-                    animation: numberPinsTriggered
-                      ? `pin-pop 0.55s cubic-bezier(0.34,1.56,0.64,1) both`
-                      : 'none',
-                    animationDelay: numberPinsTriggered ? `${idx * 40}ms` : '0ms',
-                  }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = 'translate(-50%, -50%) scale(1.12)'; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.transform = 'translate(-50%, -50%)'; }}
-                >
-                  {pin.num}
-                </div>
-              ))}
+              {ROMB_PINS.map((pin, idx) => {
+                const isHovered = hoveredPin?.id === pin.id;
+                return (
+                  <div
+                    key={pin.id}
+                    className={numberPinsTriggered ? 'gp-pin-active' : 'gp-pin-hidden'}
+                    style={{
+                      position: 'absolute',
+                      top: pin.top,
+                      left: pin.left,
+                      width: pin.num >= 100 ? '4rem' : '3.25rem',
+                      height: pin.num >= 100 ? '4rem' : '3.25rem',
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #f09020 0%, #ea7600 50%, #d96800 100%)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#fff',
+                      fontWeight: 700,
+                      fontSize: pin.num >= 1000 ? '0.85rem' : '1rem',
+                      letterSpacing: '-0.02em',
+                      boxShadow: isHovered
+                        ? '0 10px 28px rgba(234,118,0,0.7), 0 0 0 4px rgba(255,255,255,0.85)'
+                        : '0 4px 16px rgba(234,118,0,0.55), 0 1px 4px rgba(0,0,0,0.15)',
+                      cursor: 'pointer',
+                      pointerEvents: numberPinsTriggered ? 'auto' : 'none',
+                      zIndex: isHovered ? 20 : 6,
+                      animation: numberPinsTriggered
+                        ? `pin-pop 0.55s cubic-bezier(0.34,1.56,0.64,1) both`
+                        : 'none',
+                      animationDelay: numberPinsTriggered ? `${idx * 40}ms` : '0ms',
+                      transform: isHovered ? 'translate(-50%, -50%) scale(1.14)' : 'translate(-50%, -50%)',
+                      transition: 'transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease',
+                    }}
+                    onMouseEnter={() => setHoveredPin(pin)}
+                    onMouseLeave={() => setHoveredPin(null)}
+                  >
+                    {pin.num}
+
+                    {/* Premium floating glass tooltip */}
+                    {isHovered && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          bottom: 'calc(100% + 10px)',
+                          left: '50%',
+                          transform: 'translateX(-50%)',
+                          background: 'rgba(15, 23, 42, 0.94)',
+                          backdropFilter: 'blur(10px)',
+                          WebkitBackdropFilter: 'blur(10px)',
+                          color: '#ffffff',
+                          padding: '0.45rem 0.85rem',
+                          borderRadius: '0.625rem',
+                          fontSize: '0.78rem',
+                          lineHeight: 1.35,
+                          whiteSpace: 'nowrap',
+                          boxShadow: '0 10px 25px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.12)',
+                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          pointerEvents: 'none',
+                          zIndex: 30,
+                          textAlign: 'center',
+                          animation: 'fadeSlideUp 0.18s ease-out forwards',
+                        }}
+                      >
+                        <div style={{ fontWeight: 700, letterSpacing: '-0.01em', color: '#fff' }}>
+                          {pin.city}, <span style={{ color: '#fdba74' }}>{pin.state}</span>
+                        </div>
+                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px', fontWeight: 500 }}>
+                          <strong style={{ color: '#38bdf8' }}>{pin.num.toLocaleString()}</strong> active members
+                        </div>
+                        {/* Tooltip caret */}
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: '100%',
+                            left: '50%',
+                            transform: 'translateX(-50%)',
+                            width: 0,
+                            height: 0,
+                            borderLeft: '5px solid transparent',
+                            borderRight: '5px solid transparent',
+                            borderTop: '5px solid rgba(15, 23, 42, 0.94)',
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
