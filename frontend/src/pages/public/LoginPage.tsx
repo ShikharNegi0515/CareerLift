@@ -45,7 +45,7 @@ export default function LoginPage() {
           src="/images/jobs_art_hero.jpg"
           alt="Steve Jobs pop-art"
           className="absolute inset-0 w-full h-full object-cover object-top"
-          style={{ opacity: 0.55 }}
+          style={{ opacity: 0.80 }}
         />
 
         {/* Layered gradients over the image */}
@@ -123,9 +123,9 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* ── Right Form Side (Clean High-Contrast Credentials Form) ── */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md space-y-7">
+      {/* ── Right Form Side ── */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="w-full max-w-md mx-auto px-6 sm:px-12 py-14 space-y-7">
           {/* Mobile Back & Logo */}
           <div className="flex items-center justify-between lg:hidden pb-2">
             <Link to="/" className="inline-flex items-center gap-2 text-slate-900 font-black text-xl">

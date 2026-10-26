@@ -4,6 +4,7 @@ import { UserRole } from '@/types';
 
 // Layouts
 import PublicLayout from '@/components/layout/PublicLayout';
+import AuthLayout from '@/components/layout/AuthLayout';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 
 // Public pages
@@ -113,6 +114,10 @@ export default function AppRoutes() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms" element={<TermsPage />} />
+      </Route>
+
+      {/* Auth pages — no Navbar / Footer / Ticker */}
+      <Route element={<AuthLayout />}>
         <Route
           path="/login"
           element={<GuestOnly><LoginPage /></GuestOnly>}
