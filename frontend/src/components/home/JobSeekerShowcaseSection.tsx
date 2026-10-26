@@ -206,9 +206,10 @@ export const JobSeekerShowcaseSection: React.FC = () => {
             {/* Right Column: Visual Jira SaaS Pipeline Card Preview */}
             <div className="lg:col-span-5 relative">
               <div
-                className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 bg-white transition-transform duration-700 ease-out"
+                className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 bg-white transition-all duration-300 ease-out origin-center"
                 style={{
-                  transform: `translateY(${(1 - scrollProgress) * 20}px) scale(${0.96 + scrollProgress * 0.04})`,
+                  transform: `translateY(${(1 - scrollProgress) * 30}px) scale(${0.82 + scrollProgress * 0.22})`,
+                  boxShadow: `0 ${10 + scrollProgress * 25}px ${20 + scrollProgress * 35}px -${5 + scrollProgress * 10}px rgba(0, 0, 0, ${0.08 + scrollProgress * 0.14})`,
                 }}
               >
                 {/* Photo showcase banner */}
@@ -216,9 +217,9 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                   <img
                     src="/images/candidate_showcase.jpg"
                     alt="Candidate accelerating career with CareerLift"
-                    className="w-full h-full object-cover transition-transform duration-1000 ease-out"
+                    className="w-full h-full object-cover transition-transform duration-300 ease-out origin-center"
                     style={{
-                      transform: `scale(${1.08 - scrollProgress * 0.08})`,
+                      transform: `scale(${0.88 + scrollProgress * 0.28})`,
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent" />

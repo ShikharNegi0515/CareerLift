@@ -283,38 +283,41 @@ export default function JobsPage() {
 
           <form
             onSubmit={(e) => { e.preventDefault(); setPage(1); fetchJobs(); }}
-            className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-white p-2.5 rounded-2xl shadow-xl shadow-black/20"
+            className="grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-0 bg-white p-2 rounded-2xl shadow-xl shadow-black/20 md:divide-x divide-slate-100 items-center"
           >
-            <div className="relative">
-              <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div className="relative flex items-center">
+              <Search size={18} className="absolute left-3.5 text-slate-400 pointer-events-none" />
               <input
-                className="search-input text-slate-900 text-sm font-medium w-full pl-10 pr-3 py-2.5 border-0 focus:ring-0"
+                className="w-full bg-transparent text-slate-900 text-sm font-medium py-3 pl-11 pr-3 border-0 outline-none focus:outline-none placeholder:text-slate-400"
                 placeholder="Role, tech stack (React, Go, ML)..."
                 value={keyword}
                 onChange={(e) => { setKeyword(e.target.value); setPage(1); }}
               />
             </div>
-            <div className="relative md:border-l border-slate-200">
-              <MapPin size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div className="relative flex items-center">
+              <MapPin size={18} className="absolute left-3.5 text-slate-400 pointer-events-none" />
               <input
-                className="search-input text-slate-900 text-sm font-medium w-full pl-10 pr-3 py-2.5 border-0 focus:ring-0"
+                className="w-full bg-transparent text-slate-900 text-sm font-medium py-3 pl-11 pr-3 border-0 outline-none focus:outline-none placeholder:text-slate-400"
                 placeholder="San Francisco, NYC, or Remote..."
                 value={location}
                 onChange={(e) => { setLocation(e.target.value); setPage(1); }}
               />
             </div>
-            <div className="relative md:border-l border-slate-200">
-              <Briefcase size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div className="relative flex items-center">
+              <Briefcase size={18} className="absolute left-3.5 text-slate-400 pointer-events-none" />
               <input
-                className="search-input text-slate-900 text-sm font-medium w-full pl-10 pr-3 py-2.5 border-0 focus:ring-0"
+                className="w-full bg-transparent text-slate-900 text-sm font-medium py-3 pl-11 pr-3 border-0 outline-none focus:outline-none placeholder:text-slate-400"
                 placeholder="Level (Senior, Staff, Lead)..."
                 value={experienceText}
                 onChange={(e) => { setExperienceText(e.target.value); setPage(1); }}
               />
             </div>
-            <button type="submit" className="btn btn-primary btn-lg w-full font-bold shadow-md shadow-blue-500/20">
-              Search US Roles
-            </button>
+            <div className="p-1">
+              <button type="submit" className="btn btn-primary btn-lg w-full font-bold shadow-md shadow-blue-500/20 py-3 rounded-xl flex items-center justify-center gap-2">
+                <Search size={16} />
+                Search US Roles
+              </button>
+            </div>
           </form>
 
           {/* Quick Filter Chips */}

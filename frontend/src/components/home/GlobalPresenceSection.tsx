@@ -48,13 +48,13 @@ interface HubPin {
 }
 
 const ROMB_PINS: HubPin[] = [
-  { id: 'pin1', num: 480, top: '31.2%', left: '88.1%', city: 'New York City', state: 'New York', region: 'Northeast' },
-  { id: 'pin2', num: 360, top: '40.1%', left: '8.1%',  city: 'San Francisco', state: 'California', region: 'Bay Area & West Coast' },
-  { id: 'pin3', num: 240, top: '57.0%', left: '12.3%', city: 'Los Angeles', state: 'California', region: 'Southern California' },
-  { id: 'pin4', num: 190, top: '34.6%', left: '63.8%', city: 'Chicago', state: 'Illinois', region: 'Midwest' },
-  { id: 'pin5', num: 285, top: '73.4%', left: '52.1%', city: 'Austin', state: 'Texas', region: 'Texas & South' },
-  { id: 'pin6', num: 140, top: '9.8%',  left: '11.5%', city: 'Seattle', state: 'Washington', region: 'Pacific Northwest' },
-  { id: 'pin7', num: 110, top: '88.0%', left: '82.9%', city: 'Miami', state: 'Florida', region: 'Southeast' },
+  { id: 'pin1', num: 480, top: '31.8%', left: '85.8%', city: 'New York City', state: 'New York', region: 'Northeast' },
+  { id: 'pin2', num: 360, top: '47.2%', left: '7.5%',  city: 'San Francisco', state: 'California', region: 'Bay Area & West Coast' },
+  { id: 'pin3', num: 240, top: '64.4%', left: '11.3%', city: 'Los Angeles', state: 'California', region: 'Southern California' },
+  { id: 'pin4', num: 190, top: '36.8%', left: '62.4%', city: 'Chicago', state: 'Illinois', region: 'Midwest' },
+  { id: 'pin5', num: 285, top: '78.5%', left: '51.5%', city: 'Austin', state: 'Texas', region: 'Texas & South' },
+  { id: 'pin6', num: 140, top: '11.5%', left: '13.5%', city: 'Seattle', state: 'Washington', region: 'Pacific Northwest' },
+  { id: 'pin7', num: 110, top: '87.5%', left: '82.5%', city: 'Miami', state: 'Florida', region: 'Southeast' },
   { id: 'pin8', num: 155, top: '42.5%', left: '83.6%', city: 'Washington', state: 'District of Columbia', region: 'Mid-Atlantic' },
 ];
 
@@ -154,56 +154,57 @@ export default function GlobalPresenceSection() {
     };
   }, []);
 
-  // ─── PHASE 1: Cards showcase & 3D dive into map (0.0 → 0.24)
-  // Cards remain flat and visible up to 0.08, then tilt smoothly (0.08 → 0.24)
-  const tiltRaw = remap(scrollProgress, 0.06, 0.24);
+  // ─── PHASE 1: Cards showcase & 3D dive into map (0.0 → 0.22)
+  // Cards remain flat, then tilt smoothly with natural perspective dive
+  const tiltRaw = remap(scrollProgress, 0.04, 0.22);
   const tiltEased = easeInOutQuart(tiltRaw);
 
-  const rotationX = lerp(0, 48, tiltEased);
-  const cardsTranslateY = lerp(0, 260, easeInQuart(tiltRaw));
-  const cardsScale = lerp(1, 0.55, easeInQuart(tiltRaw));
-  const cardsTranslateZ = lerp(0, 120, tiltEased);
-  const cardsOpacity = lerp(1, 0, clamp01(remap(scrollProgress, 0.16, 0.25)));
+  const rotationX = lerp(0, 52, tiltEased);
+  const cardsTranslateY = lerp(0, 240, easeInQuart(tiltRaw));
+  const cardsScale = lerp(1, 0.58, easeInQuart(tiltRaw));
+  const cardsTranslateZ = lerp(0, 100, tiltEased);
+  const cardsOpacity = lerp(1, 0, easeInOutQuart(remap(scrollProgress, 0.12, 0.22)));
 
-  // ─── PHASE 2: Map rises up gracefully (0.18 → 0.32)
-  const mapRaw = remap(scrollProgress, 0.18, 0.32);
+  // ─── PHASE 2: Map rises up seamlessly as cards dissolve (0.14 → 0.28)
+  const mapRaw = remap(scrollProgress, 0.14, 0.28);
   const mapEased = easeOutCubic(mapRaw);
-  const mapTranslateY = lerp(100, 0, mapEased);
+  const mapTranslateY = lerp(70, 0, mapEased);
+  const mapScale = lerp(0.96, 1.0, mapEased);
   const mapOpacity = lerp(0, 1, mapEased);
 
   // Text 1: "50 states"
-  // Fades in gently (0.24→0.33), generous HOLD time (0.33→0.48), fades out (0.48→0.55)
-  const t1In = easeOutCubic(remap(scrollProgress, 0.24, 0.33));
-  const t1Out = easeInOutQuart(remap(scrollProgress, 0.48, 0.55));
+  // Crossfades in naturally as map settles (0.22→0.30), stable hold (0.30→0.46), fades out (0.46→0.53)
+  const t1In = easeOutCubic(remap(scrollProgress, 0.22, 0.30));
+  const t1Out = easeInOutQuart(remap(scrollProgress, 0.46, 0.53));
   const text1Opacity = clamp01(t1In - t1Out);
-  const text1Y = lerp(lerp(24, 0, t1In), -16, t1Out);
-  const showText1 = text1Opacity > 0.01;
+  const text1Y = lerp(lerp(20, 0, t1In), -18, t1Out);
+  const showText1 = text1Opacity > 0.005;
 
   // Text 2: "8 regional hubs"
-  // Fades in smoothly (0.54→0.62), long HOLD time (0.62→0.79), fades out (0.79→0.86)
-  const t2In = easeOutCubic(remap(scrollProgress, 0.54, 0.62));
-  const t2Out = easeInOutQuart(remap(scrollProgress, 0.79, 0.86));
+  // Transitions in smoothly (0.50→0.58), hold time (0.58→0.78), fades out (0.78→0.85)
+  const t2In = easeOutCubic(remap(scrollProgress, 0.50, 0.58));
+  const t2Out = easeInOutQuart(remap(scrollProgress, 0.78, 0.85));
   const text2Opacity = clamp01(t2In - t2Out);
-  const text2Y = lerp(lerp(24, 0, t2In), -16, t2Out);
-  const showText2 = text2Opacity > 0.01;
+  const text2Y = lerp(lerp(20, 0, t2In), -18, t2Out);
+  const showText2 = text2Opacity > 0.005;
 
-  // Text 3: Mission statement (0.86 → 0.94, stays visible until exit)
-  const t3In = easeOutCubic(remap(scrollProgress, 0.86, 0.94));
+  // Text 3: Mission statement (0.84 → 0.92, stays visible until exit)
+  const t3In = easeOutCubic(remap(scrollProgress, 0.84, 0.92));
   const text3Opacity = t3In;
-  const text3Y = lerp(32, 0, t3In);
-  const showText3 = text3Opacity > 0.01;
+  const text3Y = lerp(24, 0, t3In);
+  const showText3 = text3Opacity > 0.005;
 
   // ─── MAP STATES & PINS INTERACTION ───
-  // Dark highlighted hub states crossfade in when transitioning to "8 regional hubs" (0.52 → 0.64)
-  const hubStatesOpacity = clamp01(easeOutCubic(remap(scrollProgress, 0.52, 0.64)));
+  // Dark highlighted hub states crossfade smoothly when transitioning to "8 regional hubs" (0.48 → 0.60)
+  const hubStatesOpacity = clamp01(easeOutCubic(remap(scrollProgress, 0.48, 0.60)));
 
-  // Pointers (dots for the 8 cities): Appear with "8 regional hubs" (0.54 → 0.84)
-  const pointersTriggered = scrollProgress >= 0.54 && scrollProgress < 0.86;
-  const pointersFade = remap(scrollProgress, 0.83, 0.87);
+  // Pointers (dots for the 8 cities): Appear with "8 regional hubs" (0.50 → 0.84)
+  const pointersTriggered = scrollProgress >= 0.50 && scrollProgress < 0.85;
+  const pointersFade = remap(scrollProgress, 0.81, 0.85);
   const pointersOpacity = clamp01((1 - pointersFade));
 
-  // Count number badges: Appear in final stage (Mission statement, >= 0.86)
-  const numberPinsTriggered = scrollProgress >= 0.86;
+  // Count number badges: Appear in final stage (Mission statement, >= 0.84)
+  const numberPinsTriggered = scrollProgress >= 0.84;
 
   return (
     <section
@@ -417,7 +418,7 @@ export default function GlobalPresenceSection() {
             alignItems: 'flex-start',
             justifyContent: 'center',
             opacity: mapOpacity,
-            transform: `translateY(${mapTranslateY}px)`,
+            transform: `translateY(${mapTranslateY}px) scale(${mapScale})`,
             pointerEvents: 'none',
             willChange: 'opacity, transform',
           }}
@@ -508,8 +509,8 @@ export default function GlobalPresenceSection() {
                       position: 'absolute',
                       top: pin.top,
                       left: pin.left,
-                      width: pin.num >= 100 ? '4rem' : '3.25rem',
-                      height: pin.num >= 100 ? '4rem' : '3.25rem',
+                      width: '2.85rem',
+                      height: '2.85rem',
                       borderRadius: '50%',
                       background: 'linear-gradient(135deg, #f09020 0%, #ea7600 50%, #d96800 100%)',
                       display: 'flex',
@@ -517,7 +518,7 @@ export default function GlobalPresenceSection() {
                       justifyContent: 'center',
                       color: '#fff',
                       fontWeight: 700,
-                      fontSize: pin.num >= 1000 ? '0.85rem' : '1rem',
+                      fontSize: '0.88rem',
                       letterSpacing: '-0.02em',
                       boxShadow: isHovered
                         ? '0 10px 28px rgba(234,118,0,0.7), 0 0 0 4px rgba(255,255,255,0.85)'
