@@ -82,17 +82,17 @@ export const MissionShowcaseSection: React.FC = () => {
   // Slide 2 (Values) is active in second half: [0.52 -> 1.0]
   const isSlide2 = scrollProgress >= 0.50;
 
-  // Slide 1 character reveal progress: scrubs from progress 0.04 to 0.44
-  const slide1CharProgress = Math.max(0, Math.min(1, (scrollProgress - 0.04) / 0.40));
+  // Slide 1 character reveal progress: scrubs smoothly from progress 0.05 to 0.45
+  const slide1CharProgress = Math.max(0, Math.min(1, (scrollProgress - 0.05) / 0.40));
 
-  // Slide 2 character reveal progress: scrubs from progress 0.54 to 0.92
-  const slide2CharProgress = Math.max(0, Math.min(1, (scrollProgress - 0.54) / 0.38));
+  // Slide 2 character reveal progress: scrubs smoothly from progress 0.55 to 0.95
+  const slide2CharProgress = Math.max(0, Math.min(1, (scrollProgress - 0.55) / 0.40));
 
   return (
     <section
       ref={containerRef}
       className="relative w-full bg-white text-[#212322]"
-      style={{ minHeight: '260vh' }}
+      style={{ minHeight: '380vh' }}
     >
       {/* Sticky full-screen viewport */}
       <div className="sticky top-0 h-screen w-full flex flex-col justify-between overflow-hidden px-8 sm:px-14 lg:px-24 py-10 lg:py-14">
@@ -192,12 +192,18 @@ export const MissionShowcaseSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Sub-paragraph — matching Nixtio's .mission-text__bottom (1.25rem / 20px font) */}
-        <div className="w-full max-w-7xl mx-auto pt-8 border-t border-slate-200/90 flex flex-col sm:flex-row justify-between gap-6 text-base sm:text-lg lg:text-[1.25rem] leading-[1.5] tracking-tight">
-          <p className="font-bold text-[#212322] max-w-lg">
+        {/* Bottom Sub-paragraph — matching Nixtio's .mission-text__bottom with smooth scroll reveal */}
+        <div
+          className="w-full max-w-7xl mx-auto pt-8 border-t border-slate-200/90 flex flex-col sm:flex-row justify-between gap-6 text-base sm:text-lg lg:text-[1.25rem] leading-[1.5] tracking-tight transition-all duration-300 ease-out"
+          style={{
+            opacity: 0.35 + Math.min(1, scrollProgress * 1.8) * 0.65,
+            transform: `translateY(${(1 - Math.min(1, scrollProgress * 2.0)) * 6}px)`,
+          }}
+        >
+          <p className="font-bold text-[#212322] max-w-lg transition-colors duration-300" style={{ color: scrollProgress > 0.15 ? '#212322' : 'rgba(33, 35, 34, 0.45)' }}>
             Overall, the geography of our members spans more than 50 states and international hubs.
           </p>
-          <p className="max-w-2xl text-[#545859] font-medium">
+          <p className="max-w-2xl font-medium transition-colors duration-300" style={{ color: scrollProgress > 0.25 ? '#545859' : 'rgba(84, 88, 89, 0.45)' }}>
             This means that in every key market, CareerLift members have “their person” — across high-impact tech, design, engineering, and leadership roles, ready to connect.
           </p>
         </div>

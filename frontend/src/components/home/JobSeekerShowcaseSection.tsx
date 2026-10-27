@@ -91,7 +91,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
     <section
       ref={containerRef}
       className="relative bg-gradient-to-b from-white via-slate-50/60 to-white border-b border-slate-200/80"
-      style={{ minHeight: '220vh' }}
+      style={{ minHeight: '320vh' }}
     >
       {/* Sticky viewport content pinned while user scrolls through the 220vh container */}
       <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
