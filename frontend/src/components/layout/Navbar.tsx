@@ -157,9 +157,11 @@ export default function Navbar() {
             )}
           </div>
 
-          <NavLink to="/companies" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Companies
-          </NavLink>
+          {(user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN) && (
+            <NavLink to="/companies" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              Companies
+            </NavLink>
+          )}
           <NavLink to="/salaries" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Salaries
           </NavLink>
@@ -316,7 +318,9 @@ export default function Navbar() {
           <nav className="flex flex-col gap-1.5">
             <Link to="/" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Home</Link>
             <Link to="/jobs" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Browse Jobs</Link>
-            <Link to="/companies" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Companies</Link>
+            {(user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN) && (
+              <Link to="/companies" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Companies</Link>
+            )}
             <Link to="/salaries" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Salaries</Link>
             <Link to="/blog" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Blog & Advice</Link>
             <Link to="/about" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>About Us</Link>

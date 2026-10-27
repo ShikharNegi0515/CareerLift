@@ -7,7 +7,7 @@ const footerLinks = {
   quickLinks: [
     { label: 'About Us', to: '/about' },
     { label: 'Browse Jobs', to: '/jobs' },
-    { label: 'Companies', to: '/companies' },
+    { label: 'Salary Benchmarks', to: '/salaries' },
     { label: 'Blog & Advice', to: '/blog' },
     { label: 'Contact Us', to: '/contact' },
     { label: 'FAQs', to: '/contact#faq' },

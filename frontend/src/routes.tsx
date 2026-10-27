@@ -105,8 +105,23 @@ export default function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/jobs" element={<JobsPage />} />
         <Route path="/jobs/:slug" element={<JobDetailPage />} />
-        <Route path="/companies" element={<CompaniesPage />} />
-        <Route path="/companies/:slug" element={<CompanyDetailPage />} />
+        {/* Companies directory restricted to Admins / Super Admins */}
+        <Route
+          path="/companies"
+          element={
+            <RequireAuth roles={[UserRole.ADMIN, UserRole.SUPER_ADMIN]}>
+              <CompaniesPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/companies/:slug"
+          element={
+            <RequireAuth roles={[UserRole.ADMIN, UserRole.SUPER_ADMIN]}>
+              <CompanyDetailPage />
+            </RequireAuth>
+          }
+        />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
         <Route path="/salaries" element={<SalaryCalculatorPage />} />

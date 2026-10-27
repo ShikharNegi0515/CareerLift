@@ -236,10 +236,17 @@ export const SocialProofAndStatsSection: React.FC = () => {
 
       <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
-        {/* Wellfound-Style Header */}
+        {/* Premium Social Proof Header */}
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <h3 className="text-xl sm:text-2xl md:text-[1.75rem] font-medium text-slate-900 tracking-tight leading-snug">
-            The teams building what's next <span className="font-serif italic font-normal text-slate-900">hire on CareerLift.</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e6f7f8] text-[#008b97] text-[11px] font-extrabold uppercase tracking-widest mb-3 border border-[#b2e9ec]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00a7b5] animate-pulse" />
+            <span>Trusted by Industry Leaders</span>
+          </div>
+          <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-heading">
+            Powering hiring at the world’s most{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#008b97] to-[#00a7b5]">
+              innovative tech companies
+            </span>
           </h3>
         </div>
 
