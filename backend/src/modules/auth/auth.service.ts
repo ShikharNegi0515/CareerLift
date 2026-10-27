@@ -135,6 +135,11 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    // OAuth-only users have no password — prompt them to use Google
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('This account uses Google sign-in. Please continue with Google.');
+    }
+
     const isMatch = await bcrypt.compare(dto.password, user.passwordHash);
     if (!isMatch) {
       throw new UnauthorizedException('Invalid credentials');
@@ -167,6 +172,70 @@ export class AuthService {
 
   async logout(userId: string) {
     await this.usersRepository.update(userId, { refreshTokenHash: null });
+  }
+
+  async findOrCreateGoogleUser(googleUser: {
+    googleId: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    avatarUrl: string | null;
+  }) {
+    // 1. Try to find by googleId first
+    let user = await this.usersRepository.findOne({ where: { googleId: googleUser.googleId } });
+
+    if (user) {
+      // Update avatar in case it changed
+      if (googleUser.avatarUrl && user.avatarUrl !== googleUser.avatarUrl) {
+        await this.usersRepository.update(user.id, { avatarUrl: googleUser.avatarUrl });
+        user.avatarUrl = googleUser.avatarUrl;
+      }
+      return user;
+    }
+
+    // 2. Try to find by email (user may have registered with email before)
+    user = await this.usersRepository.findOne({ where: { email: googleUser.email } });
+
+    if (user) {
+      // Link Google account to existing user
+      await this.usersRepository.update(user.id, {
+        googleId: googleUser.googleId,
+        avatarUrl: googleUser.avatarUrl ?? user.avatarUrl,
+        isEmailVerified: true, // Google verifies emails
+      });
+      user.googleId = googleUser.googleId;
+      return user;
+    }
+
+    // 3. Create brand-new user — role will be set later via the complete-profile step
+    const newUser = this.usersRepository.create({
+      email: googleUser.email,
+      googleId: googleUser.googleId,
+      firstName: googleUser.firstName,
+      lastName: googleUser.lastName,
+      avatarUrl: googleUser.avatarUrl,
+      passwordHash: null,
+      isEmailVerified: true, // Google verifies emails
+      role: UserRole.JOB_SEEKER, // Default; user can change on role-selection screen
+    });
+
+    const savedUser = await this.usersRepository.save(newUser);
+
+    // Create a default job-seeker profile (can be changed after role selection)
+    const profile = this.seekerProfileRepository.create({ user: savedUser });
+    await this.seekerProfileRepository.save(profile);
+
+    // Send welcome email
+    const fullName = [savedUser.firstName, savedUser.lastName].filter(Boolean).join(' ') || savedUser.email;
+    this.emailService.sendWelcomeEmail(fullName, savedUser.email, savedUser.role).catch((err) => {
+      console.warn('Failed to send welcome email:', err);
+    });
+
+    return savedUser;
+  }
+
+  async generateTokensForUser(user: any) {
+    return this.generateTokens(user);
   }
 
   private async generateTokens(user: User) {

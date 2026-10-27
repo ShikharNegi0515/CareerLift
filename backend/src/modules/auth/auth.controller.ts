@@ -4,6 +4,7 @@ import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { GoogleAuthGuard } from './google-auth.guard.js';
 import { Public } from './public.decorator.js';
 import { IsEmail, IsString, MinLength } from 'class-validator';
 
@@ -105,6 +106,27 @@ export class AuthController {
   async verifyEmail(@Query('token') token: string) {
     await this.authService.verifyEmail(token);
     return { message: 'Email verified successfully! You can now log in.' };
+  }
+
+  // ─── Google OAuth ─────────────────────────────────────────
+
+  @Public()
+  @UseGuards(GoogleAuthGuard)
+  @Get('google')
+  googleAuth() {
+    // Passport redirects to Google — no body needed
+  }
+
+  @Public()
+  @UseGuards(GoogleAuthGuard)
+  @Get('google/callback')
+  async googleCallback(@Req() req: any, @Res() res: Response) {
+    const { user, accessToken, refreshToken } = await this.authService.generateTokensForUser(req.user);
+    this.setRefreshTokenCookie(res, refreshToken);
+
+    const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:5173';
+    // Pass token via URL param — frontend reads it and stores in localStorage
+    res.redirect(`${frontendUrl}/auth/google/callback?token=${accessToken}&isNew=${!user.googleId || !user.role}`);
   }
 
   private setRefreshTokenCookie(res: Response, token: string) {

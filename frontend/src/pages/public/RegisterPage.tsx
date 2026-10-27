@@ -77,8 +77,8 @@ export default function RegisterPage() {
     }
   };
 
-  const handleGoogleMock = () => {
-    setError('Google Fast-Track Registration requires active enterprise OAuth credentials. Please complete the verified direct registration below.');
+  const handleGoogleRegister = () => {
+    window.location.href = 'http://localhost:3000/api/auth/google';
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -307,7 +307,7 @@ export default function RegisterPage() {
             </div>
             <button
               type="button"
-              onClick={handleGoogleMock}
+              onClick={handleGoogleRegister}
               className="w-full py-2.5 px-4 bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center gap-3 shadow-2xs cursor-pointer"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">

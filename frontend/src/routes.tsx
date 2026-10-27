@@ -27,6 +27,7 @@ import LoginPage from '@/pages/public/LoginPage';
 import RegisterPage from '@/pages/public/RegisterPage';
 import ForgotPasswordPage from '@/pages/public/ForgotPasswordPage';
 import ResetPasswordPage from '@/pages/public/ResetPasswordPage';
+import GoogleCallbackPage from '@/pages/public/GoogleCallbackPage';
 
 // Job Seeker dashboard
 import SeekerDashboard from '@/pages/seeker/SeekerDashboard';
@@ -144,6 +145,7 @@ export default function AppRoutes() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
+        <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
       </Route>
 
       {/* Job Seeker dashboard */}

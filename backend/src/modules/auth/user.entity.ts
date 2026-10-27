@@ -23,14 +23,20 @@ export class User {
   @Column({ unique: true })
   email: string;
 
-  @Column()
-  passwordHash: string;
+  @Column({ nullable: true, type: 'text' })
+  passwordHash: string | null;
 
-  @Column()
-  firstName: string;
+  @Column({ nullable: true, type: 'text' })
+  googleId: string | null;
 
-  @Column()
-  lastName: string;
+  @Column({ nullable: true, type: 'text' })
+  avatarUrl: string | null;
+
+  @Column({ nullable: true, type: 'text' })
+  firstName: string | null;
+
+  @Column({ nullable: true, type: 'text' })
+  lastName: string | null;
 
   @Column({ type: 'text', default: UserRole.JOB_SEEKER })
   role: UserRole;

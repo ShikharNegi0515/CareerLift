@@ -467,6 +467,7 @@ export default function GlobalPresenceSection() {
             />
 
             {/* 3. Unified Hub Pins (Smooth transition from dot to number badge with 0 position jump) */}
+            {/* 3. Unified Hub Pins — zero-size anchor so translate never shifts */}
             <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 6 }}>
               {ROMB_PINS.map((pin) => {
                 const isHovered = hoveredPin?.id === pin.id;
@@ -477,26 +478,25 @@ export default function GlobalPresenceSection() {
                       position: 'absolute',
                       top: pin.top,
                       left: pin.left,
-                      transform: 'translate(-50%, -50%)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      pointerEvents: numberPinsTriggered ? 'auto' : 'none',
+                      width: 0,
+                      height: 0,
+                      pointerEvents: 'none',
                       zIndex: isHovered ? 25 : 6,
                     }}
                   >
-                    {/* Small Dot — active during '8 regional hubs' */}
+                    {/* Small Dot — active during '8 regional hubs', centered via its own translate */}
                     <div
                       style={{
                         position: 'absolute',
                         width: '18px',
                         height: '18px',
+                        transform: 'translate(-50%, -50%)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         opacity: pointersTriggered && !numberPinsTriggered ? pointersOpacity : 0,
-                        transform: pointersTriggered && !numberPinsTriggered ? 'scale(1)' : 'scale(0)',
-                        transition: 'opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                        scale: pointersTriggered && !numberPinsTriggered ? '1' : '0',
+                        transition: 'opacity 0.25s ease, scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
                         pointerEvents: 'none',
                       }}
                     >
@@ -512,12 +512,17 @@ export default function GlobalPresenceSection() {
                       />
                     </div>
 
-                    {/* Big Number Badge — expands from dead center */}
+                    {/* Big Number Badge — position absolute with its own translate so scale never shifts anchor */}
                     <div
-                      className={numberPinsTriggered ? 'gp-pin-active' : 'gp-pin-hidden'}
                       style={{
+                        position: 'absolute',
                         width: '2.85rem',
                         height: '2.85rem',
+                        transform: isHovered
+                          ? 'translate(-50%, -50%) scale(1.14)'
+                          : numberPinsTriggered
+                          ? 'translate(-50%, -50%) scale(1)'
+                          : 'translate(-50%, -50%) scale(0)',
                         borderRadius: '50%',
                         background: 'linear-gradient(135deg, #f09020 0%, #ea7600 50%, #d96800 100%)',
                         display: 'flex',
@@ -531,7 +536,7 @@ export default function GlobalPresenceSection() {
                           ? '0 0 28px rgba(234,118,0,0.8), 0 0 0 4px rgba(255,255,255,0.85)'
                           : '0 0 16px rgba(234,118,0,0.6), 0 0 4px rgba(0,0,0,0.15)',
                         cursor: 'pointer',
-                        transform: isHovered ? 'scale(1.14)' : numberPinsTriggered ? 'scale(1)' : 'scale(0)',
+                        pointerEvents: numberPinsTriggered ? 'auto' : 'none',
                         opacity: numberPinsTriggered ? 1 : 0,
                         transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, box-shadow 0.2s ease',
                       }}

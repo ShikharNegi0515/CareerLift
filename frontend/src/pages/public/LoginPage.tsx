@@ -32,8 +32,8 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleMock = () => {
-    setError('Google Single Sign-On is configured for verified production OAuth clients. Please sign in with your email & password.');
+  const handleGoogleLogin = () => {
+    window.location.href = 'http://localhost:3000/api/auth/google';
   };
 
   return (
@@ -199,7 +199,7 @@ export default function LoginPage() {
           {/* Google Fast Track Button (Pagaar India 1-Click UI) */}
           <button
             type="button"
-            onClick={handleGoogleMock}
+            onClick={handleGoogleLogin}
             className="w-full py-2.5 px-4 bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center gap-3 shadow-2xs cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
