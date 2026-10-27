@@ -88,17 +88,19 @@ export default function LoginPage() {
             >
               JOBS
             </h1>
-            <p className="text-white/60 text-xs font-mono font-semibold tracking-widest uppercase">
+            <p key={`sub-${activeTab}`} className="text-white/60 text-xs font-mono font-semibold tracking-widest uppercase auth-tab-content-enter">
               {activeTab === 'employer' ? '— Recruiter Portal' : '— Your Career, Elevated'}
             </p>
           </div>
 
           {/* Tagline */}
-          <p className="text-white/75 text-sm leading-relaxed max-w-xs font-medium">
-            {activeTab === 'employer'
-              ? 'Manage requisitions, review ATS-scored applicants, and send verified offers — all in one place.'
-              : 'Verified US tech salaries. Direct hiring manager access. Zero recruiter spam.'}
-          </p>
+          <div key={`tag-${activeTab}`} className="auth-tab-content-enter min-h-[40px]">
+            <p className="text-white/75 text-sm leading-relaxed max-w-xs font-medium">
+              {activeTab === 'employer'
+                ? 'Manage requisitions, review ATS-scored applicants, and send verified offers — all in one place.'
+                : 'Verified US tech salaries. Direct hiring manager access. Zero recruiter spam.'}
+            </p>
+          </div>
 
           {/* Trust badges */}
           <div className="flex flex-col gap-2">
@@ -155,32 +157,43 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Role Switcher Tabs (Exact Pagaar India Pattern) */}
-          <div className="grid grid-cols-2 p-1.5 bg-slate-200/80 rounded-2xl gap-1 text-xs font-extrabold border border-slate-300/50">
-            <button
-              type="button"
-              onClick={() => setActiveTab('seeker')}
-              className={`py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === 'seeker'
-                  ? 'bg-white text-slate-900 shadow-xs font-black'
-                  : 'text-slate-600 hover:text-slate-900 font-bold'
-              }`}
-            >
-              <User size={15} className={activeTab === 'seeker' ? 'text-[#00a7b5]' : 'text-slate-400'} />
-              <span>Job Seeker</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('employer')}
-              className={`py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === 'employer'
-                  ? 'bg-white text-slate-900 shadow-xs font-black'
-                  : 'text-slate-600 hover:text-slate-900 font-bold'
-              }`}
-            >
-              <Briefcase size={15} className={activeTab === 'employer' ? 'text-[#00a7b5]' : 'text-slate-400'} />
-              <span>Recruiter / Employer</span>
-            </button>
+          {/* Role Switcher Tabs (Fluid Sliding Indicator) */}
+          <div className="relative p-1.5 bg-slate-200/80 rounded-2xl border border-slate-300/50 select-none">
+            {/* Sliding highlight indicator */}
+            <div
+              className="absolute top-1.5 bottom-1.5 rounded-xl bg-white shadow-xs transition-all duration-300 ease-out pointer-events-none"
+              style={{
+                left: activeTab === 'seeker' ? '6px' : 'calc(50% + 2px)',
+                width: 'calc(50% - 8px)',
+              }}
+            />
+
+            <div className="relative z-10 grid grid-cols-2 gap-1 text-xs font-extrabold">
+              <button
+                type="button"
+                onClick={() => setActiveTab('seeker')}
+                className={`py-2.5 px-3 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
+                  activeTab === 'seeker'
+                    ? 'text-slate-900 font-black'
+                    : 'text-slate-600 hover:text-slate-900 font-bold'
+                }`}
+              >
+                <User size={15} className={`transition-colors duration-200 ${activeTab === 'seeker' ? 'text-[#00a7b5]' : 'text-slate-400'}`} />
+                <span>Job Seeker</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('employer')}
+                className={`py-2.5 px-3 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
+                  activeTab === 'employer'
+                    ? 'text-slate-900 font-black'
+                    : 'text-slate-600 hover:text-slate-900 font-bold'
+                }`}
+              >
+                <Briefcase size={15} className={`transition-colors duration-200 ${activeTab === 'employer' ? 'text-[#00a7b5]' : 'text-slate-400'}`} />
+                <span>Recruiter / Employer</span>
+              </button>
+            </div>
           </div>
 
           {/* Google Fast Track Button (Pagaar India 1-Click UI) */}
@@ -262,8 +275,8 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Remember Me Checkbox (Pagaar India Style) */}
-            <div className="flex items-center justify-between pt-1">
+            {/* Remember Me Checkbox & Employer Quick Link */}
+            <div className="flex items-center justify-between pt-1 min-h-[24px]">
               <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-600 select-none">
                 <input
                   type="checkbox"
@@ -274,14 +287,20 @@ export default function LoginPage() {
                 <span>Remember me on this device</span>
               </label>
 
-              {activeTab === 'employer' && (
-                <Link
-                  to="/register?role=employer"
-                  className="text-xs font-bold text-emerald-700 hover:underline"
-                >
-                  Post a Job Free &rarr;
-                </Link>
-              )}
+              <div className="min-w-[100px] text-right">
+                {activeTab === 'employer' ? (
+                  <Link
+                    to="/register?role=employer"
+                    className="text-xs font-bold text-emerald-700 hover:underline inline-block auth-tab-content-enter"
+                  >
+                    Post a Job Free &rarr;
+                  </Link>
+                ) : (
+                  <span className="text-xs font-medium text-slate-400">
+                    Seeker login
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* Submit Button */}

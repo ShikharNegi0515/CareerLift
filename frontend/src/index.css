@@ -1448,3 +1448,20 @@ textarea.form-control {
 .gp-pin-active:hover {
   transform: translate(-50%, -50%) scale(1.12) !important;
 }
+
+/* ── Smooth Auth Role Transition Animations ── */
+@keyframes auth-tab-fade-slide {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-tab-content-enter {
+  animation: auth-tab-fade-slide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}

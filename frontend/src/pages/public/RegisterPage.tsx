@@ -63,7 +63,7 @@ export default function RegisterPage() {
   const handleRoleToggle = (newRole: UserRole.JOB_SEEKER | UserRole.EMPLOYER) => {
     setRole(newRole);
     setError('');
-    setSearchParams(newRole === UserRole.EMPLOYER ? { role: 'employer' } : {});
+    setSearchParams(newRole === UserRole.EMPLOYER ? { role: 'employer' } : {}, { replace: true });
   };
 
   const isFreeEmail =
@@ -189,16 +189,18 @@ export default function RegisterPage() {
             >
               JOBS
             </h1>
-            <p className="text-white/60 text-xs font-mono font-semibold tracking-widest uppercase">
+            <p key={`reg-sub-${role}`} className="text-white/60 text-xs font-mono font-semibold tracking-widest uppercase auth-tab-content-enter">
               {role === UserRole.EMPLOYER ? '— Recruiter Portal' : '— Your Career, Elevated'}
             </p>
           </div>
 
-          <p className="text-white/75 text-sm leading-relaxed max-w-xs font-medium">
-            {role === UserRole.EMPLOYER
-              ? 'Post verified roles, access pre-vetted engineers, and manage hiring — all fully SB 1162 compliant.'
-              : 'Verified US tech salaries. Direct hiring manager access. Zero recruiter spam.'}
-          </p>
+          <div key={`reg-tag-${role}`} className="auth-tab-content-enter min-h-[40px]">
+            <p className="text-white/75 text-sm leading-relaxed max-w-xs font-medium">
+              {role === UserRole.EMPLOYER
+                ? 'Post verified roles, access pre-vetted engineers, and manage hiring — all fully SB 1162 compliant.'
+                : 'Verified US tech salaries. Direct hiring manager access. Zero recruiter spam.'}
+            </p>
+          </div>
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2.5">
@@ -256,32 +258,43 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          {/* Role Switcher Pill Bar (Pagaar India Style) */}
-          <div className="grid grid-cols-2 p-1.5 bg-slate-200/80 rounded-2xl gap-1 text-xs font-extrabold border border-slate-300/50">
-            <button
-              type="button"
-              onClick={() => handleRoleToggle(UserRole.JOB_SEEKER)}
-              className={`py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                role === UserRole.JOB_SEEKER
-                  ? 'bg-white text-slate-900 shadow-xs font-black'
-                  : 'text-slate-600 hover:text-slate-900 font-bold'
-              }`}
-            >
-              <User size={15} className={role === UserRole.JOB_SEEKER ? 'text-[#00a7b5]' : 'text-slate-400'} />
-              <span>Job Seeker</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleRoleToggle(UserRole.EMPLOYER)}
-              className={`py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                role === UserRole.EMPLOYER
-                  ? 'bg-white text-slate-900 shadow-xs font-black'
-                  : 'text-slate-600 hover:text-slate-900 font-bold'
-              }`}
-            >
-              <Briefcase size={15} className={role === UserRole.EMPLOYER ? 'text-[#00a7b5]' : 'text-slate-400'} />
-              <span>Recruiter / Employer</span>
-            </button>
+          {/* Role Switcher Pill Bar (Fluid Sliding Indicator) */}
+          <div className="relative p-1.5 bg-slate-200/80 rounded-2xl border border-slate-300/50 select-none">
+            {/* Sliding highlight indicator */}
+            <div
+              className="absolute top-1.5 bottom-1.5 rounded-xl bg-white shadow-xs transition-all duration-300 ease-out pointer-events-none"
+              style={{
+                left: role === UserRole.JOB_SEEKER ? '6px' : 'calc(50% + 2px)',
+                width: 'calc(50% - 8px)',
+              }}
+            />
+
+            <div className="relative z-10 grid grid-cols-2 gap-1 text-xs font-extrabold">
+              <button
+                type="button"
+                onClick={() => handleRoleToggle(UserRole.JOB_SEEKER)}
+                className={`py-2.5 px-3 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
+                  role === UserRole.JOB_SEEKER
+                    ? 'text-slate-900 font-black'
+                    : 'text-slate-600 hover:text-slate-900 font-bold'
+                }`}
+              >
+                <User size={15} className={`transition-colors duration-200 ${role === UserRole.JOB_SEEKER ? 'text-[#00a7b5]' : 'text-slate-400'}`} />
+                <span>Job Seeker</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRoleToggle(UserRole.EMPLOYER)}
+                className={`py-2.5 px-3 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
+                  role === UserRole.EMPLOYER
+                    ? 'text-slate-900 font-black'
+                    : 'text-slate-600 hover:text-slate-900 font-bold'
+                }`}
+              >
+                <Briefcase size={15} className={`transition-colors duration-200 ${role === UserRole.EMPLOYER ? 'text-[#00a7b5]' : 'text-slate-400'}`} />
+                <span>Recruiter / Employer</span>
+              </button>
+            </div>
           </div>
 
           {/* Google Fast Track Button (Pagaar India UI) */}
@@ -413,7 +426,7 @@ export default function RegisterPage() {
 
             {/* Section 2 (Seeker Only): Upload Resume (Pagaar India Feature) */}
             {role === UserRole.JOB_SEEKER && (
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3 auth-tab-content-enter">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100 text-xs">
                   <div className="flex items-center gap-2 font-black text-slate-900 uppercase tracking-wider">
                     <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">2</span>
@@ -450,7 +463,7 @@ export default function RegisterPage() {
 
             {/* Section 2 (Employer Only): Professional Details & Company (Pagaar India Recruiter Dossier) */}
             {role === UserRole.EMPLOYER && (
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4 auth-tab-content-enter">
                 <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
                   <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">2</span>
                   <span>Professional Details &amp; Company</span>
@@ -569,7 +582,7 @@ export default function RegisterPage() {
 
             {/* Section 3 (Employer Only): Hiring Preferences (Pagaar India Feature) */}
             {role === UserRole.EMPLOYER && (
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4 auth-tab-content-enter">
                 <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
                   <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">3</span>
                   <span>Hiring Preferences</span>
