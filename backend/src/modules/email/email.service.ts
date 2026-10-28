@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { Transporter } from 'nodemailer';
+import { Resend } from 'resend';
 import {
   getWelcomeEmailHtml,
   getApplicationReceivedEmailHtml,
@@ -26,23 +27,35 @@ export interface SendMailOptions {
 export class EmailService {
   private readonly logger = new Logger(EmailService.name);
   private transporter: Transporter | null = null;
+  private resend: Resend | null = null;
   private readonly frontendUrl: string;
   private readonly fromAddress: string;
+  private readonly resendFrom: string;
 
   constructor(private readonly configService: ConfigService) {
     this.frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
     this.fromAddress = this.configService.get<string>('EMAIL_FROM') || 'no-reply@careerlift.io';
+    this.resendFrom = this.configService.get<string>('RESEND_FROM') || 'CareerLift <onboarding@resend.dev>';
 
-    this.initializeTransporter();
+    this.initializeProviders();
   }
 
-  private initializeTransporter() {
+  private initializeProviders() {
+    // 1. Initialize Resend (Transactional)
+    const resendApiKey = this.configService.get<string>('RESEND_API_KEY');
+    if (resendApiKey && resendApiKey.startsWith('re_')) {
+      this.resend = new Resend(resendApiKey);
+      this.logger.log('Resend client initialized for high-speed transactional emails');
+    } else {
+      this.logger.log('RESEND_API_KEY not provided or placeholder. Transactional emails will fallback to Brevo/SMTP.');
+    }
+
+    // 2. Initialize Brevo / SMTP (Bulk & Marketing)
     const host = this.configService.get<string>('SMTP_HOST');
     const port = Number(this.configService.get<string>('SMTP_PORT')) || 587;
     const user = this.configService.get<string>('SMTP_USER');
     const pass = this.configService.get<string>('SMTP_PASS');
 
-    // If real credentials are provided and not placeholders, connect to SMTP
     if (host && user && pass && !user.includes('your_email')) {
       this.transporter = nodemailer.createTransport({
         host,
@@ -50,14 +63,57 @@ export class EmailService {
         secure: port === 465,
         auth: { user, pass },
       });
-      this.logger.log(`Configured live SMTP transporter (${host}:${port})`);
+      this.logger.log(`Configured live SMTP transporter (${host}:${port}) [Brevo / SMTP Provider]`);
     } else {
-      // In development or when credentials are dummy, log cleanly without throwing
-      this.logger.log('SMTP credentials not configured or set to placeholder. EmailService running in simulated console mode.');
+      this.logger.log('SMTP credentials not configured. Marketing / bulk emails running in simulation mode.');
     }
   }
 
-  async sendMail(options: SendMailOptions): Promise<boolean> {
+  /**
+   * Dispatches critical transactional emails (OTPs, password resets, verification, invites)
+   * Priority: Resend -> Fallback to Brevo/SMTP -> Simulation
+   */
+  async sendTransactional(options: SendMailOptions): Promise<boolean> {
+    if (this.resend) {
+      try {
+        const { error } = await this.resend.emails.send({
+          from: this.resendFrom,
+          to: options.to,
+          subject: options.subject,
+          html: options.html,
+          text: options.text || options.subject,
+        });
+
+        if (error) {
+          this.logger.warn(`Resend failed (${error.message}). Falling back to Brevo/SMTP...`);
+          return this.sendViaSmtp(options, 'Brevo/SMTP Fallback');
+        }
+
+        if (!options.silent) {
+          this.logger.log(`⚡ [Resend Transactional] Email dispatched to ${options.to}: "${options.subject}"`);
+        }
+        return true;
+      } catch (err: any) {
+        this.logger.warn(`Resend error: ${err.message}. Falling back to Brevo/SMTP...`);
+        return this.sendViaSmtp(options, 'Brevo/SMTP Fallback');
+      }
+    }
+
+    // If Resend is not set up, route via Brevo/SMTP
+    return this.sendViaSmtp(options, 'Transactional (via Brevo/SMTP)');
+  }
+
+  /**
+   * Dispatches marketing, digests, and newsletters via Brevo / SMTP
+   */
+  async sendMarketing(options: SendMailOptions): Promise<boolean> {
+    return this.sendViaSmtp(options, 'Brevo Marketing');
+  }
+
+  /**
+   * Generic SMTP sender (used for Brevo and fallback)
+   */
+  private async sendViaSmtp(options: SendMailOptions, providerLabel = 'SMTP'): Promise<boolean> {
     const mailOptions = {
       from: `CareerLift <${this.fromAddress}>`,
       to: options.to,
@@ -70,20 +126,24 @@ export class EmailService {
       try {
         await this.transporter.sendMail(mailOptions);
         if (!options.silent) {
-          this.logger.log(`Email dispatched to ${options.to}: "${options.subject}"`);
+          this.logger.log(`📬 [${providerLabel}] Email dispatched to ${options.to}: "${options.subject}"`);
         }
         return true;
       } catch (err: any) {
-        this.logger.error(`Failed to send email to ${options.to}: ${err.message}`, err.stack);
+        this.logger.error(`Failed to send email to ${options.to} via ${providerLabel}: ${err.message}`, err.stack);
         return false;
       }
     } else {
-      // Simulation mode
       if (!options.silent) {
-        this.logger.log(`[SIMULATED EMAIL] To: ${options.to} | Subject: "${options.subject}"`);
+        this.logger.log(`[SIMULATED EMAIL - ${providerLabel}] To: ${options.to} | Subject: "${options.subject}"`);
       }
       return true;
     }
+  }
+
+  // Backward compatible alias
+  async sendMail(options: SendMailOptions): Promise<boolean> {
+    return this.sendTransactional(options);
   }
 
   async sendWelcomeEmail(name: string, email: string, role: string): Promise<boolean> {
@@ -164,7 +224,7 @@ export class EmailService {
     jobs: Array<{ id: string; title: string; companyName: string; location: string; matchScore: number; matchReason: string }>,
   ): Promise<boolean> {
     const html = getJobAlertDigestEmailHtml(name, jobs, this.frontendUrl);
-    return this.sendMail({
+    return this.sendMarketing({
       to: email,
       subject: `🎯 ${jobs.length} New Job Opportunities Matched for You - CareerLift`,
       html,
@@ -212,7 +272,7 @@ export class EmailService {
       unsubscribeUrl,
     );
 
-    return this.sendMail({
+    return this.sendMarketing({
       to: toEmail,
       subject: customHeadline || '⚡ Weekly Tech Opportunities & Fresh Openings on CareerLift',
       html,
@@ -245,7 +305,7 @@ export class EmailService {
       unsubscribeUrl,
     );
 
-    return this.sendMail({
+    return this.sendMarketing({
       to: toEmail,
       subject: customHeadline || '💼 CareerLift Recruiter Digest: Weekly Market Insights & Talent Pool',
       html,
