@@ -275,7 +275,7 @@ export default function Footer() {
               <span>&bull;</span>
               <Link to="/terms" className="hover:text-blue-600 transition-colors">Terms of Service</Link>
               <span>&bull;</span>
-              <Link to="/contact" className="hover:text-blue-600 transition-colors">Security &amp; Trust</Link>
+              <Link to="/security" className="hover:text-blue-600 transition-colors">Security &amp; Trust</Link>
               <span>&bull;</span>
               <span className="text-slate-400">San Francisco &bull; New York</span>
             </div>

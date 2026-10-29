@@ -20,6 +20,7 @@ import ContactPage from '@/pages/public/ContactPage';
 import SalaryCalculatorPage from '@/pages/public/SalaryCalculatorPage';
 import PrivacyPolicyPage from '@/pages/public/PrivacyPolicyPage';
 import TermsPage from '@/pages/public/TermsPage';
+import SecurityTrustPage from '@/pages/public/SecurityTrustPage';
 import NotFoundPage from '@/pages/public/NotFoundPage';
 
 // Auth pages
@@ -130,6 +131,7 @@ export default function AppRoutes() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms" element={<TermsPage />} />
+        <Route path="/security" element={<SecurityTrustPage />} />
       </Route>
 
       {/* Auth pages — no Navbar / Footer / Ticker */}

@@ -33,6 +33,9 @@ export default function RegisterPage() {
   // Job Seeker optional resume
   const [resumeName, setResumeName] = useState<string>('');
 
+  // Job Seeker role field
+  const [seekerRole, setSeekerRole] = useState('');
+
   // Employer verification fields
   const [companyName, setCompanyName] = useState(paramCompany);
   const [jobTitle, setJobTitle] = useState('');
@@ -40,8 +43,6 @@ export default function RegisterPage() {
   const [industry, setIndustry] = useState('Technology & Software');
   const [companySize, setCompanySize] = useState('11-50 employees');
   const [location, setLocation] = useState('');
-  const [hiringExperience, setHiringExperience] = useState('3-5 years');
-  const [hiringLevel, setHiringLevel] = useState('Mid to Senior (L4-L6)');
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -146,7 +147,7 @@ export default function RegisterPage() {
         <img
           src="/images/jobs_art_hero.jpg"
           alt="Steve Jobs pop-art"
-          className="absolute inset-0 w-full h-full object-cover object-top"
+          className="absolute inset-0 w-full h-full object-cover object-center"
           style={{ opacity: 0.80 }}
         />
 
@@ -231,7 +232,7 @@ export default function RegisterPage() {
 
       {/* ── Right Form Side ── */}
       <div className="flex-1 overflow-y-auto">
-        <div className={`w-full ${role === UserRole.EMPLOYER ? 'max-w-2xl' : 'max-w-lg'} mx-auto px-6 sm:px-10 py-12 space-y-6 transition-all duration-300`}>
+        <div className="w-full max-w-2xl mx-auto px-6 sm:px-10 py-12 space-y-6">
           {/* Mobile Back & Brand */}
           <div className="flex items-center justify-between lg:hidden pb-2">
             <Link to="/" className="inline-flex items-center gap-2 text-slate-900 font-black text-xl">
@@ -408,12 +409,13 @@ export default function RegisterPage() {
 
                 <div>
                   <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                    Mobile Number (Optional)
+                    Mobile Number *
                   </label>
                   <div className="relative">
                     <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="tel"
+                      required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+1 (555) 000-0000"
@@ -424,17 +426,35 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Section 2 (Seeker Only): Upload Resume (Pagaar India Feature) */}
+            {/* Section 2 (Seeker Only): Role & Resume */}
             {role === UserRole.JOB_SEEKER && (
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3 auth-tab-content-enter">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100 text-xs">
                   <div className="flex items-center gap-2 font-black text-slate-900 uppercase tracking-wider">
                     <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">2</span>
-                    <span>Upload Resume</span>
+                    <span>Role & Resume</span>
                   </div>
                   <span className="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full text-[10px] flex items-center gap-1">
                     ⚡ 80% higher chance of HR callbacks
                   </span>
+                </div>
+
+                {/* Seeker Role field */}
+                <div className="text-xs">
+                  <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                    Your Current Role / Job Title *
+                  </label>
+                  <div className="relative">
+                    <BriefcaseIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      required
+                      value={seekerRole}
+                      onChange={(e) => setSeekerRole(e.target.value)}
+                      placeholder="e.g. Frontend Engineer, Product Manager"
+                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                    />
+                  </div>
                 </div>
 
                 <div className="relative border-2 border-dashed border-slate-200 hover:border-[#00a7b5] rounded-xl p-4 text-center bg-slate-50/50 transition-colors cursor-pointer group">
@@ -580,55 +600,13 @@ export default function RegisterPage() {
               </div>
             )}
 
-            {/* Section 3 (Employer Only): Hiring Preferences (Pagaar India Feature) */}
-            {role === UserRole.EMPLOYER && (
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4 auth-tab-content-enter">
-                <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
-                  <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">3</span>
-                  <span>Hiring Preferences</span>
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                      Experience in Hiring
-                    </label>
-                    <select
-                      value={hiringExperience}
-                      onChange={(e) => setHiringExperience(e.target.value)}
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
-                    >
-                      <option value="Less than 1 year">Less than 1 year</option>
-                      <option value="1-3 years">1-3 years</option>
-                      <option value="3-5 years">3-5 years</option>
-                      <option value="5+ years">5+ years (Senior Recruiter)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                      Primary Seniority Level Hired
-                    </label>
-                    <select
-                      value={hiringLevel}
-                      onChange={(e) => setHiringLevel(e.target.value)}
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
-                    >
-                      <option value="Entry / Graduate (L3)">Entry / Graduate (L3)</option>
-                      <option value="Mid to Senior (L4-L6)">Mid to Senior (L4-L6)</option>
-                      <option value="Staff / Principal / Director (L7+)">Staff / Principal / Director (L7+)</option>
-                      <option value="All Levels">All Levels</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* Section: Password Security */}
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
                 <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">
-                  {role === UserRole.EMPLOYER ? '4' : '3'}
+                  {role === UserRole.EMPLOYER ? '3' : '3'}
                 </span>
                 <span>Security &amp; Password</span>
               </div>

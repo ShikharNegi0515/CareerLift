@@ -521,8 +521,8 @@ export default function GlobalPresenceSection() {
                         transform: isHovered
                           ? 'translate(-50%, -50%) scale(1.14)'
                           : numberPinsTriggered
-                          ? 'translate(-50%, -50%) scale(1)'
-                          : 'translate(-50%, -50%) scale(0)',
+                            ? 'translate(-50%, -50%) scale(1)'
+                            : 'translate(-50%, -50%) scale(0)',
                         borderRadius: '50%',
                         background: 'linear-gradient(135deg, #f09020 0%, #ea7600 50%, #d96800 100%)',
                         display: 'flex',

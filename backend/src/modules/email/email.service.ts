@@ -114,8 +114,11 @@ export class EmailService {
    * Generic SMTP sender (used for Brevo and fallback)
    */
   private async sendViaSmtp(options: SendMailOptions, providerLabel = 'SMTP'): Promise<boolean> {
+    const rawFrom = this.fromAddress;
+    const formattedFrom = rawFrom.includes('<') ? rawFrom : `CareerLift <${rawFrom}>`;
+
     const mailOptions = {
-      from: `CareerLift <${this.fromAddress}>`,
+      from: formattedFrom,
       to: options.to,
       subject: options.subject,
       html: options.html,
