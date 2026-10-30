@@ -44,8 +44,20 @@ export const EmployerShowcaseSection: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
+    const checkWidth = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
+    checkWidth();
+    window.addEventListener('resize', checkWidth);
+    return () => window.removeEventListener('resize', checkWidth);
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+
     let rafId: number;
     const handleScroll = () => {
       cancelAnimationFrame(rafId);
@@ -68,29 +80,32 @@ export const EmployerShowcaseSection: React.FC = () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, []);
+  }, [isDesktop]);
 
   const headlineWords = "Cut hiring cycles in half with Jira-grade candidate pipelines.".split(' ');
   const sublineWords = "Post positions in minutes, drag candidates between stages, download verified resumes, and schedule candidate calls in one unified portal with zero third-party agency friction.".split(' ');
 
+  // On mobile, keep text fully visible and readable immediately
+  const effectiveProgress = isDesktop ? scrollProgress : 1;
+
   // Headline darkens from 0.05 to 0.45
-  const headlineProgress = Math.max(0, Math.min(1, (scrollProgress - 0.05) / 0.40));
+  const headlineProgress = Math.max(0, Math.min(1, (effectiveProgress - 0.05) / 0.40));
   // Subline darkens from 0.38 to 0.78
-  const sublineProgress = Math.max(0, Math.min(1, (scrollProgress - 0.38) / 0.40));
+  const sublineProgress = Math.max(0, Math.min(1, (effectiveProgress - 0.38) / 0.40));
   // Feature badges fade in
-  const featuresProgress = Math.max(0, Math.min(1, (scrollProgress - 0.65) / 0.30));
+  const featuresProgress = Math.max(0, Math.min(1, (effectiveProgress - 0.65) / 0.30));
 
   return (
     <section
       ref={containerRef}
-      className="relative bg-gradient-to-b from-slate-50/50 via-white to-slate-50/50 border-b border-slate-200/80"
-      style={{ minHeight: '220vh' }}
+      className="relative bg-gradient-to-b from-slate-50/50 via-white to-slate-50/50 border-b border-slate-200/80 py-12 lg:py-0"
+      style={{ minHeight: isDesktop ? '220vh' : 'auto' }}
     >
-      <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
+      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex items-center overflow-visible lg:overflow-hidden">
         {/* Ambient backlight glow */}
         <div className="absolute top-1/3 left-1/3 w-[700px] h-[360px] bg-gradient-to-r from-teal-500/8 via-[#00a7b5]/6 to-indigo-500/8 rounded-full blur-3xl pointer-events-none -z-10" />
 
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
 
             {/* Left Column: Visual Jira Kanban Candidate Pipeline Board Preview */}
@@ -98,8 +113,8 @@ export const EmployerShowcaseSection: React.FC = () => {
               <div
                 className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 bg-white transition-all duration-300 ease-out origin-center"
                 style={{
-                  transform: `translateY(${(1 - scrollProgress) * 30}px) scale(${0.82 + scrollProgress * 0.22})`,
-                  boxShadow: `0 ${10 + scrollProgress * 25}px ${20 + scrollProgress * 35}px -${5 + scrollProgress * 10}px rgba(0, 0, 0, ${0.08 + scrollProgress * 0.14})`,
+                  transform: isDesktop ? `translateY(${(1 - scrollProgress) * 30}px) scale(${0.82 + scrollProgress * 0.22})` : 'none',
+                  boxShadow: isDesktop ? `0 ${10 + scrollProgress * 25}px ${20 + scrollProgress * 35}px -${5 + scrollProgress * 10}px rgba(0, 0, 0, ${0.08 + scrollProgress * 0.14})` : undefined,
                 }}
               >
                 {/* Office Photo with gradient overlay */}
@@ -109,7 +124,7 @@ export const EmployerShowcaseSection: React.FC = () => {
                     alt="Modern tech office with hiring team"
                     className="w-full h-full object-cover transition-transform duration-300 ease-out origin-center"
                     style={{
-                      transform: `scale(${0.88 + scrollProgress * 0.28})`,
+                      transform: isDesktop ? `scale(${0.88 + scrollProgress * 0.28})` : 'none',
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent" />

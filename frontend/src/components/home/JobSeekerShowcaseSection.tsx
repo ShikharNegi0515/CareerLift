@@ -44,8 +44,20 @@ const AnimatedWord: React.FC<AnimatedWordProps> = ({
 export const JobSeekerShowcaseSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
+    const checkWidth = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
+    checkWidth();
+    window.addEventListener('resize', checkWidth);
+    return () => window.removeEventListener('resize', checkWidth);
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+
     let rafId: number;
 
     const handleScroll = () => {
@@ -72,33 +84,36 @@ export const JobSeekerShowcaseSection: React.FC = () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, []);
+  }, [isDesktop]);
 
   // Split phrases into words for the character-by-character / word-by-word dark reveal
   const headlineWords = "Apply in seconds. Track every stage with total transparency.".split(' ');
   const sublineWords = "Say goodbye to ghosting. CareerLift offers direct access to hiring managers, real-time application status updates, and automated interview scheduling with zero middlemen.".split(' ');
 
+  // On mobile, keep text fully visible and readable immediately
+  const effectiveProgress = isDesktop ? scrollProgress : 1;
+
   // Step 1: headline darkens over progress 0.05 -> 0.45
-  const headlineProgress = Math.max(0, Math.min(1, (scrollProgress - 0.06) / 0.38));
+  const headlineProgress = Math.max(0, Math.min(1, (effectiveProgress - 0.06) / 0.38));
 
   // Step 2: paragraph darkens over progress 0.38 -> 0.78
-  const sublineProgress = Math.max(0, Math.min(1, (scrollProgress - 0.38) / 0.40));
+  const sublineProgress = Math.max(0, Math.min(1, (effectiveProgress - 0.38) / 0.40));
 
   // Step 3: features cards glow up / fade in
-  const featuresProgress = Math.max(0, Math.min(1, (scrollProgress - 0.65) / 0.30));
+  const featuresProgress = Math.max(0, Math.min(1, (effectiveProgress - 0.65) / 0.30));
 
   return (
     <section
       ref={containerRef}
-      className="relative bg-gradient-to-b from-white via-slate-50/60 to-white border-b border-slate-200/80"
-      style={{ minHeight: '320vh' }}
+      className="relative bg-gradient-to-b from-white via-slate-50/60 to-white border-b border-slate-200/80 py-12 lg:py-0"
+      style={{ minHeight: isDesktop ? '320vh' : 'auto' }}
     >
-      {/* Sticky viewport content pinned while user scrolls through the 220vh container */}
-      <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
+      {/* Sticky viewport content pinned on desktop (lg:), natural flow on mobile */}
+      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex items-center overflow-visible lg:overflow-hidden">
         {/* Subtle background ambient mesh */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-gradient-to-r from-teal-500/8 via-[#00a7b5]/6 to-cyan-500/8 rounded-full blur-3xl pointer-events-none -z-10" />
 
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
 
             {/* Left Column: Mission / SS2 Showcase Copy with Word Scrub Reveal */}
@@ -208,8 +223,8 @@ export const JobSeekerShowcaseSection: React.FC = () => {
               <div
                 className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 bg-white transition-all duration-300 ease-out origin-center"
                 style={{
-                  transform: `translateY(${(1 - scrollProgress) * 30}px) scale(${0.82 + scrollProgress * 0.22})`,
-                  boxShadow: `0 ${10 + scrollProgress * 25}px ${20 + scrollProgress * 35}px -${5 + scrollProgress * 10}px rgba(0, 0, 0, ${0.08 + scrollProgress * 0.14})`,
+                  transform: isDesktop ? `translateY(${(1 - scrollProgress) * 30}px) scale(${0.82 + scrollProgress * 0.22})` : 'none',
+                  boxShadow: isDesktop ? `0 ${10 + scrollProgress * 25}px ${20 + scrollProgress * 35}px -${5 + scrollProgress * 10}px rgba(0, 0, 0, ${0.08 + scrollProgress * 0.14})` : undefined,
                 }}
               >
                 {/* Photo showcase banner */}
@@ -219,7 +234,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                     alt="Candidate accelerating career with CareerLift"
                     className="w-full h-full object-cover transition-transform duration-300 ease-out origin-center"
                     style={{
-                      transform: `scale(${0.88 + scrollProgress * 0.28})`,
+                      transform: isDesktop ? `scale(${0.88 + scrollProgress * 0.28})` : 'none',
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent" />

@@ -6,7 +6,9 @@ import api from '../../api/client';
 import {
   Search, MapPin, Briefcase, ChevronRight, Monitor, HeartPulse,
   GraduationCap, TrendingUp, Building2, Cpu, Palette, ShieldCheck,
-  Users, Star, ArrowRight, CheckCircle, Zap, PlusCircle, Clock
+  Users, Star, ArrowRight, CheckCircle, Zap, PlusCircle, Clock,
+  Code, Megaphone, DollarSign, Building, Headphones, Wrench,
+  Compass, ShoppingCart, Laptop
 } from 'lucide-react';
 import GlobalPresenceSection from '@/components/home/GlobalPresenceSection';
 import MissionShowcaseSection from '@/components/home/MissionShowcaseSection';
@@ -15,17 +17,25 @@ import EmployerShowcaseSection from '@/components/home/EmployerShowcaseSection';
 import SocialProofAndStatsSection from '@/components/home/SocialProofAndStatsSection';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
 
-// ─── Mock data ───────────────────────────────────────────────────────────────
+// ─── Categories (Referencing Pagaar India & Tailored for US Market) ───────────
 
 const categories = [
-  { icon: Monitor, label: 'Technology', count: 1240 },
-  { icon: HeartPulse, label: 'Healthcare', count: 845 },
-  { icon: GraduationCap, label: 'Education', count: 632 },
-  { icon: TrendingUp, label: 'Finance', count: 710 },
-  { icon: Building2, label: 'Real Estate', count: 415 },
-  { icon: Cpu, label: 'Engineering', count: 934 },
-  { icon: Palette, label: 'Design', count: 521 },
-  { icon: ShieldCheck, label: 'Legal', count: 288 },
+  { icon: Code, label: 'Software & Cloud', query: 'Software', count: 1840 },
+  { icon: Cpu, label: 'AI & Data Science', query: 'AI', count: 1250 },
+  { icon: Palette, label: 'Product & Design', query: 'Design', count: 740 },
+  { icon: TrendingUp, label: 'Sales & BD', query: 'Sales', count: 920 },
+  { icon: Megaphone, label: 'Digital Marketing', query: 'Marketing', count: 680 },
+  { icon: DollarSign, label: 'Finance & FinTech', query: 'Finance', count: 810 },
+  { icon: Building, label: 'Banking & Advisory', query: 'Banking', count: 540 },
+  { icon: HeartPulse, label: 'Healthcare & Biotech', query: 'Healthcare', count: 960 },
+  { icon: Headphones, label: 'Customer Success', query: 'Customer Support', count: 620 },
+  { icon: Users, label: 'HR & Talent Acquisition', query: 'Human Resources', count: 480 },
+  { icon: Wrench, label: 'Hardware & Systems', query: 'Hardware', count: 410 },
+  { icon: Compass, label: 'Civil & Architecture', query: 'Civil', count: 320 },
+  { icon: ShoppingCart, label: 'E-Commerce & Retail', query: 'E-commerce', count: 590 },
+  { icon: GraduationCap, label: 'Education & EdTech', query: 'Education', count: 430 },
+  { icon: ShieldCheck, label: 'Legal & Compliance', query: 'Legal', count: 290 },
+  { icon: Laptop, label: 'Remote (All States)', query: 'Remote', count: 2180 },
 ];
 
 
@@ -80,9 +90,9 @@ export default function HomePage() {
     <>
       {/* ── US TECH HERO SECTION ─────────────────────────────────────────── */}
       <section className="hero-section">
-        <div className="container hero-content py-28 animate-fadeInUp">
+        <div className="container hero-content py-10 sm:py-16 lg:py-24 animate-fadeInUp">
           {/* US Tech Kicker badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-6 text-xs font-bold uppercase tracking-wider backdrop-blur-md"
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-4 sm:mb-6 text-xs font-bold uppercase tracking-wider backdrop-blur-md"
             style={{ background: 'rgba(15, 23, 42, 0.65)', border: '1px solid rgba(56, 189, 248, 0.35)', color: '#38bdf8' }}>
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
             <span>Top Tier US Engineering &amp; AI Opportunities</span>
@@ -360,7 +370,7 @@ export default function HomePage() {
               return (
                 <Link
                   key={cat.label}
-                  to={`/jobs?category=${cat.label.toLowerCase()}`}
+                  to={`/jobs?keyword=${encodeURIComponent(cat.query)}`}
                   className={`group flex flex-col items-center text-center gap-3 p-6 rounded-2xl bg-white border border-slate-200 ${c.hover} hover:shadow-lg transition-all duration-200`}
                 >
                   <div className={`w-14 h-14 rounded-2xl ${c.iconBg} text-white flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-110`}>

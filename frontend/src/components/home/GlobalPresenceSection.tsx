@@ -85,6 +85,16 @@ function remap(v: number, inMin: number, inMax: number): number {
 
 export default function GlobalPresenceSection() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // ── Smooth scroll: raw target in ref, lerped display value in state ──
   // Instead of snapping to raw scroll on every event, we glide toward it
@@ -213,7 +223,7 @@ export default function GlobalPresenceSection() {
       style={{
         position: 'relative',
         width: '100%',
-        height: '460vh',
+        height: isMobile ? '280vh' : '460vh',
         background: 'linear-gradient(180deg, #f2f4f7 0%, #eef0f4 100%)',
       }}
     >
@@ -244,7 +254,7 @@ export default function GlobalPresenceSection() {
         <div
           style={{
             position: 'absolute',
-            top: '5vh',
+            top: isMobile ? '12vh' : '5vh',
             left: 0,
             right: 0,
             zIndex: 30,
@@ -269,7 +279,7 @@ export default function GlobalPresenceSection() {
               <p style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.15rem)', color: '#6b7280', fontWeight: 500, marginBottom: '0.35rem' }}>
                 Official Board chapters
               </p>
-              <h2 style={{ fontSize: 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>
+              <h2 style={{ fontSize: isMobile ? 'clamp(2.75rem, 8.5vw, 4rem)' : 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>
                 50 states
               </h2>
             </div>
@@ -292,7 +302,7 @@ export default function GlobalPresenceSection() {
               <p style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.15rem)', color: '#6b7280', fontWeight: 500, marginBottom: '0.35rem' }}>
                 Official Board chapters
               </p>
-              <h2 style={{ fontSize: 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>
+              <h2 style={{ fontSize: isMobile ? 'clamp(2.5rem, 8vw, 3.75rem)' : 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>
                 8 regional hubs
               </h2>
             </div>
@@ -308,17 +318,17 @@ export default function GlobalPresenceSection() {
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                padding: '0 2rem',
+                padding: isMobile ? '0 1rem' : '0 2rem',
                 opacity: text3Opacity,
                 transform: `translateY(${text3Y}px)`,
               }}
             >
               <h2
                 style={{
-                  fontSize: 'clamp(1.35rem, 2.5vw, 2.35rem)',
+                  fontSize: isMobile ? 'clamp(1.1rem, 4vw, 1.35rem)' : 'clamp(1.35rem, 2.5vw, 2.35rem)',
                   fontWeight: 800,
                   color: '#1a1a1a',
-                  lineHeight: 1.25,
+                  lineHeight: 1.3,
                   letterSpacing: '-0.02em',
                   margin: 0,
                   maxWidth: '52rem',
@@ -373,7 +383,7 @@ export default function GlobalPresenceSection() {
           >
             {/* Row 1 — scrolls left */}
             <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-              <div style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 26s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}>
+              <div style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 24s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}>
                 {[...LINE_1_ITEMS, ...LINE_1_ITEMS, ...LINE_1_ITEMS].map((item, idx) => (
                   <div key={`r1-${item.id}-${idx}`} className="gp-card">
                     <img src={item.image} alt={item.name} loading="eager" className="gp-card-photo" />
@@ -412,11 +422,12 @@ export default function GlobalPresenceSection() {
             zIndex: 10,
             left: 0,
             right: 0,
-            top: '25vh',
+            top: isMobile ? '0' : '25vh',
             bottom: 0,
             display: 'flex',
-            alignItems: 'flex-start',
+            alignItems: isMobile ? 'center' : 'flex-start',
             justifyContent: 'center',
+            paddingTop: isMobile ? '12vh' : '0',
             opacity: mapOpacity,
             transform: `translateY(${mapTranslateY}px) scale(${mapScale})`,
             pointerEvents: 'none',
@@ -426,7 +437,7 @@ export default function GlobalPresenceSection() {
           <div
             style={{
               position: 'relative',
-              width: 'min(80vw, calc(65vh * 959 / 593))',
+              width: isMobile ? '94vw' : 'min(80vw, calc(65vh * 959 / 593))',
               aspectRatio: '959 / 593',
             }}
           >

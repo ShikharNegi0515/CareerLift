@@ -52,6 +52,16 @@ const CharacterScrubText: React.FC<SplitWordProps> = ({
 export const MissionShowcaseSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const checkWidth = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
+    checkWidth();
+    window.addEventListener('resize', checkWidth);
+    return () => window.removeEventListener('resize', checkWidth);
+  }, []);
 
   useEffect(() => {
     let rafId: number;
@@ -92,10 +102,10 @@ export const MissionShowcaseSection: React.FC = () => {
     <section
       ref={containerRef}
       className="relative w-full bg-white text-[#212322]"
-      style={{ minHeight: '380vh' }}
+      style={{ minHeight: isDesktop ? '380vh' : '200vh' }}
     >
       {/* Sticky full-screen viewport */}
-      <div className="sticky top-0 h-screen w-full flex flex-col justify-between overflow-hidden px-8 sm:px-14 lg:px-24 py-10 lg:py-14">
+      <div className="sticky top-0 h-screen w-full flex flex-col justify-between overflow-hidden px-5 sm:px-14 lg:px-24 py-6 sm:py-10 lg:py-14">
         
         {/* Top spacer or brand indicator */}
         <div className="w-full flex items-center justify-between text-xs font-mono uppercase tracking-widest text-slate-400">
@@ -155,7 +165,7 @@ export const MissionShowcaseSection: React.FC = () => {
                   pointerEvents: isSlide2 ? 'none' : 'auto',
                 }}
               >
-                <p className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.2] tracking-tight">
+                <p className="text-2xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.25] tracking-tight">
                   <CharacterScrubText
                     text="To foster modern business culture and elevate the global competitiveness of entrepreneurs and ambitious talent."
                     progress={slide1CharProgress}
@@ -178,7 +188,7 @@ export const MissionShowcaseSection: React.FC = () => {
                   pointerEvents: !isSlide2 ? 'none' : 'auto',
                 }}
               >
-                <p className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.2] tracking-tight">
+                <p className="text-2xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.25] tracking-tight">
                   <CharacterScrubText
                     text="CareerLift is built on honesty, openness, mutual respect and support, win-win partnerships, and a deep commitment to career growth, transparency, and innovation."
                     progress={slide2CharProgress}
