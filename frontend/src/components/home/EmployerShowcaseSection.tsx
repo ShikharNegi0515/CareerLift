@@ -1,47 +1,62 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
-import { UserRole } from '@/types';
-import { CheckCircle, ChevronRight, Sparkles, SlidersHorizontal, Users, ShieldCheck, Zap } from 'lucide-react';
+import {
+  Sparkles, ArrowRight, ShieldCheck, CheckCircle2,
+  Users, Briefcase, PlusCircle, Check, Eye
+} from 'lucide-react';
 
-interface AnimatedWordProps {
-  word: string;
-  wordIndex: number;
-  totalWords: number;
+interface CharacterScrubProps {
+  text: string;
   progress: number;
+  startOffset?: number;
+  endOffset?: number;
   activeColor?: string;
   mutedColor?: string;
+  className?: string;
 }
 
-const AnimatedWord: React.FC<AnimatedWordProps> = ({
-  word,
-  wordIndex,
-  totalWords,
+const CharacterScrubText: React.FC<CharacterScrubProps> = ({
+  text,
   progress,
+  startOffset = 0,
+  endOffset = 1,
   activeColor = '#0f172a',
   mutedColor = '#cbd5e1',
+  className = '',
 }) => {
-  const wordStart = wordIndex / totalWords;
-  const wordEnd = (wordIndex + 1) / totalWords;
-  const localT = Math.max(0, Math.min(1, (progress - wordStart) / (wordEnd - wordStart)));
+  const localProgress = Math.max(0, Math.min(1, (progress - startOffset) / (endOffset - startOffset || 1)));
+  const totalChars = text.length;
 
   return (
-    <span
-      className="inline-block transition-colors duration-150 select-none mr-[0.28em] last:mr-0 font-extrabold tracking-tight"
-      style={{
-        color: localT >= 0.7 ? activeColor : localT > 0.15 ? '#475569' : mutedColor,
-        opacity: 0.28 + localT * 0.72,
-        transform: `translateY(${(1 - localT) * 1.5}px)`,
-        willChange: 'color, opacity, transform',
-      }}
-    >
-      {word}
+    <span className={`inline select-none ${className}`}>
+      {text.split('').map((char, i) => {
+        const charProgress = i / totalChars;
+        const isFilled = localProgress > charProgress;
+        const charLocalT = Math.max(0, Math.min(1, (localProgress - charProgress) * totalChars * 0.95));
+
+        return (
+          <span
+            key={i}
+            className="transition-colors duration-75 inline"
+            style={{
+              color: isFilled ? activeColor : mutedColor,
+              opacity: 0.22 + charLocalT * 0.78,
+              willChange: 'color, opacity',
+            }}
+          >
+            {char}
+          </span>
+        );
+      })}
     </span>
   );
 };
 
 export const EmployerShowcaseSection: React.FC = () => {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
+  const postJobPath = !isAuthenticated ? '/register?role=employer' : '/employer/jobs/new';
+  
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -56,8 +71,6 @@ export const EmployerShowcaseSection: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!isDesktop) return;
-
     let rafId: number;
     const handleScroll = () => {
       cancelAnimationFrame(rafId);
@@ -80,215 +93,284 @@ export const EmployerShowcaseSection: React.FC = () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [isDesktop]);
+  }, []);
 
-  const headlineWords = "Cut hiring cycles in half with Jira-grade candidate pipelines.".split(' ');
-  const sublineWords = "Post positions in minutes, drag candidates between stages, download verified resumes, and schedule candidate calls in one unified portal with zero third-party agency friction.".split(' ');
+  const p = isDesktop ? scrollProgress : 1;
 
-  // On mobile, keep text fully visible and readable immediately
-  const effectiveProgress = isDesktop ? scrollProgress : 1;
+  // 1. Text scrub phases (parallel run with scroll):
+  // Headline scrubs from 0.04 to 0.45
+  // Subtitle scrubs from 0.35 to 0.75
+  const headlineScrub = Math.max(0, Math.min(1, (p - 0.04) / 0.41));
+  const sublineScrub = Math.max(0, Math.min(1, (p - 0.35) / 0.40));
 
-  // Headline darkens from 0.05 to 0.45
-  const headlineProgress = Math.max(0, Math.min(1, (effectiveProgress - 0.05) / 0.40));
-  // Subline darkens from 0.38 to 0.78
-  const sublineProgress = Math.max(0, Math.min(1, (effectiveProgress - 0.38) / 0.40));
-  // Feature badges fade in
-  const featuresProgress = Math.max(0, Math.min(1, (effectiveProgress - 0.65) / 0.30));
+  // 2. The 3 Feature Boxes appear sequentially 1-by-1:
+  // Box 1: appears 0.42 -> 0.58
+  // Box 2: appears 0.56 -> 0.72
+  // Box 3: appears 0.70 -> 0.86
+  const box1Progress = isDesktop ? Math.max(0, Math.min(1, (p - 0.42) / 0.16)) : 1;
+  const box2Progress = isDesktop ? Math.max(0, Math.min(1, (p - 0.56) / 0.16)) : 1;
+  const box3Progress = isDesktop ? Math.max(0, Math.min(1, (p - 0.70) / 0.16)) : 1;
+
+  // 3. Left side Kanban card smoothly enlarges in parallel (0.88 -> 1.04 scale):
+  const cardScale = isDesktop ? 0.88 + p * 0.16 : 1;
+  const cardTranslateY = isDesktop ? (1 - p) * 32 : 0;
 
   return (
     <section
       ref={containerRef}
-      className="relative bg-gradient-to-b from-slate-50/50 via-white to-slate-50/50 border-b border-slate-200/80 py-12 lg:py-0"
-      style={{ minHeight: isDesktop ? '220vh' : 'auto' }}
+      className="relative bg-gradient-to-b from-slate-50/70 via-white to-slate-50/70 border-b border-slate-200/80"
+      style={{ minHeight: isDesktop ? '320vh' : 'auto' }}
     >
-      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex items-center overflow-visible lg:overflow-hidden">
+      {/* Sticky full-screen stage for desktop, natural container for mobile */}
+      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex items-center overflow-visible lg:overflow-hidden py-14 lg:py-0">
+        
         {/* Ambient backlight glow */}
-        <div className="absolute top-1/3 left-1/3 w-[700px] h-[360px] bg-gradient-to-r from-teal-500/8 via-[#00a7b5]/6 to-indigo-500/8 rounded-full blur-3xl pointer-events-none -z-10" />
+        <div className="absolute top-1/3 left-1/3 w-[850px] h-[450px] bg-gradient-to-r from-teal-500/10 via-[#00a7b5]/8 to-indigo-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
 
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 w-full">
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
 
-            {/* Left Column: Visual Jira Kanban Candidate Pipeline Board Preview */}
-            <div className="lg:col-span-5 relative order-2 lg:order-1">
+            {/* 3. Left Column: Product Kanban Mockup enlarging dynamically with scroll */}
+            <div className="lg:col-span-6 relative order-2 lg:order-1">
               <div
-                className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 bg-white transition-all duration-300 ease-out origin-center"
+                className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 bg-white origin-center transition-transform duration-200 ease-out"
                 style={{
-                  transform: isDesktop ? `translateY(${(1 - scrollProgress) * 30}px) scale(${0.82 + scrollProgress * 0.22})` : 'none',
-                  boxShadow: isDesktop ? `0 ${10 + scrollProgress * 25}px ${20 + scrollProgress * 35}px -${5 + scrollProgress * 10}px rgba(0, 0, 0, ${0.08 + scrollProgress * 0.14})` : undefined,
+                  transform: `translateY(${cardTranslateY}px) scale(${cardScale})`,
+                  boxShadow: isDesktop
+                    ? `0 ${12 + p * 24}px ${24 + p * 36}px -${6 + p * 8}px rgba(0, 167, 181, ${0.1 + p * 0.15})`
+                    : undefined,
+                  willChange: 'transform, box-shadow',
                 }}
               >
-                {/* Office Photo with gradient overlay */}
-                <div className="relative h-64 sm:h-72 w-full overflow-hidden bg-slate-900">
-                  <img
-                    src="/images/employer_showcase.jpg"
-                    alt="Modern tech office with hiring team"
-                    className="w-full h-full object-cover transition-transform duration-300 ease-out origin-center"
-                    style={{
-                      transform: isDesktop ? `scale(${0.88 + scrollProgress * 0.28})` : 'none',
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent" />
-
-                  {/* Header chip over image */}
-                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/20 backdrop-blur-md text-white border border-white/30 flex items-center gap-1.5">
-                      <SlidersHorizontal size={13} className="text-teal-300" />
-                      Live Recruiter Board
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-teal-500/90 text-white">
-                      AUTOPILOT
-                    </span>
+                {/* Window Header */}
+                <div className="px-5 py-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-rose-500/80" />
+                    <div className="w-3 h-3 rounded-full bg-amber-500/80" />
+                    <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
+                    <span className="ml-2 text-xs font-mono font-medium text-slate-400">careerlift.com/employer/pipeline</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
+                    <span className="text-[11px] font-mono text-teal-300 font-bold">ATS AUTOPILOT</span>
                   </div>
                 </div>
 
-                {/* Floating Kanban Board Card */}
-                <div className="p-5 bg-white border-t border-slate-100">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-                    <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-500">
-                      <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
-                      <span className="text-slate-900">HIRING PIPELINE</span>
-                      <span>&bull;</span>
-                      <span className="text-[#00a7b5]">CANDIDATES</span>
+                {/* Kanban Interactive Dashboard Preview */}
+                <div className="p-5 sm:p-6 bg-slate-50/60">
+                  {/* Active Job Selector header */}
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs mb-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold">
+                        <Briefcase size={20} className="text-[#00a7b5]" />
+                      </div>
+                      <div>
+                        <h5 className="font-extrabold text-sm text-slate-900">Senior Distributed Systems Engineer</h5>
+                        <p className="text-xs text-slate-500">28 Active Applicants &bull; Greenhouse Synced</p>
+                      </div>
                     </div>
-                    <span className="text-[10px] font-mono font-bold text-slate-400">Jira Board</span>
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      Active &bull; Receiving
+                    </span>
                   </div>
 
-                  {/* 3 Pipeline Columns */}
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="p-2.5 rounded-xl bg-slate-50/90 border border-slate-200">
-                      <span className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                        Applied (12)
-                      </span>
-                      <div className="p-2 rounded-lg bg-white border border-slate-200/80 shadow-2xs">
-                        <span className="block font-bold text-[11px] text-slate-900 leading-tight">Alex Chen</span>
-                        <span className="block text-[9px] text-slate-400 mt-0.5">Full-Stack</span>
+                  {/* 3 Kanban Columns */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    
+                    {/* Column 1: Sourced / New */}
+                    <div className="p-3 rounded-2xl bg-slate-100/90 border border-slate-200">
+                      <div className="flex items-center justify-between mb-2.5 px-1">
+                        <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Applied</span>
+                        <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-mono text-[10px] font-bold flex items-center justify-center">12</span>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs font-bold text-slate-900">Marcus Vance</span>
+                            <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">99%</span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 truncate">Staff Engineer at Datadog</p>
+                          <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                            <span>Austin, TX</span>
+                            <span className="text-[#00a7b5] font-semibold flex items-center gap-0.5"><Eye size={10} /> View</span>
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs font-bold text-slate-900">Elena Rostova</span>
+                            <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">96%</span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 truncate">Senior Go Engineer</p>
+                          <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                            <span>San Francisco</span>
+                            <span className="text-[#00a7b5] font-semibold flex items-center gap-0.5"><Eye size={10} /> View</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/80">
-                      <span className="block text-[9px] font-bold text-amber-700 uppercase tracking-wider mb-1">
-                        Review (4)
-                      </span>
-                      <div className="p-2 rounded-lg bg-white border border-amber-200 shadow-2xs">
-                        <span className="block font-bold text-[11px] text-slate-900 leading-tight">David Kumar</span>
-                        <span className="block text-[9px] text-amber-600 font-bold mt-0.5">98% Match</span>
+                    {/* Column 2: Technical Interview */}
+                    <div className="p-3 rounded-2xl bg-teal-50/70 border border-teal-200/70">
+                      <div className="flex items-center justify-between mb-2.5 px-1">
+                        <span className="text-xs font-extrabold text-teal-900 uppercase tracking-wider">Interview</span>
+                        <span className="w-5 h-5 rounded-full bg-teal-200 text-teal-800 font-mono text-[10px] font-bold flex items-center justify-center">4</span>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="p-3 rounded-xl bg-white border border-teal-300 shadow-xs ring-1 ring-teal-400/30">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs font-bold text-slate-900">David Zhang</span>
+                            <span className="text-[10px] font-mono font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">Thu 3PM</span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 truncate">Ex-AWS Kubernetes Lead</p>
+                          <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                            <span className="text-emerald-600 font-bold">Feedback: Strong Yes</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
-                      <span className="block text-[9px] font-bold text-emerald-700 uppercase tracking-wider mb-1">
-                        Offer (2)
-                      </span>
-                      <div className="p-2 rounded-lg bg-white border border-emerald-200 shadow-2xs">
-                        <span className="block font-bold text-[11px] text-slate-900 leading-tight">Jessica Tay</span>
-                        <span className="block text-[9px] text-emerald-600 font-bold mt-0.5">Accepted</span>
+                    {/* Column 3: Offer Extended */}
+                    <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
+                      <div className="flex items-center justify-between mb-2.5 px-1">
+                        <span className="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">Offer</span>
+                        <span className="w-5 h-5 rounded-full bg-emerald-200 text-emerald-800 font-mono text-[10px] font-bold flex items-center justify-center">2</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white border border-emerald-300 shadow-xs">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-xs font-bold text-slate-900">Sarah Jenkins</span>
+                          <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">$205k</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 truncate">Staff Infra Engineer</p>
+                        <div className="mt-2 flex items-center justify-between text-[10px] text-emerald-600 font-bold">
+                          <span>Offer Sent &bull; Awaiting</span>
+                        </div>
                       </div>
                     </div>
+
+                  </div>
+
+                  {/* Automation Banner */}
+                  <div className="mt-3.5 p-3 rounded-xl bg-white border border-slate-200/90 text-xs flex items-center justify-between">
+                    <span className="text-slate-600 font-medium">Auto-sync with Greenhouse, Lever, and Ashby ATS</span>
+                    <span className="font-bold text-emerald-600 flex items-center gap-1">
+                      <Check size={13} strokeWidth={3} /> Connected
+                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* Backlight glow */}
-              <div className="absolute -inset-2 bg-gradient-to-r from-teal-500 to-indigo-500 rounded-3xl opacity-15 blur-2xl -z-10 pointer-events-none" />
+              {/* Decorative backlight glow that pulses with scroll */}
+              <div
+                className="absolute -inset-3 bg-gradient-to-r from-teal-500/25 to-indigo-500/25 rounded-3xl blur-2xl -z-10 pointer-events-none transition-opacity duration-300"
+                style={{ opacity: 0.3 + p * 0.4 }}
+              />
             </div>
 
-            {/* Right Column: Mission / Scroll Text Scrub Copy */}
-            <div className="lg:col-span-7 flex flex-col justify-center order-1 lg:order-2">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e6f7f8] text-[#008b97] border border-[#b2e9ec] text-xs font-bold uppercase tracking-wider mb-6 w-fit shadow-xs">
-                <Sparkles size={14} className="text-[#00a7b5]" />
-                <span>For Employers &bull; Jira-Grade Pipelines</span>
+            {/* Right Column: Copy & 1-by-1 appearing boxes */}
+            <div className="lg:col-span-6 flex flex-col justify-center order-1 lg:order-2">
+              
+              {/* Pill Badge */}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 text-white border border-slate-800 text-xs font-bold uppercase tracking-wider mb-5 w-fit shadow-xs">
+                <Users size={14} className="text-[#00a7b5]" />
+                <span>For Employers &bull; Fast-Track Hiring</span>
               </div>
 
-              {/* Title with Word-by-word darkening scrub */}
-              <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-black tracking-tight leading-[1.18] mb-6 font-heading">
-                {headlineWords.map((word, idx) => {
-                  const isTealLead = idx < 5; // "Cut hiring cycles in half"
-                  return (
-                    <AnimatedWord
-                      key={`eh-${idx}`}
-                      word={word}
-                      wordIndex={idx}
-                      totalWords={headlineWords.length}
-                      progress={headlineProgress}
-                      activeColor={isTealLead ? '#00a7b5' : '#0f172a'}
-                      mutedColor={isTealLead ? '#99e1e6' : '#cbd5e1'}
-                    />
-                  );
-                })}
+              {/* 1. Character-by-character scrub headline */}
+              <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-black tracking-tight leading-[1.18] mb-5 font-heading">
+                <CharacterScrubText
+                  text="Cut hiring cycles in half with "
+                  progress={headlineScrub}
+                  startOffset={0.0}
+                  endOffset={0.40}
+                  activeColor="#0f172a"
+                  mutedColor="#cbd5e1"
+                />
+                <CharacterScrubText
+                  text="Jira-grade candidate pipelines."
+                  progress={headlineScrub}
+                  startOffset={0.35}
+                  endOffset={1.0}
+                  activeColor="#00a7b5"
+                  mutedColor="#a5e8ed"
+                />
               </h2>
 
-              {/* Subtext with second scrub wave */}
-              <p className="text-base sm:text-lg leading-relaxed mb-8 max-w-2xl font-medium">
-                {sublineWords.map((word, idx) => (
-                  <AnimatedWord
-                    key={`ep-${idx}`}
-                    word={word}
-                    wordIndex={idx}
-                    totalWords={sublineWords.length}
-                    progress={sublineProgress}
-                    activeColor="#334155"
-                    mutedColor="#cbd5e1"
-                  />
-                ))}
+              {/* Subtitle with second scrub wave */}
+              <p className="text-base sm:text-lg leading-relaxed mb-8 max-w-xl font-normal">
+                <CharacterScrubText
+                  text="Post positions in minutes, drag candidates between stages, download verified resumes, and schedule candidate loops in one unified portal with zero third-party agency friction."
+                  progress={sublineScrub}
+                  startOffset={0.0}
+                  endOffset={1.0}
+                  activeColor="#334155"
+                  mutedColor="#cbd5e1"
+                />
               </p>
 
-              {/* Feature Points */}
-              <div
-                className="space-y-3.5 mb-8 transition-all duration-500"
-                style={{
-                  opacity: 0.35 + featuresProgress * 0.65,
-                  transform: `translateY(${(1 - featuresProgress) * 16}px)`,
-                }}
-              >
+              {/* 2. The 3 Boxes appearing 1 by 1 on scroll */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-8">
                 {[
                   {
-                    title: 'Interactive Drag-and-Drop Pipeline',
-                    desc: 'Manage candidates across custom stages without losing context or historical evaluations.',
+                    icon: Briefcase,
+                    title: 'Post in 2 Minutes',
+                    desc: 'Structured pay brackets & auto-tags.',
+                    color: 'text-[#00a7b5]',
+                    bg: 'bg-[#e6f7f8] border-[#b2e9ec]/60',
+                    progress: box1Progress,
                   },
                   {
-                    title: 'Built-in Resume Parser & Scorecard',
-                    desc: 'Preview parsed candidate skills, experience years, and portfolio links directly inside modal views.',
+                    icon: Users,
+                    title: 'Direct Access',
+                    desc: 'Reach candidates without recruiters.',
+                    color: 'text-indigo-600',
+                    bg: 'bg-indigo-50 border-indigo-200/50',
+                    progress: box2Progress,
                   },
                   {
-                    title: 'Instant Messaging & Real-Time Sync',
-                    desc: 'Schedule screening calls and send status updates automatically as candidates transition stages.',
+                    icon: ShieldCheck,
+                    title: 'Verified Profiles',
+                    desc: 'Vetted background & github projects.',
+                    color: 'text-emerald-600',
+                    bg: 'bg-emerald-50 border-emerald-200/50',
+                    progress: box3Progress,
                   },
-                ].map((item) => (
-                  <div key={item.title} className="flex items-start gap-3 p-3.5 rounded-xl bg-white/90 border border-slate-200/80 shadow-2xs hover:border-[#00a7b5]/50 transition-colors">
-                    <div className="w-6 h-6 rounded-lg bg-[#e6f7f8] text-[#00a7b5] flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle size={15} />
+                ].map((item, idx) => (
+                  <div
+                    key={item.title}
+                    className={`p-4 rounded-2xl bg-white border ${item.bg} shadow-xs transition-all duration-300 group`}
+                    style={{
+                      opacity: item.progress,
+                      transform: `translateY(${(1 - item.progress) * 28}px) scale(${0.88 + item.progress * 0.12})`,
+                      willChange: 'opacity, transform',
+                    }}
+                  >
+                    <div className={`w-9 h-9 rounded-xl ${item.bg} ${item.color} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
+                      <item.icon size={18} />
                     </div>
-                    <div>
-                      <h4 className="font-bold text-slate-900 text-sm">{item.title}</h4>
-                      <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{item.desc}</p>
+                    <div className="flex items-center justify-between mb-1">
+                      <h4 className="font-bold text-sm text-slate-900">{item.title}</h4>
+                      <span className="text-[10px] font-mono font-bold text-slate-400">0{idx + 1}</span>
                     </div>
+                    <p className="text-xs text-slate-500 leading-snug">{item.desc}</p>
                   </div>
                 ))}
               </div>
 
-              {/* CTA button */}
+              {/* Actions & Scroll Indicator */}
               <div className="flex flex-wrap items-center gap-4">
-                {isAuthenticated && user?.role === UserRole.JOB_SEEKER ? (
-                  <Link to="/jobs" className="btn btn-secondary btn-lg shadow-md group">
-                    <span>Browse Opportunities</span>
-                    <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                ) : isAuthenticated && user?.role === UserRole.EMPLOYER ? (
-                  <Link to="/employer/jobs/new" className="btn btn-secondary btn-lg shadow-md group">
-                    <span>Post a Job Today</span>
-                    <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                ) : (
-                  <Link to="/register?role=employer" className="btn btn-secondary btn-lg shadow-md group">
-                    <span>Hire with CareerLift</span>
-                    <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                  </Link>
+                <Link
+                  to={postJobPath}
+                  className="btn btn-primary btn-lg shadow-lg shadow-teal-500/25 inline-flex items-center gap-2 group text-sm font-bold"
+                >
+                  <PlusCircle size={18} />
+                  <span>Post a Job Free</span>
+                </Link>
+                {isDesktop && (
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-400 pl-2">
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#00a7b5] animate-ping" />
+                    <span>Scroll to reveal feature boxes &amp; pipeline</span>
+                  </div>
                 )}
-
-                <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-400 pl-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#00a7b5] animate-ping" />
-                  <span>Scroll to review employer pipeline capabilities</span>
-                </div>
               </div>
 
             </div>
