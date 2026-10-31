@@ -83,10 +83,6 @@ export default function EmployerApplicants() {
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, [id]);
-
   const fetchData = async () => {
     setLoading(true);
     setError(null);
@@ -116,6 +112,10 @@ export default function EmployerApplicants() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+  }, [id]);
 
   const updateStatus = async (applicationId: string, newStatus: ApplicationStatus) => {
     try {
