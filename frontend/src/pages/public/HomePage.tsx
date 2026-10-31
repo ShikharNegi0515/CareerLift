@@ -353,7 +353,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
-            {categories.map((cat, idx) => {
+            {categories.slice(0, 8).map((cat, idx) => {
               const colorSets = [
                 { bg: 'bg-[#e6f7f8]', iconBg: 'bg-[#00a7b5]', hover: 'hover:border-[#00a7b5] hover:shadow-[#00a7b5]/15', textHover: 'group-hover:text-[#00a7b5]', glow: 'rgba(0, 167, 181, 0.25)' },
                 { bg: 'bg-rose-50', iconBg: 'bg-rose-500', hover: 'hover:border-rose-400 hover:shadow-rose-500/15', textHover: 'group-hover:text-rose-700', glow: 'rgba(244, 63, 94, 0.25)' },
