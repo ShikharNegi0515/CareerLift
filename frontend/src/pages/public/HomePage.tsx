@@ -81,7 +81,7 @@ export default function HomePage() {
           const dateB = new Date(b.createdAt || 0).getTime();
           return dateB - dateA;
         });
-        setFeaturedJobs(sorted.slice(0, 6));
+        setFeaturedJobs(sorted.slice(0, 10));
       })
       .catch(console.error);
   }, []);
@@ -239,7 +239,7 @@ export default function HomePage() {
 
       {/* ── Section 3: Featured Job Board (Jira-inspired Ticket Cards) ─────────────── */}
       <section className="py-24 bg-white border-b border-slate-200/80">
-        <div className="container">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#e6f7f8] text-[#008b97] border border-[#b2e9ec] text-xs font-bold uppercase tracking-wider mb-2">
@@ -257,77 +257,75 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
             {featuredJobs.map((job) => (
               <Link
                 key={job.id}
                 to={`/jobs/${job.id}`}
-                className="group bg-white rounded-2xl p-6 border border-slate-200/90 shadow-xs hover:border-blue-500 hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between"
+                className="group bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs hover:border-blue-500 hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-3 mb-3.5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                        US-TECH-{job.id?.slice(0, 4).toUpperCase() || 'LIVE'}
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                        US-{job.id?.slice(0, 4).toUpperCase() || 'LIVE'}
                       </span>
                       <span
-                        className="text-[11px] font-medium text-slate-500 flex items-center gap-1"
+                        className="text-[10px] font-medium text-slate-500 flex items-center gap-1"
                         title={job.createdAt ? `Posted on ${formatUSTime(job.createdAt)} (US Pacific Time)` : ''}
                       >
-                        <Clock size={12} className="text-slate-400" />
+                        <Clock size={11} className="text-slate-400" />
                         <span>{formatTimeAgo(job.createdAt)}</span>
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      {job.workMode ? job.workMode.replace(/_/g, ' ') : 'Remote (US)'}
+                      {job.workMode ? job.workMode.replace(/_/g, ' ') : 'Remote'}
                     </span>
                   </div>
 
-                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1 mb-1">
+                  <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 mb-1.5 leading-snug">
                     {job.title}
                   </h3>
-                  <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 mb-3">
-                    <Building2 size={13} className="text-slate-400" />
-                    {typeof job.company === 'object' ? job.company?.name : (job.company || 'Enterprise Partner')}
-                    <span className="text-slate-300">•</span>
-                    <span className="text-[11px] text-slate-400 font-normal">Direct Team</span>
+                  <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 mb-3 truncate">
+                    <Building2 size={13} className="text-slate-400 shrink-0" />
+                    <span className="truncate">{typeof job.company === 'object' ? job.company?.name : (job.company || 'Enterprise Partner')}</span>
                   </p>
 
                   {/* US Compensation & Equity Strip */}
-                  <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 mb-4">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-extrabold text-slate-900 text-sm">
+                  <div className="bg-slate-50/80 rounded-xl p-2.5 border border-slate-100 mb-3">
+                    <div className="flex items-center justify-between text-xs gap-1">
+                      <span className="font-mono font-extrabold text-slate-900 text-xs">
                         ${job.salaryMin ? (job.salaryMin / 1000).toFixed(0) : '130'}k – ${job.salaryMax ? (job.salaryMax / 1000).toFixed(0) : '185'}k
                       </span>
-                      <span className="text-[10px] font-medium text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded">
-                        0.1% – 0.25% Equity
+                      <span className="text-[9px] font-medium text-emerald-700 bg-emerald-100/60 px-1.5 py-0.5 rounded shrink-0">
+                        Equity
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 mt-2 text-[11px] text-slate-500">
-                      <MapPin size={12} className="text-slate-400 shrink-0" />
+                    <div className="flex items-center gap-1.5 mt-1.5 text-[10px] text-slate-500">
+                      <MapPin size={11} className="text-slate-400 shrink-0" />
                       <span className="truncate">{job.location || 'San Francisco, CA / Remote'}</span>
                     </div>
                   </div>
 
                   {/* US Perks Badges */}
-                  <div className="flex flex-wrap gap-1.5 mb-4">
-                    <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                      Full Health / 401(k)
+                  <div className="flex flex-wrap gap-1 mb-3">
+                    <span className="text-[9px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                      Full Health
                     </span>
-                    <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200/60">
-                      H-1B Sponsor
+                    <span className="text-[9px] font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/60">
+                      H-1B
                     </span>
-                    <span className="text-[10px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200/60">
-                      &lt; 48hr Response
+                    <span className="text-[9px] font-semibold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200/60">
+                      &lt;48hr
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100">
-                  <span className="text-[11px] text-slate-400 font-medium">Verified Greenhouse Partner</span>
-                  <span className="font-bold text-blue-600 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    View Position <ChevronRight size={14} />
+                <div className="flex items-center justify-between text-xs pt-2.5 border-t border-slate-100 mt-1">
+                  <span className="text-[10px] text-slate-400 font-medium">Verified Partner</span>
+                  <span className="font-bold text-[11px] text-blue-600 flex items-center gap-0.5 group-hover:translate-x-1 transition-transform">
+                    View <ChevronRight size={13} />
                   </span>
                 </div>
               </Link>
@@ -357,30 +355,38 @@ export default function HomePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
             {categories.map((cat, idx) => {
               const colorSets = [
-                { bg: 'bg-[#e6f7f8]', iconBg: 'bg-[#00a7b5]', hover: 'hover:border-[#00a7b5]', textHover: 'group-hover:text-[#00a7b5]' },
-                { bg: 'bg-rose-50', iconBg: 'bg-rose-500', hover: 'hover:border-rose-400', textHover: 'group-hover:text-rose-700' },
-                { bg: 'bg-teal-50', iconBg: 'bg-[#008b97]', hover: 'hover:border-[#008b97]', textHover: 'group-hover:text-[#008b97]' },
-                { bg: 'bg-amber-50', iconBg: 'bg-amber-500', hover: 'hover:border-amber-400', textHover: 'group-hover:text-amber-700' },
-                { bg: 'bg-emerald-50', iconBg: 'bg-emerald-600', hover: 'hover:border-emerald-400', textHover: 'group-hover:text-emerald-700' },
-                { bg: 'bg-cyan-50', iconBg: 'bg-cyan-600', hover: 'hover:border-cyan-400', textHover: 'group-hover:text-cyan-700' },
-                { bg: 'bg-pink-50', iconBg: 'bg-pink-500', hover: 'hover:border-pink-400', textHover: 'group-hover:text-pink-700' },
-                { bg: 'bg-indigo-50', iconBg: 'bg-indigo-600', hover: 'hover:border-indigo-400', textHover: 'group-hover:text-indigo-700' },
+                { bg: 'bg-[#e6f7f8]', iconBg: 'bg-[#00a7b5]', hover: 'hover:border-[#00a7b5] hover:shadow-[#00a7b5]/15', textHover: 'group-hover:text-[#00a7b5]', glow: 'rgba(0, 167, 181, 0.25)' },
+                { bg: 'bg-rose-50', iconBg: 'bg-rose-500', hover: 'hover:border-rose-400 hover:shadow-rose-500/15', textHover: 'group-hover:text-rose-700', glow: 'rgba(244, 63, 94, 0.25)' },
+                { bg: 'bg-teal-50', iconBg: 'bg-[#008b97]', hover: 'hover:border-[#008b97] hover:shadow-[#008b97]/15', textHover: 'group-hover:text-[#008b97]', glow: 'rgba(0, 139, 151, 0.25)' },
+                { bg: 'bg-amber-50', iconBg: 'bg-amber-500', hover: 'hover:border-amber-400 hover:shadow-amber-500/15', textHover: 'group-hover:text-amber-700', glow: 'rgba(245, 158, 11, 0.25)' },
+                { bg: 'bg-emerald-50', iconBg: 'bg-emerald-600', hover: 'hover:border-emerald-400 hover:shadow-emerald-600/15', textHover: 'group-hover:text-emerald-700', glow: 'rgba(16, 185, 129, 0.25)' },
+                { bg: 'bg-cyan-50', iconBg: 'bg-cyan-600', hover: 'hover:border-cyan-400 hover:shadow-cyan-600/15', textHover: 'group-hover:text-cyan-700', glow: 'rgba(8, 145, 178, 0.25)' },
+                { bg: 'bg-pink-50', iconBg: 'bg-pink-500', hover: 'hover:border-pink-400 hover:shadow-pink-500/15', textHover: 'group-hover:text-pink-700', glow: 'rgba(236, 72, 153, 0.25)' },
+                { bg: 'bg-indigo-50', iconBg: 'bg-indigo-600', hover: 'hover:border-indigo-400 hover:shadow-indigo-600/15', textHover: 'group-hover:text-indigo-700', glow: 'rgba(79, 70, 229, 0.25)' },
               ];
               const c = colorSets[idx % colorSets.length];
               return (
                 <Link
                   key={cat.label}
                   to={`/jobs?keyword=${encodeURIComponent(cat.query)}`}
-                  className={`group flex flex-col items-center text-center gap-3 p-6 rounded-2xl bg-white border border-slate-200 ${c.hover} hover:shadow-lg transition-all duration-200`}
+                  style={{ animationDelay: `${(idx % 8) * 60}ms` }}
+                  className={`discipline-card group flex flex-col items-center text-center gap-3 p-6 rounded-2xl bg-white border border-slate-200/90 ${c.hover} hover:shadow-2xl cursor-pointer`}
                 >
-                  <div className={`w-14 h-14 rounded-2xl ${c.iconBg} text-white flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-110`}>
-                    <cat.icon size={26} />
+                  <div
+                    className={`discipline-icon-box w-14 h-14 rounded-2xl ${c.iconBg} text-white flex items-center justify-center shadow-md`}
+                    style={{
+                      boxShadow: `0 8px 18px -4px ${c.glow}`
+                    }}
+                  >
+                    <cat.icon size={26} className="transition-transform duration-300 group-hover:scale-110" />
                   </div>
-                  <div>
-                    <h4 className={`font-bold text-slate-900 text-sm ${c.textHover} transition-colors`}>
+                  <div className="w-full">
+                    <h4 className={`font-bold text-slate-900 text-sm ${c.textHover} transition-colors tracking-tight`}>
                       {cat.label}
                     </h4>
-                    <p className="text-xs text-slate-500 mt-0.5">{cat.count.toLocaleString()} open roles</p>
+                    <p className="text-xs text-slate-500 mt-1 transition-colors group-hover:text-slate-700 font-medium">
+                      {cat.count.toLocaleString()} open roles
+                    </p>
                   </div>
                 </Link>
               );
