@@ -56,6 +56,17 @@ export default function Navbar() {
       ? '/employer'
       : '/dashboard';
 
+  // Role credential helper
+  const getRoleCredential = (role?: string) => {
+    switch (role) {
+      case UserRole.SUPER_ADMIN: return { label: 'SA', bg: 'linear-gradient(135deg, #6f42c1 0%, #5a2d9c 100%)', ring: '#6f42c1', name: 'Super Admin' };
+      case UserRole.ADMIN:       return { label: 'AD', bg: 'linear-gradient(135deg, #dc3545 0%, #b02a37 100%)', ring: '#dc3545', name: 'Admin' };
+      case UserRole.EMPLOYER:    return { label: 'EM', bg: 'linear-gradient(135deg, #fd7e14 0%, #d9620c 100%)', ring: '#fd7e14', name: 'Employer' };
+      default:                   return { label: 'JS', bg: 'linear-gradient(135deg, #00a7b5 0%, #008b97 100%)', ring: '#00a7b5', name: 'Job Seeker' };
+    }
+  };
+  const cred = getRoleCredential(user?.role);
+
   return (
     <header
       className={`sticky top-4 z-50 px-3 sm:px-4 w-full transition-all duration-500 ease-in-out ${
@@ -200,13 +211,23 @@ export default function Navbar() {
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2 py-1.5 px-3 rounded-full border border-slate-200 hover:bg-slate-50 transition-colors text-xs font-bold text-slate-800"
+                  className="flex items-center gap-2 py-1 px-2 rounded-full border border-slate-200 hover:bg-slate-50 transition-colors"
                   aria-expanded={userMenuOpen}
+                  title={cred.name}
                 >
-                  <div className="w-7 h-7 bg-[#00a7b5] rounded-full flex items-center justify-center text-white text-xs font-bold shadow-xs">
-                    {user.firstName?.[0]}{user.lastName?.[0]}
+                  <div
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-black tracking-wider shadow-sm"
+                    style={{
+                      background: cred.bg,
+                      boxShadow: `0 0 0 2px white, 0 0 0 3.5px ${cred.ring}`,
+                    }}
+                  >
+                    {user.firstName?.[0]?.toUpperCase()}{user.lastName?.[0]?.toUpperCase()}
                   </div>
-                  <span className="truncate max-w-[90px]">{user.firstName}</span>
+                  <div className="flex flex-col items-start">
+                    <span className="text-[11px] font-bold text-slate-800 leading-tight truncate max-w-[80px]">{user.firstName}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest leading-tight" style={{ color: cred.ring }}>{cred.name}</span>
+                  </div>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
                 </button>
 
