@@ -27,6 +27,7 @@ export default function JobsPage() {
   const [selectedExp, setSelectedExp] = useState<string[]>([]);
   const [minSalary, setMinSalary] = useState<number>(0);
   const [quickFilter, setQuickFilter] = useState<string | null>(null);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
@@ -236,6 +237,12 @@ export default function JobsPage() {
       if (!match) return false;
     }
 
+    // Category filter
+    if (selectedCategories.length) {
+      const catName = j.category?.name || '';
+      if (!selectedCategories.includes(catName)) return false;
+    }
+
     // Salary slider filter
     if (minSalary > 0) {
       const jobMax = j.salaryMax || j.salaryMin || 0;
@@ -365,9 +372,9 @@ export default function JobsPage() {
                 <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
                   <SlidersHorizontal size={15} className="text-blue-600" /> Filters
                 </h3>
-                {(selectedType.length > 0 || selectedMode.length > 0 || selectedExp.length > 0 || minSalary > 0) && (
+                {(selectedType.length > 0 || selectedMode.length > 0 || selectedExp.length > 0 || selectedCategories.length > 0 || minSalary > 0) && (
                   <button
-                    onClick={() => { setSelectedType([]); setSelectedMode([]); setSelectedExp([]); setMinSalary(0); setPage(1); }}
+                    onClick={() => { setSelectedType([]); setSelectedMode([]); setSelectedExp([]); setSelectedCategories([]); setMinSalary(0); setPage(1); }}
                     className="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors"
                   >
                     Clear all
@@ -422,6 +429,40 @@ export default function JobsPage() {
                   </label>
                 ))}
               </div>
+
+              {/* Category */}
+              {(() => {
+                const cats = Array.from(
+                  new Map(
+                    allJobs
+                      .filter(j => j.category?.name)
+                      .map(j => [j.category.name, j.category])
+                  ).values()
+                ).sort((a: any, b: any) => a.name.localeCompare(b.name));
+                if (cats.length === 0) return null;
+                return (
+                  <div className="mb-5">
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2.5">Category</h4>
+                    {cats.map((cat: any) => {
+                      const count = allJobs.filter(j => j.category?.name === cat.name).length;
+                      return (
+                        <label key={cat.id || cat.name} className="flex items-center justify-between gap-2.5 py-1 cursor-pointer group">
+                          <span className="flex items-center gap-2.5">
+                            <input
+                              type="checkbox"
+                              checked={selectedCategories.includes(cat.name)}
+                              onChange={() => toggleFilter(selectedCategories, setSelectedCategories, cat.name)}
+                              className="rounded border-slate-300 text-[#00a7b5] focus:ring-[#00a7b5]"
+                            />
+                            <span className="text-xs font-medium text-slate-700 group-hover:text-[#008b97] transition-colors">{cat.name}</span>
+                          </span>
+                          <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-full">{count}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
 
               {/* Salary Slider */}
               <div className="pt-4 border-t border-slate-100">
