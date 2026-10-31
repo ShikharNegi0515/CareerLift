@@ -126,10 +126,9 @@ export default function GlobalPresenceSection() {
         return;
       }
 
-      // Smooth cinema damping (lambda ~ 5.5, max step cap to prevent whip-pan on fast swipe)
-      // Gives a deliberate, high-end Apple/Stripe momentum feel so fast flings don't skip stages
-      const maxChange = 0.035; // Prevents sudden jumps during aggressive trackpad flick
-      const decay = 1 - Math.exp(-5.5 * dt);
+      // Smooth cinema damping (lambda ~ 6.0, silky smooth momentum tracking)
+      const maxChange = 0.045; // Smooth step cap for quick trackpad gestures
+      const decay = 1 - Math.exp(-6.0 * dt);
       const unclampedNext = current + diff * decay;
       const step = unclampedNext - current;
       const clampedStep = Math.max(-maxChange, Math.min(maxChange, step));
@@ -383,7 +382,10 @@ export default function GlobalPresenceSection() {
           >
             {/* Row 1 — scrolls left */}
             <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-              <div style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 24s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}>
+              <div 
+                className="hover:[animation-play-state:paused]"
+                style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 42s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}
+              >
                 {[...LINE_1_ITEMS, ...LINE_1_ITEMS, ...LINE_1_ITEMS].map((item, idx) => (
                   <div key={`r1-${item.id}-${idx}`} className="gp-card">
                     <img src={item.image} alt={item.name} loading="eager" className="gp-card-photo" />
@@ -399,7 +401,10 @@ export default function GlobalPresenceSection() {
 
             {/* Row 2 — scrolls right */}
             <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-              <div style={{ display: 'flex', width: 'max-content', animation: 'marquee-right 26s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}>
+              <div 
+                className="hover:[animation-play-state:paused]"
+                style={{ display: 'flex', width: 'max-content', animation: 'marquee-right 45s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}
+              >
                 {[...LINE_2_ITEMS, ...LINE_2_ITEMS, ...LINE_2_ITEMS].map((item, idx) => (
                   <div key={`r2-${item.id}-${idx}`} className="gp-card">
                     <img src={item.image} alt={item.name} loading="eager" className="gp-card-photo" />
