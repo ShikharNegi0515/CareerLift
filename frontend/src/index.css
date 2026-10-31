@@ -345,7 +345,7 @@ h6 {
   overflow: hidden;
   padding-top: 5rem;
   /* account for sticky floating navbar */
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.5) 0%, rgba(15, 23, 42, 0.65) 100%), url('/images/hero_bg.jpg') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.58) 0%, rgba(15, 23, 42, 0.72) 100%), url('/images/hero_bg_8k.jpg') center/cover no-repeat;
 }
 
 .hero-overlay {
