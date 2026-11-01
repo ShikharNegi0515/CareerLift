@@ -195,7 +195,7 @@ export const EmployerShowcaseSection: React.FC = () => {
                             <span className="text-[#00a7b5] font-semibold flex items-center gap-0.5"><Eye size={10} /> View</span>
                           </div>
                         </div>
-                        <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                        <div className="hidden sm:block p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-xs font-bold text-slate-900">Elena Rostova</span>
                             <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">96%</span>

@@ -352,7 +352,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-5">
             {categories.slice(0, 8).map((cat, idx) => {
               const colorSets = [
                 { bg: 'bg-[#e6f7f8]', iconBg: 'bg-[#00a7b5]', hover: 'hover:border-[#00a7b5] hover:shadow-[#00a7b5]/15', textHover: 'group-hover:text-[#00a7b5]', glow: 'rgba(0, 167, 181, 0.25)' },
@@ -370,7 +370,7 @@ export default function HomePage() {
                   key={cat.label}
                   to={`/jobs?keyword=${encodeURIComponent(cat.query)}`}
                   style={{ animationDelay: `${(idx % 8) * 60}ms` }}
-                  className={`discipline-card group flex flex-col items-center text-center gap-3 p-6 rounded-2xl bg-white border border-slate-200/90 ${c.hover} hover:shadow-2xl cursor-pointer`}
+                  className={`discipline-card ${idx >= 6 ? 'hidden md:flex' : 'flex'} flex-col items-center text-center gap-3 p-6 rounded-2xl bg-white border border-slate-200/90 ${c.hover} hover:shadow-2xl cursor-pointer group`}
                 >
                   <div
                     className={`discipline-icon-box w-14 h-14 rounded-2xl ${c.iconBg} text-white flex items-center justify-center shadow-md`}
