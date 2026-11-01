@@ -126,13 +126,14 @@ export default function GlobalPresenceSection() {
         return;
       }
 
-      // Smooth cinema damping (lambda ~ 6.0, silky smooth momentum tracking)
-      const maxChange = 0.045; // Smooth step cap for quick trackpad gestures
-      const decay = 1 - Math.exp(-6.0 * dt);
+      // Smooth cinema damping (faster on mobile so user doesn't get stuck)
+      const isMob = window.innerWidth < 768;
+      const decay = 1 - Math.exp((isMob ? -14.0 : -6.0) * dt);
       const unclampedNext = current + diff * decay;
       const step = unclampedNext - current;
+      const maxChange = isMob ? 0.12 : 0.045;
       const clampedStep = Math.max(-maxChange, Math.min(maxChange, step));
-      const next = current + clampedStep;
+      const next = isMob ? unclampedNext : (current + clampedStep);
 
       smoothProgressRef.current = next;
       setScrollProgress(next);
@@ -222,7 +223,7 @@ export default function GlobalPresenceSection() {
       style={{
         position: 'relative',
         width: '100%',
-        height: isMobile ? '280vh' : '460vh',
+        height: isMobile ? '160vh' : '460vh',
         background: 'linear-gradient(180deg, #f2f4f7 0%, #eef0f4 100%)',
       }}
     >
@@ -248,6 +249,79 @@ export default function GlobalPresenceSection() {
             zIndex: 1,
           }}
         />
+
+        {/* Mobile Quick Stage Indicators */}
+        {isMobile && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '1rem',
+              right: '1rem',
+              zIndex: 40,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              background: 'rgba(255, 255, 255, 0.85)',
+              backdropFilter: 'blur(8px)',
+              padding: '4px 8px',
+              borderRadius: '9999px',
+              border: '1px solid rgba(226, 232, 240, 0.8)',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+            }}
+          >
+            <button
+              onClick={() => {
+                if (!containerRef.current) return;
+                const top = containerRef.current.offsetTop;
+                window.scrollTo({ top: top + 10, behavior: 'smooth' });
+              }}
+              style={{
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                background: scrollProgress < 0.25 ? '#00a7b5' : '#cbd5e1',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+              }}
+              aria-label="View Talent Cards"
+            />
+            <button
+              onClick={() => {
+                if (!containerRef.current) return;
+                const total = containerRef.current.offsetHeight - window.innerHeight;
+                window.scrollTo({ top: containerRef.current.offsetTop + total * 0.45, behavior: 'smooth' });
+              }}
+              style={{
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                background: scrollProgress >= 0.25 && scrollProgress < 0.8 ? '#00a7b5' : '#cbd5e1',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+              }}
+              aria-label="View Map & Hubs"
+            />
+            <button
+              onClick={() => {
+                if (!containerRef.current) return;
+                const total = containerRef.current.offsetHeight - window.innerHeight;
+                window.scrollTo({ top: containerRef.current.offsetTop + total * 0.95, behavior: 'smooth' });
+              }}
+              style={{
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                background: scrollProgress >= 0.8 ? '#00a7b5' : '#cbd5e1',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+              }}
+              aria-label="View Mission & Network"
+            />
+          </div>
+        )}
 
         {/* ── TEXT BLOCK ── */}
         <div
