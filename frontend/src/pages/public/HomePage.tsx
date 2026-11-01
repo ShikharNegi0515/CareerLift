@@ -16,6 +16,7 @@ import JobSeekerShowcaseSection from '@/components/home/JobSeekerShowcaseSection
 import EmployerShowcaseSection from '@/components/home/EmployerShowcaseSection';
 import SocialProofAndStatsSection from '@/components/home/SocialProofAndStatsSection';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
+import ParticleBackground from '@/components/common/ParticleBackground';
 
 // ─── Categories (Referencing Pagaar India & Tailored for US Market) ───────────
 
@@ -90,6 +91,12 @@ export default function HomePage() {
     <>
       {/* ── US TECH HERO SECTION ─────────────────────────────────────────── */}
       <section className="hero-section">
+        {/* Interactive Constellation Particle Canvas from Portfolio */}
+        <ParticleBackground
+          particleColor="56, 189, 248"
+          lineColor="129, 140, 248"
+          particleCount={60}
+        />
         <div className="container hero-content py-10 sm:py-16 lg:py-24 animate-fadeInUp">
           {/* US Tech Kicker badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-4 sm:mb-6 text-xs font-bold uppercase tracking-wider backdrop-blur-md"
