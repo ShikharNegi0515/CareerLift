@@ -345,7 +345,17 @@ h6 {
   overflow: hidden;
   padding-top: 5rem;
   /* account for sticky floating navbar */
-  background: radial-gradient(circle at 50% 30%, rgba(10, 15, 29, 0.45) 0%, rgba(8, 12, 22, 0.85) 100%), url('/images/hero_bg_8k.jpg?v=4') center/cover no-repeat;
+  /* Multi-layer gradient: vignette edges + teal/navy tint for particle contrast */
+  background:
+    /* Teal bloom top-center — amplifies particle glow */
+    radial-gradient(ellipse at 50% 10%, rgba(0, 225, 240, 0.10) 0%, transparent 55%),
+    /* Indigo accent bottom-right */
+    radial-gradient(ellipse at 90% 90%, rgba(99, 102, 241, 0.12) 0%, transparent 45%),
+    /* Dark vignette edges keep text legible */
+    radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(2, 6, 20, 0.55) 100%),
+    /* Base dark tint so particles pop on bright regions */
+    linear-gradient(180deg, rgba(2, 8, 28, 0.60) 0%, rgba(4, 12, 35, 0.40) 50%, rgba(2, 8, 28, 0.70) 100%),
+    url('/images/hero_pro_bg.jpg') center 40%/cover no-repeat;
 }
 
 .particle-canvas {

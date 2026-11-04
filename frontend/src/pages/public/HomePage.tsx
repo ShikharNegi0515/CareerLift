@@ -93,9 +93,9 @@ export default function HomePage() {
       <section className="hero-section">
         {/* Interactive Constellation Particle Canvas from Portfolio */}
         <ParticleBackground
-          particleColor="56, 189, 248"
-          lineColor="129, 140, 248"
-          particleCount={60}
+          particleColor="0, 225, 240"
+          lineColor="56, 189, 248"
+          particleCount={65}
         />
         <div className="container hero-content py-10 sm:py-16 lg:py-24 animate-fadeInUp">
           {/* US Tech Kicker badge */}
