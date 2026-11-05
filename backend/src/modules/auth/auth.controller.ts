@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Req, Res, Get, Query, UseGuards, HttpCode, UnauthorizedException } from '@nestjs/common';
+import { Controller, Post, Put, Body, Req, Res, Get, Query, UseGuards, HttpCode, UnauthorizedException } from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -6,7 +6,7 @@ import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { GoogleAuthGuard } from './google-auth.guard.js';
 import { Public } from './public.decorator.js';
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsString, MinLength, IsOptional } from 'class-validator';
 
 class ForgotPasswordDto {
   @IsEmail()
@@ -20,6 +20,25 @@ class ResetPasswordDto {
   @IsString()
   @MinLength(8)
   password: string;
+}
+
+class ChangePasswordDto {
+  @IsString()
+  currentPassword: string;
+
+  @IsString()
+  @MinLength(8)
+  newPassword: string;
+}
+
+class UpdateAccountDto {
+  @IsOptional()
+  @IsString()
+  firstName?: string;
+
+  @IsOptional()
+  @IsString()
+  lastName?: string;
 }
 
 @Controller('auth')
@@ -71,6 +90,23 @@ export class AuthController {
   getProfile(@Req() req: any) {
     const { passwordHash, refreshTokenHash, resetPasswordToken, emailVerificationToken, ...user } = req.user;
     return user;
+  }
+
+  // ─── Change Password (authenticated) ─────────────────────
+  @UseGuards(JwtAuthGuard)
+  @Put('change-password')
+  @HttpCode(200)
+  async changePassword(@Req() req: any, @Body() dto: ChangePasswordDto) {
+    await this.authService.changePassword(req.user.id || req.user.userId, dto.currentPassword, dto.newPassword);
+    return { message: 'Password updated successfully.' };
+  }
+
+  // ─── Update account info (name) ───────────────────────────
+  @UseGuards(JwtAuthGuard)
+  @Put('account')
+  @HttpCode(200)
+  async updateAccount(@Req() req: any, @Body() dto: UpdateAccountDto) {
+    return this.authService.updateAccountInfo(req.user.id || req.user.userId, dto);
   }
 
   // ─── Password Reset ────────────────────────────────────────

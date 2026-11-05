@@ -11,62 +11,15 @@ import type { Resume } from '@/types';
 import { formatTimeAgo, formatUSTime } from '@/utils/date';
 import AtsResumeScanner from '@/components/ats/AtsResumeScanner';
 
-// Fallback mock job data if the job isn't found in the database
-const defaultMockJob = {
-  id: '1',
-  title: 'Senior React Developer',
-  company: {
-    name: 'TechCorp',
-    initial: 'TC',
-    location: 'San Francisco, CA',
-    website: 'https://techcorp.com',
-    size: '500–1000 employees',
-    industry: 'Technology',
-  },
-  location: 'San Francisco, CA',
-  jobType: 'Full Time',
-  workMode: 'Remote',
-  experienceLevel: 'Senior',
-  salaryMin: 120000,
-  salaryMax: 160000,
-  postedAt: '2 days ago',
-  deadline: 'November 30, 2026',
-  category: 'Technology',
-  description: `We're looking for a Senior React Developer to join our growing engineering team. You'll be building cutting-edge web applications that serve millions of users worldwide.\n\nAs a Senior React Developer, you'll lead technical decisions, mentor junior developers, and collaborate closely with product and design teams to deliver exceptional user experiences.`,
-  responsibilities: [
-    'Lead development of new features using React, TypeScript, and modern frontend tooling',
-    'Collaborate with UX/UI designers to implement pixel-perfect designs',
-    'Write clean, maintainable, and well-tested code',
-    'Mentor junior developers and conduct code reviews',
-    'Participate in architecture discussions and technical planning',
-    'Optimize application performance and ensure scalability',
-  ],
-  requirements: [
-    '5+ years of experience with React.js and TypeScript',
-    'Strong understanding of state management (Redux, Zustand, or similar)',
-    'Experience with testing frameworks (Jest, React Testing Library)',
-    'Familiarity with REST APIs and GraphQL',
-    'Experience with CI/CD pipelines and modern DevOps practices',
-    'Excellent communication skills and team-first mindset',
-  ],
-  benefits: [
-    'Competitive salary ($120k–$160k DOE)',
-    'Comprehensive health, dental, and vision insurance',
-    'Flexible remote work policy',
-    '401(k) with 4% company match',
-    '$2,000 annual learning & development budget',
-    'Unlimited PTO with minimum 2 weeks encouraged',
-  ],
-  skills: ['React', 'TypeScript', 'Redux', 'GraphQL', 'Jest', 'Node.js'],
-};
 
 export default function JobDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
 
-  const [job, setJob] = useState<any>(defaultMockJob);
+  const [job, setJob] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [jobNotFound, setJobNotFound] = useState(false);
   const [relatedJobs, setRelatedJobs] = useState<any[]>([]);
 
   // Apply & Save states
@@ -114,7 +67,7 @@ export default function JobDetailPage() {
 
     const fetchJob = async () => {
       try {
-        if (!slug) return;
+        if (!slug) { setJobNotFound(true); return; }
         const res = await api.get(`/jobs/${slug}`);
         if (res.data && isMounted) {
           const raw = res.data;
@@ -154,16 +107,19 @@ export default function JobDetailPage() {
             postedAtUSTime: formatUSTime(raw.createdAt),
             deadline: raw.applicationDeadline ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(raw.applicationDeadline)) : 'Open until filled',
             category: raw.category?.name || 'Technology',
-            description: raw.description || defaultMockJob.description,
-            responsibilities: parseList(raw.responsibilities).length > 0 ? parseList(raw.responsibilities) : defaultMockJob.responsibilities,
-            requirements: parseList(raw.requirements).length > 0 ? parseList(raw.requirements) : defaultMockJob.requirements,
-            benefits: parseList(raw.benefits).length > 0 ? parseList(raw.benefits) : defaultMockJob.benefits,
-            skills: Array.isArray(raw.skills) && raw.skills.length > 0 ? raw.skills : defaultMockJob.skills,
+            description: raw.description || 'No description provided.',
+            responsibilities: parseList(raw.responsibilities),
+            requirements: parseList(raw.requirements),
+            benefits: parseList(raw.benefits),
+            skills: Array.isArray(raw.skills) && raw.skills.length > 0 ? raw.skills : [],
           };
           setJob(formattedJob);
         }
-      } catch (err) {
-        console.warn('Could not fetch real job, falling back to sample:', err);
+      } catch (err: any) {
+        if (isMounted) {
+          // 404 or any failure → show proper not-found state
+          setJobNotFound(true);
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -320,6 +276,30 @@ export default function JobDetailPage() {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
         <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#0d6efd' }} />
+      </div>
+    );
+  }
+
+  if (jobNotFound || !job) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', textAlign: 'center', padding: '2rem' }}>
+        <div style={{ width: 72, height: 72, borderRadius: '50%', background: '#f1f3f5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem' }}>
+          <AlertCircle size={36} style={{ color: '#adb5bd' }} />
+        </div>
+        <h2 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.5rem', color: '#212529', marginBottom: '0.5rem' }}>
+          Job Not Found
+        </h2>
+        <p style={{ color: '#6c757d', fontSize: '0.9375rem', maxWidth: 420, lineHeight: 1.6, marginBottom: '1.5rem' }}>
+          This job posting may have been removed, expired, or the link might be incorrect.
+        </p>
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <button onClick={() => navigate(-1)} className="btn btn-outline">
+            ← Go Back
+          </button>
+          <Link to="/jobs" className="btn btn-primary">
+            Browse All Jobs
+          </Link>
+        </div>
       </div>
     );
   }

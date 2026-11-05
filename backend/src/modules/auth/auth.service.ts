@@ -350,5 +350,46 @@ export class AuthService {
       emailVerificationExpires: null,
     });
   }
+
+  // ────────────────────────────────────────────────────────────
+  // CHANGE PASSWORD (authenticated user)
+  // ────────────────────────────────────────────────────────────
+
+  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
+    const user = await this.usersRepository.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+
+    if (!user.passwordHash) {
+      throw new BadRequestException('Your account uses social login. Please use the forgot-password flow to set a password.');
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!isMatch) {
+      throw new BadRequestException('Current password is incorrect');
+    }
+
+    const salt = await bcrypt.genSalt();
+    const newHash = await bcrypt.hash(newPassword, salt);
+
+    await this.usersRepository.update(userId, {
+      passwordHash: newHash,
+      refreshTokenHash: null, // invalidate all sessions on password change
+    });
+  }
+
+  // ────────────────────────────────────────────────────────────
+  // UPDATE ACCOUNT INFO (name)
+  // ────────────────────────────────────────────────────────────
+
+  async updateAccountInfo(userId: string, data: { firstName?: string; lastName?: string }): Promise<{ firstName: string; lastName: string }> {
+    const user = await this.usersRepository.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+
+    if (data.firstName !== undefined) user.firstName = data.firstName.trim();
+    if (data.lastName !== undefined) user.lastName = data.lastName.trim();
+
+    const saved = await this.usersRepository.save(user);
+    return { firstName: saved.firstName ?? '', lastName: saved.lastName ?? '' };
+  }
 }
 

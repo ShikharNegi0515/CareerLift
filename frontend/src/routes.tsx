@@ -1,66 +1,67 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
 import { UserRole } from '@/types';
 
-// Layouts
+// Layouts (loaded eagerly)
 import PublicLayout from '@/components/layout/PublicLayout';
 import AuthLayout from '@/components/layout/AuthLayout';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 
-// Public pages
-import HomePage from '@/pages/public/HomePage';
-import JobsPage from '@/pages/public/JobsPage';
-import JobDetailPage from '@/pages/public/JobDetailPage';
-import CompaniesPage from '@/pages/public/CompaniesPage';
-import CompanyDetailPage from '@/pages/public/CompanyDetailPage';
-import BlogPage from '@/pages/public/BlogPage';
-import BlogPostPage from '@/pages/public/BlogPostPage';
-import AboutPage from '@/pages/public/AboutPage';
-import ContactPage from '@/pages/public/ContactPage';
-import SalaryCalculatorPage from '@/pages/public/SalaryCalculatorPage';
-import PrivacyPolicyPage from '@/pages/public/PrivacyPolicyPage';
-import TermsPage from '@/pages/public/TermsPage';
-import SecurityTrustPage from '@/pages/public/SecurityTrustPage';
-import NotFoundPage from '@/pages/public/NotFoundPage';
+// Public pages (lazy loaded)
+const HomePage = lazy(() => import('@/pages/public/HomePage'));
+const JobsPage = lazy(() => import('@/pages/public/JobsPage'));
+const JobDetailPage = lazy(() => import('@/pages/public/JobDetailPage'));
+const CompaniesPage = lazy(() => import('@/pages/public/CompaniesPage'));
+const CompanyDetailPage = lazy(() => import('@/pages/public/CompanyDetailPage'));
+const BlogPage = lazy(() => import('@/pages/public/BlogPage'));
+const BlogPostPage = lazy(() => import('@/pages/public/BlogPostPage'));
+const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
+const ContactPage = lazy(() => import('@/pages/public/ContactPage'));
+const SalaryCalculatorPage = lazy(() => import('@/pages/public/SalaryCalculatorPage'));
+const PrivacyPolicyPage = lazy(() => import('@/pages/public/PrivacyPolicyPage'));
+const TermsPage = lazy(() => import('@/pages/public/TermsPage'));
+const SecurityTrustPage = lazy(() => import('@/pages/public/SecurityTrustPage'));
+const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'));
 
-// Auth pages
-import LoginPage from '@/pages/public/LoginPage';
-import RegisterPage from '@/pages/public/RegisterPage';
-import ForgotPasswordPage from '@/pages/public/ForgotPasswordPage';
-import ResetPasswordPage from '@/pages/public/ResetPasswordPage';
-import GoogleCallbackPage from '@/pages/public/GoogleCallbackPage';
+// Auth pages (lazy loaded)
+const LoginPage = lazy(() => import('@/pages/public/LoginPage'));
+const RegisterPage = lazy(() => import('@/pages/public/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('@/pages/public/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('@/pages/public/ResetPasswordPage'));
+const GoogleCallbackPage = lazy(() => import('@/pages/public/GoogleCallbackPage'));
+const UnsubscribePage = lazy(() => import('@/pages/public/UnsubscribePage'));
 
-// Job Seeker dashboard
-import SeekerDashboard from '@/pages/seeker/SeekerDashboard';
-import SeekerProfile from '@/pages/seeker/SeekerProfile';
-import SeekerApplications from '@/pages/seeker/SeekerApplications';
-import SeekerSavedJobs from '@/pages/seeker/SeekerSavedJobs';
-import SeekerResumes from '@/pages/seeker/SeekerResumes';
-import SeekerRecommendations from '@/pages/seeker/SeekerRecommendations';
-import SeekerSettings from '@/pages/seeker/SeekerSettings';
-import MessagesInterviewsPage from '@/pages/common/MessagesInterviewsPage';
+// Job Seeker dashboard (lazy loaded)
+const SeekerDashboard = lazy(() => import('@/pages/seeker/SeekerDashboard'));
+const SeekerProfile = lazy(() => import('@/pages/seeker/SeekerProfile'));
+const SeekerApplications = lazy(() => import('@/pages/seeker/SeekerApplications'));
+const SeekerSavedJobs = lazy(() => import('@/pages/seeker/SeekerSavedJobs'));
+const SeekerResumes = lazy(() => import('@/pages/seeker/SeekerResumes'));
+const SeekerRecommendations = lazy(() => import('@/pages/seeker/SeekerRecommendations'));
+const SeekerSettings = lazy(() => import('@/pages/seeker/SeekerSettings'));
+const MessagesInterviewsPage = lazy(() => import('@/pages/common/MessagesInterviewsPage'));
 
-// Employer dashboard
-import EmployerDashboard from '@/pages/employer/EmployerDashboard';
-import EmployerJobs from '@/pages/employer/EmployerJobs';
-import EmployerJobForm from '@/pages/employer/EmployerJobForm';
-import EmployerApplicants from '@/pages/employer/EmployerApplicants';
-import EmployerCompanyProfile from '@/pages/employer/EmployerCompanyProfile';
-import EmployerSettings from '@/pages/employer/EmployerSettings';
-import EmployerOnboarding from '@/pages/employer/EmployerOnboarding';
+// Employer dashboard (lazy loaded)
+const EmployerDashboard = lazy(() => import('@/pages/employer/EmployerDashboard'));
+const EmployerJobs = lazy(() => import('@/pages/employer/EmployerJobs'));
+const EmployerJobForm = lazy(() => import('@/pages/employer/EmployerJobForm'));
+const EmployerApplicants = lazy(() => import('@/pages/employer/EmployerApplicants'));
+const EmployerCompanyProfile = lazy(() => import('@/pages/employer/EmployerCompanyProfile'));
+const EmployerSettings = lazy(() => import('@/pages/employer/EmployerSettings'));
+const EmployerOnboarding = lazy(() => import('@/pages/employer/EmployerOnboarding'));
 
-// Admin dashboard
-import AdminDashboard from '@/pages/admin/AdminDashboard';
-import AdminUsers from '@/pages/admin/AdminUsers';
-import AdminJobs from '@/pages/admin/AdminJobs';
-import AdminCompanies from '@/pages/admin/AdminCompanies';
-import AdminCategories from '@/pages/admin/AdminCategories';
-import AdminBlog from '@/pages/admin/AdminBlog';
-import AdminSupport from '@/pages/admin/AdminSupport';
-import AdminSettings from '@/pages/admin/AdminSettings';
-import AdminRecruiterInvites from '@/pages/admin/AdminRecruiterInvites';
-import AdminNewsletter from '@/pages/admin/AdminNewsletter';
-import UnsubscribePage from '@/pages/public/UnsubscribePage';
+// Admin dashboard (lazy loaded)
+const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
+const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
+const AdminJobs = lazy(() => import('@/pages/admin/AdminJobs'));
+const AdminCompanies = lazy(() => import('@/pages/admin/AdminCompanies'));
+const AdminCategories = lazy(() => import('@/pages/admin/AdminCategories'));
+const AdminBlog = lazy(() => import('@/pages/admin/AdminBlog'));
+const AdminSupport = lazy(() => import('@/pages/admin/AdminSupport'));
+const AdminSettings = lazy(() => import('@/pages/admin/AdminSettings'));
+const AdminRecruiterInvites = lazy(() => import('@/pages/admin/AdminRecruiterInvites'));
+const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
 
 // ================================
 // ROUTE GUARDS
@@ -101,7 +102,14 @@ function GuestOnly({ children }: { children: React.ReactNode }) {
 
 export default function AppRoutes() {
   return (
-    <Routes>
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="w-8 h-8 border-4 border-[#00a7b5]/30 border-t-[#00a7b5] rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <Routes>
       {/* Public and Auth routes */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
@@ -230,5 +238,6 @@ export default function AppRoutes() {
       {/* 404 */}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    </Suspense>
   );
 }
