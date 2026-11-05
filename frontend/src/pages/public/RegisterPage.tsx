@@ -44,9 +44,6 @@ export default function RegisterPage() {
   const [companySize, setCompanySize] = useState('11-50 employees');
   const [location, setLocation] = useState('');
 
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
   useEffect(() => {
     if (paramRole === 'employer') {
       setRole(UserRole.EMPLOYER);
@@ -64,6 +61,7 @@ export default function RegisterPage() {
   const handleRoleToggle = (newRole: UserRole.JOB_SEEKER | UserRole.EMPLOYER) => {
     setRole(newRole);
     setError('');
+    setFieldErrors({});
     setSearchParams(newRole === UserRole.EMPLOYER ? { role: 'employer' } : {}, { replace: true });
   };
 
@@ -82,44 +80,96 @@ export default function RegisterPage() {
     window.location.href = 'http://localhost:3000/api/auth/google';
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.');
-      return;
+  const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+
+  const clearFieldError = (fieldName: string) => {
+    if (fieldErrors[fieldName]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[fieldName];
+        return next;
+      });
     }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
-      return;
+  };
+
+  const validate = () => {
+    const errs: Record<string, string> = {};
+
+    if (!firstName.trim()) {
+      errs.firstName = 'First name is required.';
+    }
+
+    if (!lastName.trim()) {
+      errs.lastName = 'Last name is required.';
+    }
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      errs.email = 'Email address is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errs.email = 'Please enter a valid email address with an "@" symbol and domain.';
+    }
+
+    const cleanPhone = phone.trim();
+    if (!cleanPhone) {
+      errs.phone = 'Mobile / phone number is required.';
+    } else if (!/^[0-9+\s()\-]{7,20}$/.test(cleanPhone) || (cleanPhone.match(/\d/g) || []).length < 7) {
+      errs.phone = 'Phone number must contain only numbers and valid symbols (+, -, ()). Minimum 7 digits.';
+    }
+
+    if (role === UserRole.JOB_SEEKER) {
+      if (!seekerRole.trim()) {
+        errs.seekerRole = 'Please enter your current role or desired job title.';
+      }
     }
 
     if (role === UserRole.EMPLOYER) {
       if (!companyName.trim()) {
-        setError('Company name is required for employer registration.');
-        return;
+        errs.companyName = 'Company name is required.';
       }
       if (!jobTitle.trim()) {
-        setError('Please specify your work designation / job title.');
-        return;
+        errs.jobTitle = 'Your designation / job title is required.';
       }
       if (!companyWebsite.trim()) {
-        setError('Official company website URL is required.');
-        return;
+        errs.companyWebsite = 'Official company website URL is required.';
+      } else if (!/^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/i.test(companyWebsite.trim())) {
+        errs.companyWebsite = 'Please enter a valid website URL (e.g., https://example.com).';
       }
       if (!location.trim()) {
-        setError('Company headquarters or primary location is required.');
-        return;
+        errs.location = 'Headquarters location is required.';
       }
     }
 
+    if (!password) {
+      errs.password = 'Password is required.';
+    } else if (password.length < 8) {
+      errs.password = 'Password must be at least 8 characters.';
+    }
+
+    if (!confirmPassword) {
+      errs.confirmPassword = 'Confirmation password is required.';
+    } else if (password !== confirmPassword) {
+      errs.confirmPassword = 'Passwords do not match.';
+    }
+
+    setFieldErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError('');
+    if (!validate()) return;
+
     setLoading(true);
     try {
       await register({
-        email,
+        email: email.trim(),
         password,
-        firstName,
-        lastName,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
         role,
         ...(role === UserRole.EMPLOYER && {
           companyName: companyName.trim(),
@@ -338,7 +388,7 @@ export default function RegisterPage() {
           )}
 
           {/* ── Form Section ── */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
 
             {/* Section 1: Personal Contact Details */}
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
@@ -358,11 +408,20 @@ export default function RegisterPage() {
                       type="text"
                       required
                       value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
+                      onChange={(e) => {
+                        setFirstName(e.target.value);
+                        clearFieldError('firstName');
+                      }}
                       placeholder="e.g. Alex"
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      className={`w-full bg-slate-50/70 border ${fieldErrors.firstName ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                     />
                   </div>
+                  {fieldErrors.firstName && (
+                    <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                      <AlertCircle size={12} className="shrink-0" />
+                      <span>{fieldErrors.firstName}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -375,11 +434,20 @@ export default function RegisterPage() {
                       type="text"
                       required
                       value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
+                      onChange={(e) => {
+                        setLastName(e.target.value);
+                        clearFieldError('lastName');
+                      }}
                       placeholder="e.g. Vance"
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      className={`w-full bg-slate-50/70 border ${fieldErrors.lastName ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                     />
                   </div>
+                  {fieldErrors.lastName && (
+                    <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                      <AlertCircle size={12} className="shrink-0" />
+                      <span>{fieldErrors.lastName}</span>
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -394,17 +462,25 @@ export default function RegisterPage() {
                       type="email"
                       required
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        clearFieldError('email');
+                      }}
                       placeholder={role === UserRole.EMPLOYER ? 'recruiter@company.com' : 'you@example.com'}
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      className={`w-full bg-slate-50/70 border ${fieldErrors.email ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                     />
                   </div>
-                  {isFreeEmail && (
+                  {fieldErrors.email ? (
+                    <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                      <AlertCircle size={12} className="shrink-0" />
+                      <span>{fieldErrors.email}</span>
+                    </p>
+                  ) : isFreeEmail ? (
                     <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
                       <AlertCircle size={12} />
                       Tip: Official business domains (@yourcompany.com) are approved instantly.
                     </p>
-                  )}
+                  ) : null}
                 </div>
 
                 <div>
@@ -417,11 +493,22 @@ export default function RegisterPage() {
                       type="tel"
                       required
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        // Allow only phone-friendly numeric and symbol characters
+                        const val = e.target.value.replace(/[^0-9+\s()\-]/g, '');
+                        setPhone(val);
+                        clearFieldError('phone');
+                      }}
                       placeholder="+1 (555) 000-0000"
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      className={`w-full bg-slate-50/70 border ${fieldErrors.phone ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                     />
                   </div>
+                  {fieldErrors.phone && (
+                    <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                      <AlertCircle size={12} className="shrink-0" />
+                      <span>{fieldErrors.phone}</span>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -450,11 +537,20 @@ export default function RegisterPage() {
                       type="text"
                       required
                       value={seekerRole}
-                      onChange={(e) => setSeekerRole(e.target.value)}
+                      onChange={(e) => {
+                        setSeekerRole(e.target.value);
+                        clearFieldError('seekerRole');
+                      }}
                       placeholder="e.g. Frontend Engineer, Product Manager"
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      className={`w-full bg-slate-50/70 border ${fieldErrors.seekerRole ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                     />
                   </div>
+                  {fieldErrors.seekerRole && (
+                    <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                      <AlertCircle size={12} className="shrink-0" />
+                      <span>{fieldErrors.seekerRole}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div className="relative border-2 border-dashed border-slate-200 hover:border-[#00a7b5] rounded-xl p-4 text-center bg-slate-50/50 transition-colors cursor-pointer group">
@@ -500,11 +596,20 @@ export default function RegisterPage() {
                         type="text"
                         required
                         value={companyName}
-                        onChange={(e) => setCompanyName(e.target.value)}
+                        onChange={(e) => {
+                          setCompanyName(e.target.value);
+                          clearFieldError('companyName');
+                        }}
                         placeholder="e.g. Stripe, Acme Corp"
-                        className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                        className={`w-full bg-slate-50/70 border ${fieldErrors.companyName ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                       />
                     </div>
+                    {fieldErrors.companyName && (
+                      <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                        <AlertCircle size={12} className="shrink-0" />
+                        <span>{fieldErrors.companyName}</span>
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -517,11 +622,20 @@ export default function RegisterPage() {
                         type="text"
                         required
                         value={jobTitle}
-                        onChange={(e) => setJobTitle(e.target.value)}
+                        onChange={(e) => {
+                          setJobTitle(e.target.value);
+                          clearFieldError('jobTitle');
+                        }}
                         placeholder="e.g. Lead Tech Recruiter, VP Engineering"
-                        className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                        className={`w-full bg-slate-50/70 border ${fieldErrors.jobTitle ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                       />
                     </div>
+                    {fieldErrors.jobTitle && (
+                      <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                        <AlertCircle size={12} className="shrink-0" />
+                        <span>{fieldErrors.jobTitle}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -536,11 +650,20 @@ export default function RegisterPage() {
                         type="url"
                         required
                         value={companyWebsite}
-                        onChange={(e) => setCompanyWebsite(e.target.value)}
+                        onChange={(e) => {
+                          setCompanyWebsite(e.target.value);
+                          clearFieldError('companyWebsite');
+                        }}
                         placeholder="https://company.com"
-                        className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                        className={`w-full bg-slate-50/70 border ${fieldErrors.companyWebsite ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                       />
                     </div>
+                    {fieldErrors.companyWebsite && (
+                      <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                        <AlertCircle size={12} className="shrink-0" />
+                        <span>{fieldErrors.companyWebsite}</span>
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -553,11 +676,20 @@ export default function RegisterPage() {
                         type="text"
                         required
                         value={location}
-                        onChange={(e) => setLocation(e.target.value)}
+                        onChange={(e) => {
+                          setLocation(e.target.value);
+                          clearFieldError('location');
+                        }}
                         placeholder="e.g. San Francisco, CA / New York, NY"
-                        className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                        className={`w-full bg-slate-50/70 border ${fieldErrors.location ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                       />
                     </div>
+                    {fieldErrors.location && (
+                      <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                        <AlertCircle size={12} className="shrink-0" />
+                        <span>{fieldErrors.location}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -605,9 +737,7 @@ export default function RegisterPage() {
             {/* Section: Password Security */}
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
-                <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">
-                  {role === UserRole.EMPLOYER ? '3' : '3'}
-                </span>
+                <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">3</span>
                 <span>Security &amp; Password</span>
               </div>
 
@@ -622,18 +752,27 @@ export default function RegisterPage() {
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        clearFieldError('password');
+                      }}
                       placeholder="Min. 8 characters"
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-8 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      className={`w-full bg-slate-50/70 border ${fieldErrors.password ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-8 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                     >
                       {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
                   </div>
+                  {fieldErrors.password && (
+                    <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                      <AlertCircle size={12} className="shrink-0" />
+                      <span>{fieldErrors.password}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -646,11 +785,20 @@ export default function RegisterPage() {
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        clearFieldError('confirmPassword');
+                      }}
                       placeholder="Re-enter password"
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
+                      className={`w-full bg-slate-50/70 border ${fieldErrors.confirmPassword ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                     />
                   </div>
+                  {fieldErrors.confirmPassword && (
+                    <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                      <AlertCircle size={12} className="shrink-0" />
+                      <span>{fieldErrors.confirmPassword}</span>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

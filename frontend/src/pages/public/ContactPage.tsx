@@ -60,13 +60,49 @@ export default function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string; subject?: string; message?: string }>({});
+
+  const validate = () => {
+    const errs: { name?: string; email?: string; subject?: string; message?: string } = {};
+
+    if (!form.name.trim()) {
+      errs.name = 'Full name is required.';
+    }
+
+    const trimmedEmail = form.email.trim();
+    if (!trimmedEmail) {
+      errs.email = 'Email address is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errs.email = 'Please enter a valid email address containing "@" and a domain.';
+    }
+
+    if (!form.subject) {
+      errs.subject = 'Please select a topic / subject.';
+    }
+
+    if (!form.message.trim()) {
+      errs.message = 'Please provide a detailed message.';
+    } else if (form.message.trim().length < 10) {
+      errs.message = 'Message must be at least 10 characters long.';
+    }
+
+    setFieldErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setSubmitError(null);
+    if (!validate()) return;
+
+    setSubmitting(true);
     try {
-      await api.post('/support', form);
+      await api.post('/support', {
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        message: form.message.trim(),
+      });
       setSubmitted(true);
     } catch (err: any) {
       setSubmitError(err.response?.data?.message || 'Failed to send message. Please try again.');
@@ -158,7 +194,7 @@ export default function ContactPage() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -169,9 +205,15 @@ export default function ContactPage() {
                       required
                       placeholder="e.g. Alex Morgan"
                       value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5] focus:ring-2 focus:ring-[#00a7b5]/20"
+                      onChange={(e) => {
+                        setForm({ ...form, name: e.target.value });
+                        if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
+                      }}
+                      className={`w-full bg-slate-50 border ${fieldErrors.name ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:ring-2 focus:ring-[#00a7b5]/20`}
                     />
+                    {fieldErrors.name && (
+                      <p className="mt-1 text-xs text-rose-600 font-semibold">{fieldErrors.name}</p>
+                    )}
                   </div>
 
                   <div>
@@ -183,9 +225,15 @@ export default function ContactPage() {
                       required
                       placeholder="e.g. alex@company.com"
                       value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5] focus:ring-2 focus:ring-[#00a7b5]/20"
+                      onChange={(e) => {
+                        setForm({ ...form, email: e.target.value });
+                        if (fieldErrors.email) setFieldErrors({ ...fieldErrors, email: undefined });
+                      }}
+                      className={`w-full bg-slate-50 border ${fieldErrors.email ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:ring-2 focus:ring-[#00a7b5]/20`}
                     />
+                    {fieldErrors.email && (
+                      <p className="mt-1 text-xs text-rose-600 font-semibold">{fieldErrors.email}</p>
+                    )}
                   </div>
                 </div>
 
@@ -196,8 +244,11 @@ export default function ContactPage() {
                   <select
                     required
                     value={form.subject}
-                    onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5] focus:ring-2 focus:ring-[#00a7b5]/20"
+                    onChange={(e) => {
+                      setForm({ ...form, subject: e.target.value });
+                      if (fieldErrors.subject) setFieldErrors({ ...fieldErrors, subject: undefined });
+                    }}
+                    className={`w-full bg-slate-50 border ${fieldErrors.subject ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:ring-2 focus:ring-[#00a7b5]/20`}
                   >
                     <option value="">Select a reason for contact</option>
                     <option value="Candidate Support & Job Search">Candidate Support &amp; Job Search</option>
@@ -207,6 +258,9 @@ export default function ContactPage() {
                     <option value="Enterprise API & ATS Integrations">Enterprise API &amp; ATS Integrations</option>
                     <option value="Other Inquiries">Other Inquiries</option>
                   </select>
+                  {fieldErrors.subject && (
+                    <p className="mt-1 text-xs text-rose-600 font-semibold">{fieldErrors.subject}</p>
+                  )}
                 </div>
 
                 <div>
@@ -216,11 +270,17 @@ export default function ContactPage() {
                   <textarea
                     rows={5}
                     required
-                    placeholder="Tell us what you need help with..."
+                    placeholder="Tell us what you need help with (at least 10 characters)..."
                     value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5] focus:ring-2 focus:ring-[#00a7b5]/20 resize-y"
+                    onChange={(e) => {
+                      setForm({ ...form, message: e.target.value });
+                      if (fieldErrors.message) setFieldErrors({ ...fieldErrors, message: undefined });
+                    }}
+                    className={`w-full bg-slate-50 border ${fieldErrors.message ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl p-4 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:ring-2 focus:ring-[#00a7b5]/20 resize-y`}
                   />
+                  {fieldErrors.message && (
+                    <p className="mt-1 text-xs text-rose-600 font-semibold">{fieldErrors.message}</p>
+                  )}
                 </div>
 
                 {submitError && (

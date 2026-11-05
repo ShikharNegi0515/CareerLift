@@ -16,14 +16,34 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [loading, setLoading] = useState(false);
+
+  const validate = () => {
+    const errs: { email?: string; password?: string } = {};
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail) {
+      errs.email = 'Email address is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errs.email = 'Please enter a valid email address containing "@" and a domain.';
+    }
+
+    if (!password) {
+      errs.password = 'Password is required.';
+    }
+
+    setFieldErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!validate()) return;
     setLoading(true);
     try {
-      await login({ email, password });
+      await login({ email: email.trim(), password });
       navigate(activeTab === 'employer' ? '/employer' : '/');
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Invalid email or password. Please try again.');
@@ -228,7 +248,7 @@ export default function LoginPage() {
           )}
 
           {/* Main Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
                 {activeTab === 'employer' ? 'Work / Recruiter Email' : 'Email Address'}
@@ -239,11 +259,20 @@ export default function LoginPage() {
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                  }}
                   placeholder={activeTab === 'employer' ? 'recruiter@company.com' : 'you@example.com'}
-                  className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-[#00a7b5] focus:ring-2 focus:ring-[#00a7b5]/20 shadow-2xs"
+                  className={`w-full bg-white border ${fieldErrors.email ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-[#00a7b5] focus:ring-[#00a7b5]/20'} rounded-xl pl-10 pr-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:ring-2 shadow-2xs`}
                 />
               </div>
+              {fieldErrors.email && (
+                <p className="mt-1 text-xs text-rose-600 font-semibold flex items-center gap-1">
+                  <AlertCircle size={13} className="shrink-0" />
+                  <span>{fieldErrors.email}</span>
+                </p>
+              )}
             </div>
 
             <div>
@@ -261,9 +290,12 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                  }}
                   placeholder="Enter your password"
-                  className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-10 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-[#00a7b5] focus:ring-2 focus:ring-[#00a7b5]/20 shadow-2xs"
+                  className={`w-full bg-white border ${fieldErrors.password ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-[#00a7b5] focus:ring-[#00a7b5]/20'} rounded-xl pl-10 pr-10 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:ring-2 shadow-2xs`}
                 />
                 <button
                   type="button"
@@ -273,6 +305,12 @@ export default function LoginPage() {
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
+              {fieldErrors.password && (
+                <p className="mt-1 text-xs text-rose-600 font-semibold flex items-center gap-1">
+                  <AlertCircle size={13} className="shrink-0" />
+                  <span>{fieldErrors.password}</span>
+                </p>
+              )}
             </div>
 
             {/* Remember Me Checkbox & Employer Quick Link */}

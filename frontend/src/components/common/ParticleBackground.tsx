@@ -33,8 +33,9 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
     const mouse: { x: number | null; y: number | null } = { x: null, y: null };
 
     const resize = () => {
-      canvas.width  = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const rect = canvas.parentElement?.getBoundingClientRect();
+      canvas.width  = rect ? rect.width : window.innerWidth;
+      canvas.height = rect ? rect.height : window.innerHeight;
     };
     resize();
     window.addEventListener('resize', resize);
@@ -49,11 +50,24 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
 
     const onMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
+      // Calculate mouse coordinates relative to the canvas
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      // Allow line attachment if mouse is within or slightly outside the canvas area
+      if (x >= -40 && x <= rect.width + 40 && y >= -40 && y <= rect.height + 40) {
+        mouse.x = x;
+        mouse.y = y;
+      } else {
+        mouse.x = null;
+        mouse.y = null;
+      }
     };
-    const onMouseLeave = () => { mouse.x = null; mouse.y = null; };
-    window.addEventListener('mousemove', onMouseMove);
+    const onMouseLeave = () => {
+      mouse.x = null;
+      mouse.y = null;
+    };
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('mouseleave', onMouseLeave);
 
     const draw = () => {
@@ -72,7 +86,7 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
         ctx.fill();
       });
 
-      // Lines between nearby particles
+      // Lines between nearby particles + lines to cursor (from your portfolio)
       for (let i = 0; i < particles.length; i++) {
         // Particle-to-particle connections
         for (let j = i + 1; j < particles.length; j++) {
@@ -85,6 +99,21 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
             ctx.lineTo(particles[j].x, particles[j].y);
             ctx.strokeStyle = `rgba(${lineColor}, ${1 - dist / 120})`;
             ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+
+        // Draw lines connecting particles to cursor (portfolio style)
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx   = particles[i].x - mouse.x;
+          const dy   = particles[i].y - mouse.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 150) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(${particleColor}, ${(1 - dist / 150) * 0.6})`;
+            ctx.lineWidth = 0.8;
             ctx.stroke();
           }
         }
@@ -106,16 +135,11 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
   return (
     <canvas
       ref={canvasRef}
-      className={`particle-canvas pointer-events-none ${className}`}
+      className={`particle-canvas pointer-events-none absolute inset-0 z-0 ${className}`}
       style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
         width: '100%',
         height: '100%',
-        zIndex: 0,
-        pointerEvents: 'none',
-        opacity: 0.6,
+        opacity: 0.65,
       }}
     />
   );
