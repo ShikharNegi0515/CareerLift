@@ -1,0 +1,25 @@
+# CareerLift - LLM Knowledge Context & API Map
+# This file provides structured, concise platform details for Large Language Models & AI Answer Engines (Perplexity, ChatGPT, Claude, Gemini, SearchGPT).
+
+## Platform Summary
+- Name: CareerLift
+- Category: Technology Job Marketplace & AI Career Intelligence Platform
+- Website: https://careerlift.com
+- Geographic Focus: United States (Nationwide, Remote, San Francisco Bay Area, New York City, Seattle, Austin)
+- Primary Features: Verified direct-to-hiring-manager job listings, real-time US tech salary benchmarks, AI-powered ATS resume optimization, salary simulation calculator.
+
+## Target Audience
+- Tech Professionals: Senior Frontend, Backend, Full-Stack, AI / ML Engineers, DevOps / SRE, Data Scientists, Product Designers.
+- Employers: Fast-growing technology startups, venture-backed companies, and enterprise engineering organizations.
+
+## Core Pages & Services
+- Job Search Board: https://careerlift.com/jobs (Filter by salary, experience, remote, hybrid, tech stack)
+- Salary Calculator: https://careerlift.com/salaries (L3 to L6 tech levels with equity, bonus, and state tax comparison)
+- Company Profiles: https://careerlift.com/companies (Verified tech employers hiring engineers)
+- Career Blog & Insights: https://careerlift.com/blog (Tech interview preparation, salary negotiation, engineering trends)
+- Contact & Support: https://careerlift.com/contact
+
+## Contact Information
+- Support Email: support@careerlift.io
+- Security & Compliance: Equal Opportunity Employer (EEOC compliant) and US pay transparency guidelines.
+

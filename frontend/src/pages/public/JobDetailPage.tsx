@@ -10,6 +10,8 @@ import { useAuth } from '@/store/auth';
 import type { Resume } from '@/types';
 import { formatTimeAgo, formatUSTime } from '@/utils/date';
 import AtsResumeScanner from '@/components/ats/AtsResumeScanner';
+import SeoSchema from '@/components/common/SeoSchema';
+import { buildJobPostingSchema, buildBreadcrumbSchema } from '@/utils/seoSchema';
 
 
 export default function JobDetailPage() {
@@ -304,8 +306,19 @@ export default function JobDetailPage() {
     );
   }
 
+  const jobPostingSchema = job ? [
+    buildJobPostingSchema(job),
+    buildBreadcrumbSchema([
+      { name: 'Home', item: '/' },
+      { name: 'Jobs', item: '/jobs' },
+      { name: job.title, item: `/jobs/${slug || job.id}` },
+    ]),
+  ] : null;
+
   return (
     <>
+      {jobPostingSchema && <SeoSchema schema={jobPostingSchema} id="job-posting-schema" />}
+
       {/* Page header */}
       <div className="page-header">
         <div className="container">

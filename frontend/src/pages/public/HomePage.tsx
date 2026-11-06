@@ -17,6 +17,8 @@ import EmployerShowcaseSection from '@/components/home/EmployerShowcaseSection';
 import SocialProofAndStatsSection from '@/components/home/SocialProofAndStatsSection';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
 import ParticleBackground from '@/components/common/ParticleBackground';
+import SeoSchema from '@/components/common/SeoSchema';
+import { buildWebsiteAndOrgSchema, buildFaqSchema } from '@/utils/seoSchema';
 
 // ─── Categories (Referencing Pagaar India & Tailored for US Market) ───────────
 
@@ -87,8 +89,27 @@ export default function HomePage() {
       .catch(console.error);
   }, []);
 
+  const homeSeoSchema = [
+    ...buildWebsiteAndOrgSchema(),
+    buildFaqSchema([
+      {
+        question: 'What is CareerLift?',
+        answer: 'CareerLift is a modern US job marketplace connecting tech engineers, AI practitioners, and product specialists directly with verified hiring teams without recruiter middlemen.',
+      },
+      {
+        question: 'Are salary ranges transparent on CareerLift?',
+        answer: 'Yes, CareerLift enforces pay transparency across all full-time, contract, and remote positions in compliance with US state salary disclosure regulations.',
+      },
+      {
+        question: 'How does CareerLift use AI matching?',
+        answer: 'CareerLift utilizes an intelligent scoring engine that matches candidate technical skills, compensation expectations, and work mode preferences directly against hiring requirements.',
+      },
+    ]),
+  ];
+
   return (
     <>
+      <SeoSchema schema={homeSeoSchema} id="home-seo-schema" />
       {/* ── US TECH HERO SECTION ─────────────────────────────────────────── */}
       <section className="hero-section">
         {/* Interactive Constellation Particle Canvas from Portfolio */}

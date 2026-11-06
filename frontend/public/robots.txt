@@ -1,0 +1,59 @@
+# Robots.txt for CareerLift
+# Optimized for Googlebot, Bingbot, and Generative AI Search Crawlers (AEO / GEO)
+
+User-agent: Googlebot
+Allow: /
+Allow: /jobs
+Allow: /companies
+Allow: /salaries
+Allow: /about
+Allow: /contact
+Allow: /blog
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /messages/
+Disallow: /employer/
+Disallow: /api/
+
+User-agent: Googlebot-Image
+Allow: /images/
+Allow: /favicon.svg
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /messages/
+Disallow: /employer/
+Disallow: /api/
+
+# AI Search & LLM Engines (GEO / AEO)
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /employer/
+Disallow: /messages/
+Disallow: /api/
+
+# Sitemaps
+Sitemap: https://careerlift.com/sitemap.xml
+
