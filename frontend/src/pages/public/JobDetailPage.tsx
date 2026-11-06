@@ -10,7 +10,7 @@ import { useAuth } from '@/store/auth';
 import type { Resume } from '@/types';
 import { formatTimeAgo, formatUSTime } from '@/utils/date';
 import AtsResumeScanner from '@/components/ats/AtsResumeScanner';
-import SeoSchema from '@/components/common/SeoSchema';
+import SeoHead from '@/components/common/SeoHead';
 import { buildJobPostingSchema, buildBreadcrumbSchema } from '@/utils/seoSchema';
 
 
@@ -315,9 +315,21 @@ export default function JobDetailPage() {
     ]),
   ] : null;
 
+  const jobMetaTitle = job ? `${job.title} at ${job.company?.name || 'Top Company'} ($${(job.salaryMin / 1000).toFixed(0)}k-$${(job.salaryMax / 1000).toFixed(0)}k)` : 'Job Details';
+  const jobMetaDesc = job ? `Apply for ${job.title} at ${job.company?.name || 'verified employer'} in ${job.location || 'Remote'}. Direct hiring manager review with 100% pay transparency.` : undefined;
+
   return (
     <>
-      {jobPostingSchema && <SeoSchema schema={jobPostingSchema} id="job-posting-schema" />}
+      {job && (
+        <SeoHead
+          title={jobMetaTitle}
+          description={jobMetaDesc}
+          canonicalPath={`/jobs/${slug || job.id}`}
+          ogType="article"
+          schema={jobPostingSchema || undefined}
+          schemaId="job-posting-schema"
+        />
+      )}
 
       {/* Page header */}
       <div className="page-header">

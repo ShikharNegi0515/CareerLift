@@ -182,3 +182,76 @@ export function buildBreadcrumbSchema(items: Array<{ name: string; item: string 
   };
 }
 
+/**
+ * Generates BlogPosting / Article Schema for AEO and AI Engine citations
+ */
+export function buildArticleSchema(post: {
+  title: string;
+  excerpt?: string;
+  content?: string;
+  coverImage?: string;
+  authorName?: string;
+  datePublished?: string;
+  dateModified?: string;
+  url: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt || post.title,
+    image: post.coverImage || `${SITE_URL}/images/hero_pro_bg.jpg`,
+    author: {
+      '@type': 'Person',
+      name: post.authorName || 'CareerLift Editorial Team',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: BRAND_NAME,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/favicon.svg`,
+      },
+    },
+    datePublished: post.datePublished || new Date().toISOString(),
+    dateModified: post.dateModified || post.datePublished || new Date().toISOString(),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': post.url.startsWith('http') ? post.url : `${SITE_URL}${post.url}`,
+    },
+  };
+}
+
+/**
+ * Generates Company / Organization Schema for Employer Profiles
+ */
+export function buildCompanySchema(company: {
+  name: string;
+  description?: string;
+  website?: string;
+  logo?: string;
+  location?: string;
+  industry?: string;
+  size?: string;
+  foundedYear?: number;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: company.name,
+    description: company.description || `${company.name} profile, engineering culture and tech careers on CareerLift.`,
+    url: company.website || SITE_URL,
+    logo: company.logo || `${SITE_URL}/favicon.svg`,
+    address: company.location ? {
+      '@type': 'PostalAddress',
+      addressLocality: company.location,
+    } : undefined,
+    numberOfEmployees: company.size ? {
+      '@type': 'QuantitativeValue',
+      name: company.size,
+    } : undefined,
+    foundingDate: company.foundedYear ? `${company.foundedYear}` : undefined,
+  };
+}
+
+

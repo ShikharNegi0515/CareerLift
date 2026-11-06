@@ -17,7 +17,7 @@ import EmployerShowcaseSection from '@/components/home/EmployerShowcaseSection';
 import SocialProofAndStatsSection from '@/components/home/SocialProofAndStatsSection';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
 import ParticleBackground from '@/components/common/ParticleBackground';
-import SeoSchema from '@/components/common/SeoSchema';
+import SeoHead from '@/components/common/SeoHead';
 import { buildWebsiteAndOrgSchema, buildFaqSchema } from '@/utils/seoSchema';
 
 // ─── Categories (Referencing Pagaar India & Tailored for US Market) ───────────
@@ -109,7 +109,13 @@ export default function HomePage() {
 
   return (
     <>
-      <SeoSchema schema={homeSeoSchema} id="home-seo-schema" />
+      <SeoHead
+        title="CareerLift - Verified US Tech Jobs & Salary Marketplace"
+        description="Connect directly with hiring managers at venture-backed startups and US public tech enterprises with 100% pay transparency, AI career match, and ATS optimization."
+        canonicalPath="/"
+        schema={homeSeoSchema}
+        schemaId="home-seo-schema"
+      />
       {/* ── US TECH HERO SECTION ─────────────────────────────────────────── */}
       <section className="hero-section">
         {/* Interactive Constellation Particle Canvas from Portfolio */}

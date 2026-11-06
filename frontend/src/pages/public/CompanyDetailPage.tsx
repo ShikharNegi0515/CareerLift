@@ -4,6 +4,8 @@ import { MapPin, Globe, Users, Calendar, Briefcase, Building2, ExternalLink, Loa
 import api from '@/api/client';
 import type { Company, Job } from '@/types';
 import { COMPANY_PROFILES } from '@/data/usCompanyData';
+import SeoHead from '@/components/common/SeoHead';
+import { buildCompanySchema, buildBreadcrumbSchema } from '@/utils/seoSchema';
 
 export default function CompanyDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -75,8 +77,24 @@ export default function CompanyDetailPage() {
   const initial = getCompanyInitial(company.name);
   const openJobs = company.jobs || [];
 
+  const companySchema = [
+    buildCompanySchema(company),
+    buildBreadcrumbSchema([
+      { name: 'Home', item: '/' },
+      { name: 'Companies', item: '/companies' },
+      { name: company.name, item: `/companies/${slug || company.id}` },
+    ]),
+  ];
+
   return (
     <>
+      <SeoHead
+        title={`${company.name} Careers & Tech Culture`}
+        description={`Explore open tech roles, engineering culture, and transparent compensation at ${company.name}.`}
+        canonicalPath={`/companies/${slug || company.id}`}
+        schema={companySchema}
+        schemaId="company-detail-schema"
+      />
       <div className="page-header">
         <div className="container">
           <h1>{company.name}</h1>

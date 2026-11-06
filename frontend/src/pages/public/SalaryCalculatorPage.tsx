@@ -19,6 +19,8 @@ import {
   Pie,
 } from 'recharts';
 import SalaryCompareSimulator from '@/components/salary/SalaryCompareSimulator';
+import SeoHead from '@/components/common/SeoHead';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@/utils/seoSchema';
 
 interface LevelDetail {
   min: number;
@@ -190,8 +192,37 @@ export default function SalaryCalculatorPage() {
     });
   }, [data, selectedHub]);
 
+  const salaryFaqSchema = [
+    buildBreadcrumbSchema([
+      { name: 'Home', item: '/' },
+      { name: 'Salaries', item: '/salaries' },
+    ]),
+    buildFaqSchema([
+      {
+        question: `What is the average ${selectedRole} salary in ${hub.name}?`,
+        answer: `The median base salary for a ${selectedRole} (${selectedLevel}) in ${hub.name} is $${baseMedian.toLocaleString()} with total annual compensation reaching up to $${totalComp.toLocaleString()} including equity and annual bonus.`,
+      },
+      {
+        question: 'How is tech salary equity and bonus calculated on CareerLift?',
+        answer: 'Equity and bonus estimates are calculated based on annual vesting schedules from verified tech employer disclosures (California SB 1162 & NYC Local Law 59) and SEC filings across tier 1 tech hubs.',
+      },
+      {
+        question: 'Which US tech hubs pay the highest compensation?',
+        answer: 'The San Francisco Bay Area and New York City command a 10% to 15% salary premium over baseline US Remote rates, followed by Seattle (+5%) and Austin.',
+      },
+    ]),
+  ];
+
   return (
     <div className="min-h-screen bg-slate-50/70 py-10 sm:py-14 px-4 sm:px-6 font-sans text-slate-900 antialiased">
+      <SeoHead
+        title={`US Tech Salary Calculator 2026 - ${selectedRole} (${selectedLevel}) in ${hub.name}`}
+        description={`Compare real base salaries, equity, bonus and take-home pay for ${selectedRole} (${selectedLevel}) in ${hub.name}. Calibrated with US pay transparency laws.`}
+        canonicalPath="/salaries"
+        keywords="US tech salary calculator, software engineer salary, AI engineer pay, L3 L4 L5 L6 salary, remote developer compensation"
+        schema={salaryFaqSchema}
+        schemaId="salary-calculator-schema"
+      />
       <div className="max-w-6xl mx-auto space-y-8">
 
         {/* ── Top Hero Header (Crisp Clean High-Contrast Light Tech Aesthetic) ── */}

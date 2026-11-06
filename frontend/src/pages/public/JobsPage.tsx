@@ -10,6 +10,8 @@ import type { Resume } from '@/types';
 import api from '../../api/client';
 import { useAuth } from '@/store/auth';
 import { formatTimeAgo, formatUSTime } from '@/utils/date';
+import SeoHead from '@/components/common/SeoHead';
+import { buildBreadcrumbSchema } from '@/utils/seoSchema';
 
 const PAGE_SIZE = 8;
 
@@ -267,8 +269,21 @@ export default function JobsPage() {
     setPage(1);
   };
 
+  const jobsBreadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', item: '/' },
+    { name: 'Jobs', item: '/jobs' },
+  ]);
+
   return (
     <>
+      <SeoHead
+        title={keyword ? `Search Results for "${keyword}" | US Tech Jobs` : 'Verified US Tech Jobs & Direct Hiring Roles'}
+        description="Search thousands of verified US software engineer, AI, and remote technology jobs with direct hiring manager reviews and transparent salaries."
+        canonicalPath="/jobs"
+        keywords="US tech jobs, software engineer jobs, remote developer roles, hiring managers direct"
+        schema={jobsBreadcrumbSchema}
+        schemaId="jobs-page-schema"
+      />
       {/* Modern Search Hero Bar */}
       <div className="bg-slate-900 border-b border-slate-800 py-8 px-4 text-white">
         <div className="container max-w-7xl mx-auto">

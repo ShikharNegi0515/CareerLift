@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { Calendar, Clock, Tag, ArrowLeft, Loader2, AlertCircle, Eye, Share2, BookOpen } from 'lucide-react';
 import api from '@/api/client';
 import { formatDate } from '@/utils/date';
+import SeoHead from '@/components/common/SeoHead';
+import { buildArticleSchema, buildBreadcrumbSchema } from '@/utils/seoSchema';
 
 interface BlogPost {
   id: string;
@@ -92,8 +94,32 @@ export default function BlogPostPage() {
   ];
   const avatarColor = avatarColors[(post.authorName?.charCodeAt(0) || 0) % avatarColors.length];
 
+  const blogSchema = [
+    buildArticleSchema({
+      title: post.title,
+      excerpt: post.excerpt,
+      content: post.content,
+      authorName: post.authorName,
+      datePublished: post.createdAt,
+      url: `/blog/${post.slug || post.id}`,
+    }),
+    buildBreadcrumbSchema([
+      { name: 'Home', item: '/' },
+      { name: 'Blog', item: '/blog' },
+      { name: post.title, item: `/blog/${post.slug || post.id}` },
+    ]),
+  ];
+
   return (
     <>
+      <SeoHead
+        title={post.title}
+        description={post.excerpt || `${post.title} - CareerLift tech blog.`}
+        canonicalPath={`/blog/${post.slug || post.id}`}
+        ogType="article"
+        schema={blogSchema}
+        schemaId="blog-posting-schema"
+      />
       <style>{`
         .blog-content { font-family: 'Georgia', 'Times New Roman', serif; }
         .blog-content h2 { font-family: 'Inter', sans-serif; font-size: 1.5rem; font-weight: 800; color: #111827; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e5e7eb; }

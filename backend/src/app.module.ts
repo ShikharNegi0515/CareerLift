@@ -6,6 +6,7 @@ import { APP_GUARD } from '@nestjs/core';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { SitemapController } from './common/sitemap.controller.js';
 
 import { AuthModule } from './modules/auth/auth.module.js';
 import { JwtAuthGuard } from './modules/auth/jwt-auth.guard.js';
@@ -137,8 +138,9 @@ import { JobView } from './modules/jobs/job-view.entity.js';
     EmailModule,
     ConversationsModule,
     NewsletterModule,
+    TypeOrmModule.forFeature([Job, Company, BlogPost]),
   ],
-  controllers: [AppController],
+  controllers: [AppController, SitemapController],
   providers: [
     AppService,
     {
