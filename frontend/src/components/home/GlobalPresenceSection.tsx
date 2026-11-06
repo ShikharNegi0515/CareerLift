@@ -48,13 +48,13 @@ interface HubPin {
 }
 
 const ROMB_PINS: HubPin[] = [
-  { id: 'pin1', num: 480, top: '31.8%', left: '85.8%', city: 'New York City', state: 'New York', region: 'Northeast' },
-  { id: 'pin2', num: 360, top: '47.2%', left: '7.5%', city: 'San Francisco', state: 'California', region: 'Bay Area & West Coast' },
-  { id: 'pin3', num: 240, top: '64.4%', left: '11.3%', city: 'Los Angeles', state: 'California', region: 'Southern California' },
-  { id: 'pin4', num: 190, top: '36.8%', left: '62.4%', city: 'Chicago', state: 'Illinois', region: 'Midwest' },
-  { id: 'pin5', num: 285, top: '78.5%', left: '51.5%', city: 'Austin', state: 'Texas', region: 'Texas & South' },
-  { id: 'pin6', num: 140, top: '11.5%', left: '13.5%', city: 'Seattle', state: 'Washington', region: 'Pacific Northwest' },
-  { id: 'pin7', num: 110, top: '87.5%', left: '82.5%', city: 'Miami', state: 'Florida', region: 'Southeast' },
+  { id: 'pin1', num: 480, top: '34.0%', left: '88.4%', city: 'New York City', state: 'New York', region: 'Northeast' },
+  { id: 'pin2', num: 360, top: '42.2%', left: '3.2%', city: 'San Francisco', state: 'California', region: 'Bay Area & West Coast' },
+  { id: 'pin3', num: 240, top: '58.4%', left: '8.3%', city: 'Los Angeles', state: 'California', region: 'Southern California' },
+  { id: 'pin4', num: 190, top: '35.8%', left: '64.0%', city: 'Chicago', state: 'Illinois', region: 'Midwest' },
+  { id: 'pin5', num: 285, top: '79.5%', left: '46.5%', city: 'Austin', state: 'Texas', region: 'Texas & South' },
+  { id: 'pin6', num: 140, top: '6.5%', left: '9.5%', city: 'Seattle', state: 'Washington', region: 'Pacific Northwest' },
+  { id: 'pin7', num: 110, top: '92.5%', left: '82.5%', city: 'Miami', state: 'Florida', region: 'Southeast' },
   { id: 'pin8', num: 155, top: '42.5%', left: '83.6%', city: 'Washington', state: 'District of Columbia', region: 'Mid-Atlantic' },
 ];
 
@@ -456,7 +456,7 @@ export default function GlobalPresenceSection() {
           >
             {/* Row 1 — scrolls left */}
             <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-              <div 
+              <div
                 className="hover:[animation-play-state:paused]"
                 style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 42s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}
               >
@@ -475,7 +475,7 @@ export default function GlobalPresenceSection() {
 
             {/* Row 2 — scrolls right */}
             <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-              <div 
+              <div
                 className="hover:[animation-play-state:paused]"
                 style={{ display: 'flex', width: 'max-content', animation: 'marquee-right 45s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}
               >
