@@ -126,12 +126,12 @@ export default function GlobalPresenceSection() {
         return;
       }
 
-      // Smooth cinema damping (faster on mobile so user doesn't get stuck)
+      // Smooth cinema damping (responsive and fluid on both desktop and mobile)
       const isMob = window.innerWidth < 768;
-      const decay = 1 - Math.exp((isMob ? -14.0 : -6.0) * dt);
+      const decay = 1 - Math.exp((isMob ? -16.0 : -10.0) * dt);
       const unclampedNext = current + diff * decay;
       const step = unclampedNext - current;
-      const maxChange = isMob ? 0.12 : 0.045;
+      const maxChange = isMob ? 0.15 : 0.08;
       const clampedStep = Math.max(-maxChange, Math.min(maxChange, step));
       const next = isMob ? unclampedNext : (current + clampedStep);
 
@@ -415,84 +415,78 @@ export default function GlobalPresenceSection() {
         </div>
 
         {/* ── 3D CARD ROWS ── */}
-        {/*
-          KEY FIX for blur:
-          - perspective set on PARENT div (not via perspective() in transform string)
-          - No willChange on inner elements — prevents premature rasterization
-          - No backdrop-filter/filter in this subtree — GPU compositing artifacts
-          - translateZ adds depth-dive "flying into map" feel
-        */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 20,
-            opacity: cardsOpacity,
-            pointerEvents: cardsOpacity < 0.05 ? 'none' : 'auto',
-            // perspective on parent — avoids blur from perspective() in transform
-            perspective: '1100px',
-            perspectiveOrigin: '50% 50%',
-          }}
-        >
+        {cardsOpacity > 0.01 && (
           <div
             style={{
-              width: '100%',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
               display: 'flex',
               flexDirection: 'column',
-              gap: '1.5rem',
-              // rotateX = tilt flat, scale = shrink into map, translateY = move down,
-              // translateZ = depth dive through screen
-              transform: `rotateX(${rotationX}deg) scale(${cardsScale}) translateY(${cardsTranslateY}px) translateZ(${cardsTranslateZ}px)`,
-              transformOrigin: '50% 0%',
-              transformStyle: 'preserve-3d',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 20,
+              opacity: cardsOpacity,
+              pointerEvents: cardsOpacity < 0.05 ? 'none' : 'auto',
+              perspective: '1100px',
+              perspectiveOrigin: '50% 50%',
+              willChange: 'opacity',
             }}
           >
-            {/* Row 1 — scrolls left */}
-            <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-              <div
-                className="hover:[animation-play-state:paused]"
-                style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 42s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}
-              >
-                {[...LINE_1_ITEMS, ...LINE_1_ITEMS, ...LINE_1_ITEMS].map((item, idx) => (
-                  <div key={`r1-${item.id}-${idx}`} className="gp-card">
-                    <img src={item.image} alt={item.name} loading="eager" className="gp-card-photo" />
-                    <div className="gp-card-badge mentor">Mentor</div>
-                    <div className="gp-card-overlay">
-                      <div className="gp-card-name">{item.name}</div>
-                      <div className="gp-card-role">{item.role}</div>
+            <div
+              style={{
+                width: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.5rem',
+                transform: `rotateX(${rotationX}deg) scale(${cardsScale}) translateY(${cardsTranslateY}px) translateZ(${cardsTranslateZ}px)`,
+                transformOrigin: '50% 0%',
+                transformStyle: 'preserve-3d',
+                willChange: 'transform',
+              }}
+            >
+              {/* Row 1 — scrolls left */}
+              <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
+                <div
+                  className="hover:[animation-play-state:paused]"
+                  style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 42s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}
+                >
+                  {[...LINE_1_ITEMS, ...LINE_1_ITEMS].map((item, idx) => (
+                    <div key={`r1-${item.id}-${idx}`} className="gp-card">
+                      <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="gp-card-photo" />
+                      <div className="gp-card-badge mentor">Mentor</div>
+                      <div className="gp-card-overlay">
+                        <div className="gp-card-name">{item.name}</div>
+                        <div className="gp-card-role">{item.role}</div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Row 2 — scrolls right */}
-            <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-              <div
-                className="hover:[animation-play-state:paused]"
-                style={{ display: 'flex', width: 'max-content', animation: 'marquee-right 45s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}
-              >
-                {[...LINE_2_ITEMS, ...LINE_2_ITEMS, ...LINE_2_ITEMS].map((item, idx) => (
-                  <div key={`r2-${item.id}-${idx}`} className="gp-card">
-                    <img src={item.image} alt={item.name} loading="eager" className="gp-card-photo" />
-                    <div className="gp-card-badge member">Member</div>
-                    <div className="gp-card-overlay">
-                      <div className="gp-card-name">{item.name}</div>
-                      <div className="gp-card-role">{item.role}</div>
+              {/* Row 2 — scrolls right */}
+              <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
+                <div
+                  className="hover:[animation-play-state:paused]"
+                  style={{ display: 'flex', width: 'max-content', animation: 'marquee-right 45s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}
+                >
+                  {[...LINE_2_ITEMS, ...LINE_2_ITEMS].map((item, idx) => (
+                    <div key={`r2-${item.id}-${idx}`} className="gp-card">
+                      <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="gp-card-photo" />
+                      <div className="gp-card-badge member">Member</div>
+                      <div className="gp-card-overlay">
+                        <div className="gp-card-name">{item.name}</div>
+                        <div className="gp-card-role">{item.role}</div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* ── WORLD MAP ── */}
         <div
@@ -578,18 +572,22 @@ export default function GlobalPresenceSection() {
                     <div
                       style={{
                         position: 'absolute',
-                        width: '18px',
-                        height: '18px',
+                        width: '24px',
+                        height: '24px',
                         transform: 'translate(-50%, -50%)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         opacity: pointersTriggered && !numberPinsTriggered ? pointersOpacity : 0,
                         scale: pointersTriggered && !numberPinsTriggered ? '1' : '0',
-                        transition: 'opacity 0.25s ease, scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                        transition: 'opacity 0.28s ease, scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
                         pointerEvents: 'none',
                       }}
                     >
+                      {/* Ambient radar ping ring */}
+                      {pointersTriggered && !numberPinsTriggered && (
+                        <div className="hub-radar-ring" style={{ animationDelay: `${(pin.id % 4) * 0.45}s` }} />
+                      )}
                       <img
                         src="/images/showcase/pin-map.svg"
                         alt={`${pin.city}, ${pin.state}`}
@@ -597,19 +595,20 @@ export default function GlobalPresenceSection() {
                           width: '18px',
                           height: '18px',
                           display: 'block',
-                          filter: 'drop-shadow(0 0 6px rgba(234, 118, 0, 0.6))',
+                          filter: 'drop-shadow(0 0 8px rgba(234, 118, 0, 0.8))',
                         }}
                       />
                     </div>
 
                     {/* Big Number Badge — position absolute with its own translate so scale never shifts anchor */}
                     <div
+                      className={numberPinsTriggered && !isHovered ? 'gp-number-badge-glow' : ''}
                       style={{
                         position: 'absolute',
                         width: '2.85rem',
                         height: '2.85rem',
                         transform: isHovered
-                          ? 'translate(-50%, -50%) scale(1.14)'
+                          ? 'translate(-50%, -50%) scale(1.18)'
                           : numberPinsTriggered
                             ? 'translate(-50%, -50%) scale(1)'
                             : 'translate(-50%, -50%) scale(0)',
@@ -623,12 +622,12 @@ export default function GlobalPresenceSection() {
                         fontSize: '0.88rem',
                         letterSpacing: '-0.02em',
                         boxShadow: isHovered
-                          ? '0 0 28px rgba(234,118,0,0.8), 0 0 0 4px rgba(255,255,255,0.85)'
+                          ? '0 0 28px rgba(234,118,0,0.85), 0 0 0 4px rgba(255,255,255,0.9)'
                           : '0 0 16px rgba(234,118,0,0.6), 0 0 4px rgba(0,0,0,0.15)',
                         cursor: 'pointer',
                         pointerEvents: numberPinsTriggered ? 'auto' : 'none',
                         opacity: numberPinsTriggered ? 1 : 0,
-                        transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, box-shadow 0.2s ease',
+                        transition: 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease, box-shadow 0.25s ease',
                       }}
                       onMouseEnter={() => setHoveredPin(pin)}
                       onMouseLeave={() => setHoveredPin(null)}

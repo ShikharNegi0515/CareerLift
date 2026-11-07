@@ -1564,16 +1564,17 @@ textarea.form-control {
   height: clamp(250px, 20vw, 325px);
   border-radius: 1.25rem;
   overflow: hidden;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
-  cursor: default;
-  backface-visibility: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  contain: paint layout;
   transform: translateZ(0);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
 }
 
 .gp-card:hover {
-  transform: translateY(-4px) scale(1.02) translateZ(0);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14), 0 4px 10px rgba(0, 0, 0, 0.06);
+  transform: translateY(-8px) scale(1.035) translateZ(20px);
+  box-shadow: 0 20px 36px -4px rgba(0, 0, 0, 0.16), 0 0 0 1.5px rgba(234, 118, 0, 0.35);
+  z-index: 10;
 }
 
 .gp-card-photo {
@@ -1586,11 +1587,12 @@ textarea.form-control {
   display: block;
   pointer-events: none;
   user-select: none;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  content-visibility: auto;
 }
 
 .gp-card:hover .gp-card-photo {
-  transform: scale(1.04);
+  transform: scale(1.03);
+  transition: transform 0.4s ease-out;
 }
 
 .gp-card-badge {
@@ -1655,13 +1657,13 @@ textarea.form-control {
   }
 
   100% {
-    transform: translate3d(-33.333333%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @keyframes marquee-right {
   0% {
-    transform: translate3d(-33.333333%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
   }
 
   100% {
@@ -1723,6 +1725,47 @@ textarea.form-control {
 
 .gp-pin-active:hover {
   transform: translate(-50%, -50%) scale(1.12) !important;
+}
+
+/* Radar ping wave radiating from active city hubs */
+@keyframes hub-radar-ping {
+  0% {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0.85;
+  }
+  60% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+.hub-radar-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(234, 118, 0, 0.7);
+  pointer-events: none;
+  animation: hub-radar-ping 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+/* Subtle breathing glow on large number pins */
+@keyframes pin-number-pulse {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(234, 118, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(234, 118, 0, 0.85), 0 0 8px rgba(234, 118, 0, 0.4), 0 0 0 3px rgba(255, 255, 255, 0.4);
+  }
+}
+
+.gp-number-badge-glow {
+  animation: pin-number-pulse 3s ease-in-out infinite;
 }
 
 /* ── Smooth Auth Role Transition Animations ── */
