@@ -1,4 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────────────────────────────────────
 
 interface TalentItem {
   id: string;
@@ -58,56 +62,177 @@ const ROMB_PINS: HubPin[] = [
   { id: 'pin8', num: 155, top: '42.5%', left: '83.6%', city: 'Washington', state: 'District of Columbia', region: 'Mid-Atlantic' },
 ];
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  SMOOTH MATH HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
 
-function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - t, 3);
-}
+function easeOutCubic(t: number): number { return 1 - Math.pow(1 - t, 3); }
+function easeInOutQuart(t: number): number { return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; }
+function easeInQuart(t: number): number { return t * t * t * t; }
+function lerp(a: number, b: number, t: number): number { return a + (b - a) * t; }
+function clamp01(v: number): number { return v < 0 ? 0 : v > 1 ? 1 : v; }
+function remap(v: number, inMin: number, inMax: number): number { return clamp01((v - inMin) / (inMax - inMin)); }
 
-function easeInOutQuart(t: number): number {
-  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
-}
-
-function easeInQuart(t: number): number {
-  return t * t * t * t;
-}
-
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
-
-function clamp01(v: number) {
-  return Math.max(0, Math.min(1, v));
-}
-
-function remap(v: number, inMin: number, inMax: number): number {
-  return clamp01((v - inMin) / (inMax - inMin));
-}
+// ─────────────────────────────────────────────────────────────────────────────
+//  COMPONENT
+// ─────────────────────────────────────────────────────────────────────────────
 
 export default function GlobalPresenceSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [hoveredPin, setHoveredPin] = useState<HubPin | null>(null);
+
+  // ── DOM REFS for Direct Zero-React-Render 140 FPS updates ──
+  const cardsWrapRef = useRef<HTMLDivElement>(null);
+  const cardsInnerRef = useRef<HTMLDivElement>(null);
+  const mapWrapRef = useRef<HTMLDivElement>(null);
+  const mapHubsImgRef = useRef<HTMLImageElement>(null);
+  const text1Ref = useRef<HTMLDivElement>(null);
+  const text2Ref = useRef<HTMLDivElement>(null);
+  const text3Ref = useRef<HTMLDivElement>(null);
+  const dot1Ref = useRef<HTMLButtonElement>(null);
+  const dot2Ref = useRef<HTMLButtonElement>(null);
+  const dot3Ref = useRef<HTMLButtonElement>(null);
+  const pinDotRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Physics animation state in refs
+  const rawProgressRef = useRef(0);
+  const smoothProgressRef = useRef(0);
+  const rafRef = useRef<number>(0);
+  const lastTimeRef = useRef<number>(0);
+  const isRunningRef = useRef<boolean>(false);
+
+  // Coarse phase state (only toggles on step crossings)
+  const cardsVisibleRef = useRef(true);
+  const pointersActiveRef = useRef(false);
+  const numberPinsActiveRef = useRef(false);
+  const [cardsVisible, setCardsVisible] = useState(true);
+  const [pointersActive, setPointersActive] = useState(false);
+  const [numberPinsActive, setNumberPinsActive] = useState(false);
+
+  // ── 1. BACKGROUND PRE-DECODE (Warm up GPU textures before user scrolls) ──
+  useEffect(() => {
+    const allImages = [...LINE_1_ITEMS, ...LINE_2_ITEMS].map(i => i.image);
+    // Decode in idle browser callback or microtask
+    const idleCallback = window.requestIdleCallback || ((cb: () => void) => setTimeout(cb, 100));
+    
+    idleCallback(() => {
+      allImages.forEach(src => {
+        const img = new Image();
+        img.src = src;
+        if ('decode' in img) {
+          img.decode().catch(() => {});
+        }
+      });
+    });
+  }, []);
 
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // ── Smooth scroll: raw target in ref, lerped display value in state ──
-  // Instead of snapping to raw scroll on every event, we glide toward it
-  // at ~8% per frame (~60fps), giving the signature momentum feel.
-  const rawProgressRef = useRef(0);
-  const smoothProgressRef = useRef(0);
-  const rafRef = useRef<number>(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [hoveredPin, setHoveredPin] = useState<HubPin | null>(null);
+  // ─────────────────────────────────────────────────────────────────────────
+  //  Zero-React-Render Frame Updater (Direct GPU compositor updates)
+  // ─────────────────────────────────────────────────────────────────────────
+  const applyFrame = useCallback((p: number) => {
+    // ── Phase 1: 3D Cards tilt & dive (0.0 → 0.22) ──
+    const tiltRaw = remap(p, 0.04, 0.22);
+    const tiltEased = easeInOutQuart(tiltRaw);
+    const rotationX = lerp(0, 52, tiltEased);
+    const cardsTranslateY = lerp(0, 240, easeInQuart(tiltRaw));
+    const cardsScale = lerp(1, 0.58, easeInQuart(tiltRaw));
+    const cardsTranslateZ = lerp(0, 100, tiltEased);
+    const cardsOpacity = lerp(1, 0, easeInOutQuart(remap(p, 0.12, 0.22)));
 
-  const lastTimeRef = useRef<number>(0);
-  const isRunningRef = useRef<boolean>(false);
+    const shouldShowCards = cardsOpacity > 0.01;
+    if (shouldShowCards !== cardsVisibleRef.current) {
+      cardsVisibleRef.current = shouldShowCards;
+      setCardsVisible(shouldShowCards);
+    }
 
+    if (cardsWrapRef.current) {
+      cardsWrapRef.current.style.opacity = String(cardsOpacity);
+      cardsWrapRef.current.style.pointerEvents = cardsOpacity < 0.05 ? 'none' : 'auto';
+    }
+    if (cardsInnerRef.current) {
+      cardsInnerRef.current.style.transform =
+        `rotateX(${rotationX}deg) scale(${cardsScale}) translateY(${cardsTranslateY}px) translateZ(${cardsTranslateZ}px)`;
+    }
+
+    // ── Phase 2: Map rises seamlessly (0.14 → 0.28) ──
+    const mapRaw = remap(p, 0.14, 0.28);
+    const mapEased = easeOutCubic(mapRaw);
+    if (mapWrapRef.current) {
+      mapWrapRef.current.style.opacity = String(lerp(0, 1, mapEased));
+      mapWrapRef.current.style.transform = `translateY(${lerp(70, 0, mapEased)}px) scale(${lerp(0.96, 1.0, mapEased)})`;
+    }
+    if (mapHubsImgRef.current) {
+      mapHubsImgRef.current.style.opacity = String(clamp01(easeOutCubic(remap(p, 0.48, 0.60))));
+    }
+
+    // ── Texts ──
+    const t1In = easeOutCubic(remap(p, 0.22, 0.30));
+    const t1Out = easeInOutQuart(remap(p, 0.46, 0.53));
+    const text1Opacity = clamp01(t1In - t1Out);
+    if (text1Ref.current) {
+      text1Ref.current.style.opacity = String(text1Opacity);
+      text1Ref.current.style.transform = `translateY(${lerp(lerp(20, 0, t1In), -18, t1Out)}px)`;
+      text1Ref.current.style.visibility = text1Opacity > 0.005 ? 'visible' : 'hidden';
+    }
+
+    const t2In = easeOutCubic(remap(p, 0.50, 0.58));
+    const t2Out = easeInOutQuart(remap(p, 0.78, 0.85));
+    const text2Opacity = clamp01(t2In - t2Out);
+    if (text2Ref.current) {
+      text2Ref.current.style.opacity = String(text2Opacity);
+      text2Ref.current.style.transform = `translateY(${lerp(lerp(20, 0, t2In), -18, t2Out)}px)`;
+      text2Ref.current.style.visibility = text2Opacity > 0.005 ? 'visible' : 'hidden';
+    }
+
+    const t3In = easeOutCubic(remap(p, 0.84, 0.92));
+    if (text3Ref.current) {
+      text3Ref.current.style.opacity = String(t3In);
+      text3Ref.current.style.transform = `translateY(${lerp(24, 0, t3In)}px)`;
+      text3Ref.current.style.visibility = t3In > 0.005 ? 'visible' : 'hidden';
+    }
+
+    // ── Pin States ──
+    const pointersTriggered = p >= 0.50 && p < 0.85;
+    const numberPinsTriggered = p >= 0.84;
+    const pointersOpacity = clamp01(1 - remap(p, 0.81, 0.85));
+
+    if (pointersTriggered !== pointersActiveRef.current) {
+      pointersActiveRef.current = pointersTriggered;
+      setPointersActive(pointersTriggered);
+    }
+    if (numberPinsTriggered !== numberPinsActiveRef.current) {
+      numberPinsActiveRef.current = numberPinsTriggered;
+      setNumberPinsActive(numberPinsTriggered);
+    }
+
+    const dotOpacity = pointersTriggered && !numberPinsTriggered ? String(pointersOpacity) : '0';
+    const dotScale = pointersTriggered && !numberPinsTriggered ? '1' : '0';
+    for (let i = 0; i < pinDotRefs.current.length; i++) {
+      const el = pinDotRefs.current[i];
+      if (el) {
+        el.style.opacity = dotOpacity;
+        el.style.scale = dotScale;
+      }
+    }
+
+    // ── Mobile Quick Dots ──
+    const ACTIVE = '#00a7b5', INACTIVE = '#cbd5e1';
+    if (dot1Ref.current) dot1Ref.current.style.background = p < 0.25 ? ACTIVE : INACTIVE;
+    if (dot2Ref.current) dot2Ref.current.style.background = p >= 0.25 && p < 0.8 ? ACTIVE : INACTIVE;
+    if (dot3Ref.current) dot3Ref.current.style.background = p >= 0.8 ? ACTIVE : INACTIVE;
+  }, []);
+
+  // ─────────────────────────────────────────────────────────────────────────
+  //  Spring Physics RAF Loop (Independent of screen refresh rate)
+  // ─────────────────────────────────────────────────────────────────────────
   useEffect(() => {
     const tick = (now: number) => {
       if (!lastTimeRef.current) lastTimeRef.current = now;
@@ -118,25 +243,20 @@ export default function GlobalPresenceSection() {
       const current = smoothProgressRef.current;
       const diff = target - current;
 
-      if (Math.abs(diff) < 0.00005) {
+      if (Math.abs(diff) < 0.00003) {
         smoothProgressRef.current = target;
-        setScrollProgress(target);
+        applyFrame(target);
         isRunningRef.current = false;
         lastTimeRef.current = 0;
         return;
       }
 
-      // Smooth cinema damping (responsive and fluid on both desktop and mobile)
       const isMob = window.innerWidth < 768;
       const decay = 1 - Math.exp((isMob ? -16.0 : -10.0) * dt);
-      const unclampedNext = current + diff * decay;
-      const step = unclampedNext - current;
-      const maxChange = isMob ? 0.15 : 0.08;
-      const clampedStep = Math.max(-maxChange, Math.min(maxChange, step));
-      const next = isMob ? unclampedNext : (current + clampedStep);
+      const next = current + diff * decay;
 
       smoothProgressRef.current = next;
-      setScrollProgress(next);
+      applyFrame(next);
 
       rafRef.current = requestAnimationFrame(tick);
     };
@@ -147,7 +267,6 @@ export default function GlobalPresenceSection() {
       const totalScrollable = containerRef.current.offsetHeight - window.innerHeight;
       if (totalScrollable <= 0) return;
       rawProgressRef.current = clamp01(-rect.top / totalScrollable);
-
       if (!isRunningRef.current) {
         isRunningRef.current = true;
         lastTimeRef.current = 0;
@@ -162,59 +281,7 @@ export default function GlobalPresenceSection() {
       cancelAnimationFrame(rafRef.current);
       isRunningRef.current = false;
     };
-  }, []);
-
-  // ─── PHASE 1: Cards showcase & 3D dive into map (0.0 → 0.22)
-  // Cards remain flat, then tilt smoothly with natural perspective dive
-  const tiltRaw = remap(scrollProgress, 0.04, 0.22);
-  const tiltEased = easeInOutQuart(tiltRaw);
-
-  const rotationX = lerp(0, 52, tiltEased);
-  const cardsTranslateY = lerp(0, 240, easeInQuart(tiltRaw));
-  const cardsScale = lerp(1, 0.58, easeInQuart(tiltRaw));
-  const cardsTranslateZ = lerp(0, 100, tiltEased);
-  const cardsOpacity = lerp(1, 0, easeInOutQuart(remap(scrollProgress, 0.12, 0.22)));
-
-  // ─── PHASE 2: Map rises up seamlessly as cards dissolve (0.14 → 0.28)
-  const mapRaw = remap(scrollProgress, 0.14, 0.28);
-  const mapEased = easeOutCubic(mapRaw);
-  const mapTranslateY = lerp(70, 0, mapEased);
-  const mapScale = lerp(0.96, 1.0, mapEased);
-  const mapOpacity = lerp(0, 1, mapEased);
-
-  // Text 1: "50 states"
-  // Crossfades in naturally as map settles (0.22→0.30), stable hold (0.30→0.46), fades out (0.46→0.53)
-  const t1In = easeOutCubic(remap(scrollProgress, 0.22, 0.30));
-  const t1Out = easeInOutQuart(remap(scrollProgress, 0.46, 0.53));
-  const text1Opacity = clamp01(t1In - t1Out);
-  const text1Y = lerp(lerp(20, 0, t1In), -18, t1Out);
-  const showText1 = text1Opacity > 0.005;
-
-  // Text 2: "8 regional hubs"
-  // Transitions in smoothly (0.50→0.58), hold time (0.58→0.78), fades out (0.78→0.85)
-  const t2In = easeOutCubic(remap(scrollProgress, 0.50, 0.58));
-  const t2Out = easeInOutQuart(remap(scrollProgress, 0.78, 0.85));
-  const text2Opacity = clamp01(t2In - t2Out);
-  const text2Y = lerp(lerp(20, 0, t2In), -18, t2Out);
-  const showText2 = text2Opacity > 0.005;
-
-  // Text 3: Mission statement (0.84 → 0.92, stays visible until exit)
-  const t3In = easeOutCubic(remap(scrollProgress, 0.84, 0.92));
-  const text3Opacity = t3In;
-  const text3Y = lerp(24, 0, t3In);
-  const showText3 = text3Opacity > 0.005;
-
-  // ─── MAP STATES & PINS INTERACTION ───
-  // Dark highlighted hub states crossfade smoothly when transitioning to "8 regional hubs" (0.48 → 0.60)
-  const hubStatesOpacity = clamp01(easeOutCubic(remap(scrollProgress, 0.48, 0.60)));
-
-  // Pointers (dots for the 8 cities): Appear with "8 regional hubs" (0.50 → 0.84)
-  const pointersTriggered = scrollProgress >= 0.50 && scrollProgress < 0.85;
-  const pointersFade = remap(scrollProgress, 0.81, 0.85);
-  const pointersOpacity = clamp01((1 - pointersFade));
-
-  // Count number badges: Appear in final stage (Mission statement, >= 0.84)
-  const numberPinsTriggered = scrollProgress >= 0.84;
+  }, [applyFrame]);
 
   return (
     <section
@@ -236,10 +303,9 @@ export default function GlobalPresenceSection() {
           overflow: 'hidden',
           background: 'linear-gradient(160deg, #f5f6fa 0%, #eef0f4 60%, #e9eaef 100%)',
           userSelect: 'none',
-          willChange: 'transform',
         }}
       >
-        {/* Radial gradient overlay */}
+        {/* Radial gradient background */}
         <div
           style={{
             position: 'absolute',
@@ -254,232 +320,84 @@ export default function GlobalPresenceSection() {
         {isMobile && (
           <div
             style={{
-              position: 'absolute',
-              top: '1rem',
-              right: '1rem',
-              zIndex: 40,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: 'rgba(255, 255, 255, 0.85)',
-              backdropFilter: 'blur(8px)',
-              padding: '4px 8px',
-              borderRadius: '9999px',
-              border: '1px solid rgba(226, 232, 240, 0.8)',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+              position: 'absolute', top: '1rem', right: '1rem', zIndex: 40,
+              display: 'flex', alignItems: 'center', gap: '6px',
+              background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(8px)',
+              padding: '4px 8px', borderRadius: '9999px',
+              border: '1px solid rgba(226, 232, 240, 0.8)', boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
             }}
           >
-            <button
-              onClick={() => {
-                if (!containerRef.current) return;
-                const top = containerRef.current.offsetTop;
-                window.scrollTo({ top: top + 10, behavior: 'smooth' });
-              }}
-              style={{
-                width: '7px',
-                height: '7px',
-                borderRadius: '50%',
-                background: scrollProgress < 0.25 ? '#00a7b5' : '#cbd5e1',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-              }}
-              aria-label="View Talent Cards"
-            />
-            <button
-              onClick={() => {
-                if (!containerRef.current) return;
-                const total = containerRef.current.offsetHeight - window.innerHeight;
-                window.scrollTo({ top: containerRef.current.offsetTop + total * 0.45, behavior: 'smooth' });
-              }}
-              style={{
-                width: '7px',
-                height: '7px',
-                borderRadius: '50%',
-                background: scrollProgress >= 0.25 && scrollProgress < 0.8 ? '#00a7b5' : '#cbd5e1',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-              }}
-              aria-label="View Map & Hubs"
-            />
-            <button
-              onClick={() => {
-                if (!containerRef.current) return;
-                const total = containerRef.current.offsetHeight - window.innerHeight;
-                window.scrollTo({ top: containerRef.current.offsetTop + total * 0.95, behavior: 'smooth' });
-              }}
-              style={{
-                width: '7px',
-                height: '7px',
-                borderRadius: '50%',
-                background: scrollProgress >= 0.8 ? '#00a7b5' : '#cbd5e1',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-              }}
-              aria-label="View Mission & Network"
-            />
+            <button ref={dot1Ref} onClick={() => { if (!containerRef.current) return; window.scrollTo({ top: containerRef.current.offsetTop + 10, behavior: 'smooth' }); }}
+              style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#00a7b5', border: 'none', padding: 0, cursor: 'pointer' }} aria-label="View Talent Cards" />
+            <button ref={dot2Ref} onClick={() => { if (!containerRef.current) return; const t = containerRef.current.offsetHeight - window.innerHeight; window.scrollTo({ top: containerRef.current.offsetTop + t * 0.45, behavior: 'smooth' }); }}
+              style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#cbd5e1', border: 'none', padding: 0, cursor: 'pointer' }} aria-label="View Map & Hubs" />
+            <button ref={dot3Ref} onClick={() => { if (!containerRef.current) return; const t = containerRef.current.offsetHeight - window.innerHeight; window.scrollTo({ top: containerRef.current.offsetTop + t * 0.95, behavior: 'smooth' }); }}
+              style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#cbd5e1', border: 'none', padding: 0, cursor: 'pointer' }} aria-label="View Mission & Network" />
           </div>
         )}
 
-        {/* ── TEXT BLOCK ── */}
-        <div
-          style={{
-            position: 'absolute',
-            top: isMobile ? '12vh' : '5vh',
-            left: 0,
-            right: 0,
-            zIndex: 30,
-            textAlign: 'center',
-            pointerEvents: 'none',
-          }}
-        >
-          {showText1 && (
-            <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                opacity: text1Opacity,
-                transform: `translateY(${text1Y}px)`,
-              }}
-            >
-              <p style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.15rem)', color: '#6b7280', fontWeight: 500, marginBottom: '0.35rem' }}>
-                Official Board chapters
-              </p>
-              <h2 style={{ fontSize: isMobile ? 'clamp(2.75rem, 8.5vw, 4rem)' : 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>
-                50 states
-              </h2>
-            </div>
-          )}
-
-          {showText2 && (
-            <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                opacity: text2Opacity,
-                transform: `translateY(${text2Y}px)`,
-              }}
-            >
-              <p style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.15rem)', color: '#6b7280', fontWeight: 500, marginBottom: '0.35rem' }}>
-                Official Board chapters
-              </p>
-              <h2 style={{ fontSize: isMobile ? 'clamp(2.5rem, 8vw, 3.75rem)' : 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>
-                8 regional hubs
-              </h2>
-            </div>
-          )}
-
-          {showText3 && (
-            <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                padding: isMobile ? '0 1rem' : '0 2rem',
-                opacity: text3Opacity,
-                transform: `translateY(${text3Y}px)`,
-              }}
-            >
-              <h2
-                style={{
-                  fontSize: isMobile ? 'clamp(1.1rem, 4vw, 1.35rem)' : 'clamp(1.35rem, 2.5vw, 2.35rem)',
-                  fontWeight: 800,
-                  color: '#1a1a1a',
-                  lineHeight: 1.3,
-                  letterSpacing: '-0.02em',
-                  margin: 0,
-                  maxWidth: '52rem',
-                  textAlign: 'center',
-                }}
-              >
-                Board brings together 1,900+ experienced entrepreneurs across all industries and market niches, united by shared values, trust, and equality.
-              </h2>
-            </div>
-          )}
+        {/* ── TEXT HEADERS ── */}
+        <div style={{ position: 'absolute', top: isMobile ? '12vh' : '5vh', left: 0, right: 0, zIndex: 30, textAlign: 'center', pointerEvents: 'none' }}>
+          <div ref={text1Ref} style={{ position: 'absolute', left: 0, right: 0, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: 0, visibility: 'hidden', willChange: 'transform, opacity' }}>
+            <p style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.15rem)', color: '#6b7280', fontWeight: 500, marginBottom: '0.35rem' }}>Official Board chapters</p>
+            <h2 style={{ fontSize: isMobile ? 'clamp(2.75rem, 8.5vw, 4rem)' : 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>50 states</h2>
+          </div>
+          <div ref={text2Ref} style={{ position: 'absolute', left: 0, right: 0, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: 0, visibility: 'hidden', willChange: 'transform, opacity' }}>
+            <p style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.15rem)', color: '#6b7280', fontWeight: 500, marginBottom: '0.35rem' }}>Official Board chapters</p>
+            <h2 style={{ fontSize: isMobile ? 'clamp(2.5rem, 8vw, 3.75rem)' : 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>8 regional hubs</h2>
+          </div>
+          <div ref={text3Ref} style={{ position: 'absolute', left: 0, right: 0, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: isMobile ? '0 1rem' : '0 2rem', opacity: 0, visibility: 'hidden', willChange: 'transform, opacity' }}>
+            <h2 style={{ fontSize: isMobile ? 'clamp(1.1rem, 4vw, 1.35rem)' : 'clamp(1.35rem, 2.5vw, 2.35rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.3, letterSpacing: '-0.02em', margin: 0, maxWidth: '52rem', textAlign: 'center' }}>
+              Board brings together 1,900+ experienced entrepreneurs across all industries and market niches, united by shared values, trust, and equality.
+            </h2>
+          </div>
         </div>
 
-        {/* ── 3D CARD ROWS ── */}
-        {cardsOpacity > 0.01 && (
+        {/* ── 3D TALENT CARDS SECTION ── */}
+        {cardsVisible && (
           <div
+            ref={cardsWrapRef}
             style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              zIndex: 20,
-              opacity: cardsOpacity,
-              pointerEvents: cardsOpacity < 0.05 ? 'none' : 'auto',
-              perspective: '1100px',
-              perspectiveOrigin: '50% 50%',
+              position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+              zIndex: 20, opacity: 1, perspective: '1100px', perspectiveOrigin: '50% 50%',
               willChange: 'opacity',
             }}
           >
             <div
+              ref={cardsInnerRef}
               style={{
-                width: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '1.5rem',
-                transform: `rotateX(${rotationX}deg) scale(${cardsScale}) translateY(${cardsTranslateY}px) translateZ(${cardsTranslateZ}px)`,
-                transformOrigin: '50% 0%',
-                transformStyle: 'preserve-3d',
-                willChange: 'transform',
+                width: '100%', display: 'flex', flexDirection: 'column', gap: '1.5rem',
+                transformOrigin: '50% 0%', transformStyle: 'preserve-3d', willChange: 'transform',
               }}
             >
-              {/* Row 1 — scrolls left */}
-              <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-                <div
-                  className="hover:[animation-play-state:paused]"
-                  style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 42s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}
-                >
+              {/* Row 1 — scrolls left (Hardware-accelerated edge gradients instead of heavy mask-image) */}
+              <div style={{ position: 'relative', width: '100%', overflow: 'hidden' }}>
+                <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '6%', background: 'linear-gradient(to right, #f5f6fa, transparent)', zIndex: 5, pointerEvents: 'none' }} />
+                <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '6%', background: 'linear-gradient(to left, #eef0f4, transparent)', zIndex: 5, pointerEvents: 'none' }} />
+                
+                <div className="hover:[animation-play-state:paused]" style={{ display: 'flex', width: 'max-content', animation: 'marquee-left 42s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}>
                   {[...LINE_1_ITEMS, ...LINE_1_ITEMS].map((item, idx) => (
                     <div key={`r1-${item.id}-${idx}`} className="gp-card">
-                      <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="gp-card-photo" />
+                      <img src={item.image} alt={item.name} loading="eager" decoding="async" className="gp-card-photo" />
                       <div className="gp-card-badge mentor">Mentor</div>
-                      <div className="gp-card-overlay">
-                        <div className="gp-card-name">{item.name}</div>
-                        <div className="gp-card-role">{item.role}</div>
-                      </div>
+                      <div className="gp-card-overlay"><div className="gp-card-name">{item.name}</div><div className="gp-card-role">{item.role}</div></div>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Row 2 — scrolls right */}
-              <div style={{ width: '100%', overflow: 'hidden', maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)' }}>
-                <div
-                  className="hover:[animation-play-state:paused]"
-                  style={{ display: 'flex', width: 'max-content', animation: 'marquee-right 45s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}
-                >
+              <div style={{ position: 'relative', width: '100%', overflow: 'hidden' }}>
+                <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '6%', background: 'linear-gradient(to right, #f5f6fa, transparent)', zIndex: 5, pointerEvents: 'none' }} />
+                <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '6%', background: 'linear-gradient(to left, #eef0f4, transparent)', zIndex: 5, pointerEvents: 'none' }} />
+
+                <div className="hover:[animation-play-state:paused]" style={{ display: 'flex', width: 'max-content', animation: 'marquee-right 45s linear infinite', gap: '1.25rem', alignItems: 'stretch', willChange: 'transform' }}>
                   {[...LINE_2_ITEMS, ...LINE_2_ITEMS].map((item, idx) => (
                     <div key={`r2-${item.id}-${idx}`} className="gp-card">
-                      <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="gp-card-photo" />
+                      <img src={item.image} alt={item.name} loading="eager" decoding="async" className="gp-card-photo" />
                       <div className="gp-card-badge member">Member</div>
-                      <div className="gp-card-overlay">
-                        <div className="gp-card-name">{item.name}</div>
-                        <div className="gp-card-role">{item.role}</div>
-                      </div>
+                      <div className="gp-card-overlay"><div className="gp-card-name">{item.name}</div><div className="gp-card-role">{item.role}</div></div>
                     </div>
                   ))}
                 </div>
@@ -490,195 +408,68 @@ export default function GlobalPresenceSection() {
 
         {/* ── WORLD MAP ── */}
         <div
+          ref={mapWrapRef}
           style={{
-            position: 'absolute',
-            zIndex: 10,
-            left: 0,
-            right: 0,
-            top: isMobile ? '0' : '25vh',
-            bottom: 0,
-            display: 'flex',
-            alignItems: isMobile ? 'center' : 'flex-start',
-            justifyContent: 'center',
-            paddingTop: isMobile ? '12vh' : '0',
-            opacity: mapOpacity,
-            transform: `translateY(${mapTranslateY}px) scale(${mapScale})`,
-            pointerEvents: 'none',
-            willChange: 'opacity, transform',
+            position: 'absolute', zIndex: 10, left: 0, right: 0,
+            top: isMobile ? '0' : '25vh', bottom: 0,
+            display: 'flex', alignItems: isMobile ? 'center' : 'flex-start',
+            justifyContent: 'center', paddingTop: isMobile ? '12vh' : '0',
+            opacity: 0, transform: 'translateY(70px) scale(0.96)',
+            pointerEvents: 'none', willChange: 'opacity, transform',
           }}
         >
-          <div
-            style={{
-              position: 'relative',
-              width: isMobile ? '94vw' : 'min(80vw, calc(65vh * 959 / 593))',
-              aspectRatio: '959 / 593',
-            }}
-          >
-            {/* 1. Base USA Map (All states neutral) */}
-            <img
-              src="/images/showcase/usa-map.svg"
-              alt="USA Map"
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'fill',
-                userSelect: 'none',
-                pointerEvents: 'none',
-                display: 'block',
-                filter: 'drop-shadow(0 16px 36px rgba(100, 116, 139, 0.12))',
-              }}
-              draggable={false}
-            />
+          <div style={{ position: 'relative', width: isMobile ? '94vw' : 'min(80vw, calc(65vh * 959 / 593))', aspectRatio: '959 / 593' }}>
+            {/* Base USA Map */}
+            <img src="/images/showcase/usa-map.svg" alt="USA Map"
+              style={{ width: '100%', height: '100%', objectFit: 'fill', userSelect: 'none', pointerEvents: 'none', display: 'block', filter: 'drop-shadow(0 16px 36px rgba(100, 116, 139, 0.12))' }}
+              draggable={false} />
 
-            {/* 2. Highlighted Hub States Overlay (Continuous fluid crossfade) */}
-            <img
-              src="/images/showcase/usa-map-hubs.svg"
-              alt="USA Map Hubs Highlighted"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'fill',
-                userSelect: 'none',
-                pointerEvents: 'none',
-                display: 'block',
-                opacity: hubStatesOpacity,
-                zIndex: 2,
-                willChange: 'opacity',
-              }}
-              draggable={false}
-            />
+            {/* Hub States Overlay */}
+            <img ref={mapHubsImgRef} src="/images/showcase/usa-map-hubs.svg" alt="USA Map Hubs Highlighted"
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', userSelect: 'none', pointerEvents: 'none', display: 'block', opacity: 0, zIndex: 2, willChange: 'opacity' }}
+              draggable={false} />
 
-            {/* 3. Unified Hub Pins (Smooth transition from dot to number badge with 0 position jump) */}
-            {/* 3. Unified Hub Pins — zero-size anchor so translate never shifts */}
+            {/* Hub Pins */}
             <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 6 }}>
-              {ROMB_PINS.map((pin) => {
+              {ROMB_PINS.map((pin, pinIdx) => {
                 const isHovered = hoveredPin?.id === pin.id;
                 return (
-                  <div
-                    key={pin.id}
-                    style={{
-                      position: 'absolute',
-                      top: pin.top,
-                      left: pin.left,
-                      width: 0,
-                      height: 0,
-                      pointerEvents: 'none',
-                      zIndex: isHovered ? 25 : 6,
-                    }}
-                  >
-                    {/* Small Dot — active during '8 regional hubs', centered via its own translate */}
+                  <div key={pin.id} style={{ position: 'absolute', top: pin.top, left: pin.left, width: 0, height: 0, pointerEvents: 'none', zIndex: isHovered ? 25 : 6 }}>
+                    {/* Small Dot */}
                     <div
-                      style={{
-                        position: 'absolute',
-                        width: '24px',
-                        height: '24px',
-                        transform: 'translate(-50%, -50%)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        opacity: pointersTriggered && !numberPinsTriggered ? pointersOpacity : 0,
-                        scale: pointersTriggered && !numberPinsTriggered ? '1' : '0',
-                        transition: 'opacity 0.28s ease, scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                        pointerEvents: 'none',
-                      }}
+                      ref={el => { pinDotRefs.current[pinIdx] = el; }}
+                      style={{ position: 'absolute', width: '24px', height: '24px', transform: 'translate(-50%, -50%)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, scale: '0', transition: 'opacity 0.28s ease, scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)', pointerEvents: 'none' }}
                     >
-                      {/* Ambient radar ping ring */}
-                      {pointersTriggered && !numberPinsTriggered && (
-                        <div className="hub-radar-ring" style={{ animationDelay: `${(pin.id % 4) * 0.45}s` }} />
+                      {pointersActive && !numberPinsActive && (
+                        <div className="hub-radar-ring" style={{ animationDelay: `${(pinIdx % 4) * 0.45}s` }} />
                       )}
-                      <img
-                        src="/images/showcase/pin-map.svg"
-                        alt={`${pin.city}, ${pin.state}`}
-                        style={{
-                          width: '18px',
-                          height: '18px',
-                          display: 'block',
-                          filter: 'drop-shadow(0 0 8px rgba(234, 118, 0, 0.8))',
-                        }}
-                      />
+                      <img src="/images/showcase/pin-map.svg" alt={`${pin.city}, ${pin.state}`}
+                        style={{ width: '18px', height: '18px', display: 'block', filter: 'drop-shadow(0 0 8px rgba(234, 118, 0, 0.8))' }} />
                     </div>
 
-                    {/* Big Number Badge — position absolute with its own translate so scale never shifts anchor */}
+                    {/* Big Number Badge */}
                     <div
-                      className={numberPinsTriggered && !isHovered ? 'gp-number-badge-glow' : ''}
+                      className={numberPinsActive && !isHovered ? 'gp-number-badge-glow' : ''}
                       style={{
-                        position: 'absolute',
-                        width: '2.85rem',
-                        height: '2.85rem',
-                        transform: isHovered
-                          ? 'translate(-50%, -50%) scale(1.18)'
-                          : numberPinsTriggered
-                            ? 'translate(-50%, -50%) scale(1)'
-                            : 'translate(-50%, -50%) scale(0)',
-                        borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #f09020 0%, #ea7600 50%, #d96800 100%)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#fff',
-                        fontWeight: 700,
-                        fontSize: '0.88rem',
-                        letterSpacing: '-0.02em',
-                        boxShadow: isHovered
-                          ? '0 0 28px rgba(234,118,0,0.85), 0 0 0 4px rgba(255,255,255,0.9)'
-                          : '0 0 16px rgba(234,118,0,0.6), 0 0 4px rgba(0,0,0,0.15)',
-                        cursor: 'pointer',
-                        pointerEvents: numberPinsTriggered ? 'auto' : 'none',
-                        opacity: numberPinsTriggered ? 1 : 0,
+                        position: 'absolute', width: '2.85rem', height: '2.85rem',
+                        transform: isHovered ? 'translate(-50%, -50%) scale(1.18)' : numberPinsActive ? 'translate(-50%, -50%) scale(1)' : 'translate(-50%, -50%) scale(0)',
+                        borderRadius: '50%', background: 'linear-gradient(135deg, #f09020 0%, #ea7600 50%, #d96800 100%)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        color: '#fff', fontWeight: 700, fontSize: '0.88rem', letterSpacing: '-0.02em',
+                        boxShadow: isHovered ? '0 0 28px rgba(234,118,0,0.85), 0 0 0 4px rgba(255,255,255,0.9)' : '0 0 16px rgba(234,118,0,0.6), 0 0 4px rgba(0,0,0,0.15)',
+                        cursor: 'pointer', pointerEvents: numberPinsActive ? 'auto' : 'none',
+                        opacity: numberPinsActive ? 1 : 0,
                         transition: 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease, box-shadow 0.25s ease',
                       }}
                       onMouseEnter={() => setHoveredPin(pin)}
                       onMouseLeave={() => setHoveredPin(null)}
                     >
                       {pin.num}
-
-                      {/* Premium floating glass tooltip */}
                       {isHovered && (
-                        <div
-                          style={{
-                            position: 'absolute',
-                            bottom: 'calc(100% + 10px)',
-                            left: '50%',
-                            transform: 'translateX(-50%)',
-                            background: 'rgba(15, 23, 42, 0.94)',
-                            backdropFilter: 'blur(10px)',
-                            WebkitBackdropFilter: 'blur(10px)',
-                            color: '#ffffff',
-                            padding: '0.45rem 0.85rem',
-                            borderRadius: '0.625rem',
-                            fontSize: '0.78rem',
-                            lineHeight: 1.35,
-                            whiteSpace: 'nowrap',
-                            boxShadow: '0 10px 25px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.12)',
-                            border: '1px solid rgba(255, 255, 255, 0.12)',
-                            pointerEvents: 'none',
-                            zIndex: 30,
-                            textAlign: 'center',
-                            animation: 'fadeSlideUp 0.18s ease-out forwards',
-                          }}
-                        >
-                          <div style={{ fontWeight: 700, letterSpacing: '-0.01em', color: '#fff' }}>
-                            {pin.city}, <span style={{ color: '#fdba74' }}>{pin.state}</span>
-                          </div>
-                          <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px', fontWeight: 500 }}>
-                            <strong style={{ color: '#38bdf8' }}>{pin.num.toLocaleString()}</strong> active members
-                          </div>
-                          {/* Tooltip caret */}
-                          <div
-                            style={{
-                              position: 'absolute',
-                              top: '100%',
-                              left: '50%',
-                              transform: 'translateX(-50%)',
-                              width: 0,
-                              height: 0,
-                              borderLeft: '5px solid transparent',
-                              borderRight: '5px solid transparent',
-                              borderTop: '5px solid rgba(15, 23, 42, 0.94)',
-                            }}
-                          />
+                        <div style={{ position: 'absolute', bottom: 'calc(100% + 10px)', left: '50%', transform: 'translateX(-50%)', background: 'rgba(15, 23, 42, 0.94)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', color: '#ffffff', padding: '0.45rem 0.85rem', borderRadius: '0.625rem', fontSize: '0.78rem', lineHeight: 1.35, whiteSpace: 'nowrap', boxShadow: '0 10px 25px -3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.12)', border: '1px solid rgba(255, 255, 255, 0.12)', pointerEvents: 'none', zIndex: 30, textAlign: 'center', animation: 'fadeSlideUp 0.18s ease-out forwards' }}>
+                          <div style={{ fontWeight: 700, letterSpacing: '-0.01em', color: '#fff' }}>{pin.city}, <span style={{ color: '#fdba74' }}>{pin.state}</span></div>
+                          <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px', fontWeight: 500 }}><strong style={{ color: '#38bdf8' }}>{pin.num.toLocaleString()}</strong> active members</div>
+                          <div style={{ position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '5px solid rgba(15, 23, 42, 0.94)' }} />
                         </div>
                       )}
                     </div>
