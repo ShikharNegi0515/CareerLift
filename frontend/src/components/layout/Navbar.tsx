@@ -53,27 +53,26 @@ export default function Navbar() {
     user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN
       ? '/admin'
       : user?.role === UserRole.EMPLOYER
-      ? '/employer'
-      : '/dashboard';
+        ? '/employer'
+        : '/dashboard';
 
   // Role credential helper
   const getRoleCredential = (role?: string) => {
     switch (role) {
       case UserRole.SUPER_ADMIN: return { label: 'SA', bg: 'linear-gradient(135deg, #6f42c1 0%, #5a2d9c 100%)', ring: '#6f42c1', name: 'Super Admin' };
-      case UserRole.ADMIN:       return { label: 'AD', bg: 'linear-gradient(135deg, #dc3545 0%, #b02a37 100%)', ring: '#dc3545', name: 'Admin' };
-      case UserRole.EMPLOYER:    return { label: 'EM', bg: 'linear-gradient(135deg, #fd7e14 0%, #d9620c 100%)', ring: '#fd7e14', name: 'Employer' };
-      default:                   return { label: 'JS', bg: 'linear-gradient(135deg, #00a7b5 0%, #008b97 100%)', ring: '#00a7b5', name: 'Job Seeker' };
+      case UserRole.ADMIN: return { label: 'AD', bg: 'linear-gradient(135deg, #dc3545 0%, #b02a37 100%)', ring: '#dc3545', name: 'Admin' };
+      case UserRole.EMPLOYER: return { label: 'EM', bg: 'linear-gradient(135deg, #fd7e14 0%, #d9620c 100%)', ring: '#fd7e14', name: 'Employer' };
+      default: return { label: 'JS', bg: 'linear-gradient(135deg, #00a7b5 0%, #008b97 100%)', ring: '#00a7b5', name: 'Job Seeker' };
     }
   };
   const cred = getRoleCredential(user?.role);
 
   return (
     <header
-      className={`sticky top-4 z-50 px-3 sm:px-4 w-full transition-all duration-500 ease-in-out ${
-        isHidden
-          ? 'opacity-0 -translate-y-24 pointer-events-none'
-          : 'opacity-100 translate-y-0'
-      }`}
+      className={`sticky top-4 z-50 px-3 sm:px-4 w-full transition-all duration-500 ease-in-out ${isHidden
+        ? 'opacity-0 -translate-y-24 pointer-events-none'
+        : 'opacity-100 translate-y-0'
+        }`}
     >
       <div className="navbar-pill pointer-events-auto flex items-center justify-between h-14 sm:h-16 px-4 sm:px-6" style={{ overflow: 'visible' }}>
         {/* Brand Logo */}
