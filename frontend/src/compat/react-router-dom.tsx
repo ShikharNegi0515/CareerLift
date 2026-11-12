@@ -114,9 +114,17 @@ export const NavLink = React.forwardRef<HTMLAnchorElement, NavLinkProps>(
 
 NavLink.displayName = 'NavLink';
 
+export const OutletContext = React.createContext<React.ReactNode>(null);
+
+export function Outlet() {
+  const content = React.useContext(OutletContext);
+  return <>{content}</>;
+}
+
 export default {
   Link,
   NavLink,
+  Outlet,
   useNavigate,
   useLocation,
   useParams,

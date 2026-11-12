@@ -1,17 +1,17 @@
 'use client';
 
-import { Outlet } from 'react-router-dom';
+import React from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import MarketTickerRibbon from './MarketTickerRibbon';
 
-export default function PublicLayout() {
+export default function PublicLayout({ children }: { children?: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <MarketTickerRibbon />
       <Navbar />
       <main style={{ flex: 1 }}>
-        <Outlet />
+        {children}
       </main>
       <Footer />
     </div>

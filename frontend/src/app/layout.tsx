@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import '@/index.css';
 import { Providers } from './providers';
+import LayoutWrapper from '@/components/layout/LayoutWrapper';
 
 export const metadata: Metadata = {
   title: 'CareerLift — The AI-Powered Tech Job & ATS Platform',
@@ -21,7 +22,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased bg-[#03060a] text-slate-100">
-        <Providers>{children}</Providers>
+        <Providers>
+          <LayoutWrapper>
+            {children}
+          </LayoutWrapper>
+        </Providers>
       </body>
     </html>
   );

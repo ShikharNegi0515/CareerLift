@@ -41,7 +41,7 @@ const adminNav = [
   { to: '/admin/newsletter',        label: 'Newsletter',        icon: Send },
 ];
 
-interface Props { role: 'seeker' | 'employer' | 'admin'; }
+interface Props { role: 'seeker' | 'employer' | 'admin'; children?: React.ReactNode; }
 
 function SidebarContent({
   navItems, user, roleLabel, roleColor, handleLogout, onNavigate,
@@ -165,7 +165,7 @@ function SidebarContent({
   );
 }
 
-export default function DashboardLayout({ role }: Props) {
+export default function DashboardLayout({ role, children }: Props) {
   const { user, logout }   = useAuth();
   const navigate            = useNavigate();
   const [mobileOpen, setMo] = useState(false);
@@ -267,7 +267,7 @@ export default function DashboardLayout({ role }: Props) {
 
         {/* Content */}
         <main style={{ flex:1, padding:'28px 32px', maxWidth:1300, width:'100%', margin:'0 auto' }}>
-          <Outlet />
+          {children ?? <Outlet />}
         </main>
       </div>
 
