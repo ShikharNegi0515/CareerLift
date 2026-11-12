@@ -19,3 +19,4 @@ export default function DashboardRouteLayout({
 
   return <DashboardLayout role={role}>{children}</DashboardLayout>;
 }
+
