@@ -1,3 +1,5 @@
+'use client';
+
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Lock, Cookie, Eye, RefreshCw, Mail, Database, Share2, AlertTriangle } from 'lucide-react';
 

@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import {
   Sparkles, CheckCircle2, AlertTriangle, ArrowRight,

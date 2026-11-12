@@ -1,3 +1,5 @@
+'use client';
+
 import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { FileText, Upload, Trash2, Star, Download, Eye, Plus, Loader2, AlertCircle, Sparkles, Check, CheckCircle2 } from 'lucide-react';

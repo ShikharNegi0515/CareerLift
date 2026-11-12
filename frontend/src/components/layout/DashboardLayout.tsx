@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/store/auth';

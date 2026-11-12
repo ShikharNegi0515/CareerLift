@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { Sparkles, TrendingUp, ShieldCheck, Flame, ArrowUpRight, DollarSign, Building2 } from 'lucide-react';
 import { Link } from 'react-router-dom';

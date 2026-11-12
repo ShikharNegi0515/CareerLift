@@ -1,3 +1,5 @@
+'use client';
+
 import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Search, Loader2 } from 'lucide-react';

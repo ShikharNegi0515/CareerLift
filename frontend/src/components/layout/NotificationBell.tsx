@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Bell, Check, Trash2, ExternalLink, Loader2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';

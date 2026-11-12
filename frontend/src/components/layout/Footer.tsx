@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Briefcase, MapPin, Phone, Mail, ArrowUpRight, Globe, CheckCircle2, Send, Sparkles } from 'lucide-react';

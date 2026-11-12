@@ -1,3 +1,5 @@
+'use client';
+
 import { Link } from 'react-router-dom';
 import {
   Users, Target, Award, Heart, CheckCircle2, ArrowRight,

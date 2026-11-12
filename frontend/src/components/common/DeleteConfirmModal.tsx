@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useCallback } from 'react';
 import { X, Trash2, Loader2, TriangleAlert } from 'lucide-react';
 

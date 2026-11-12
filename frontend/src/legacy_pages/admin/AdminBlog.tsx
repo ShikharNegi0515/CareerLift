@@ -1,3 +1,5 @@
+'use client';
+
 import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Eye, Loader2, X, AlertCircle, BookOpen } from 'lucide-react';

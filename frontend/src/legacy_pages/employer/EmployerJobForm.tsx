@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Save, ArrowLeft, Plus, X, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';

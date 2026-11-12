@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { Save, Building2, MapPin, Globe, CheckCircle, Camera, Loader2, AlertCircle } from 'lucide-react';
 import api from '@/api/client';

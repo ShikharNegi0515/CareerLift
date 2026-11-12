@@ -4,6 +4,7 @@ import React from 'react';
 import NextLink from 'next/link';
 import { useRouter, usePathname, useSearchParams as useNextSearchParams } from 'next/navigation';
 
+
 interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   to?: string;
   href?: string;
@@ -84,8 +85,38 @@ export function useSearchParams(): [URLSearchParams, (params: URLSearchParams | 
   return [new URLSearchParams(), () => {}];
 }
 
+// NavLink — supports both string className and render-prop `({ isActive }) => string`
+interface NavLinkProps extends Omit<LinkProps, 'className'> {
+  end?: boolean;
+  className?: string | ((state: { isActive: boolean }) => string);
+}
+
+export const NavLink = React.forwardRef<HTMLAnchorElement, NavLinkProps>(
+  ({ to, href, end, className, children, ...props }, ref) => {
+    const pathname = usePathname() ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+    const targetUrl = to || href || '#';
+
+    // Active if pathname matches; `end` means exact match
+    const isActive = end
+      ? pathname === targetUrl
+      : pathname === targetUrl || pathname.startsWith(targetUrl + '/');
+
+    const resolvedClass =
+      typeof className === 'function' ? className({ isActive }) : className;
+
+    return (
+      <NextLink ref={ref} href={targetUrl} className={resolvedClass} {...props}>
+        {children}
+      </NextLink>
+    );
+  }
+);
+
+NavLink.displayName = 'NavLink';
+
 export default {
   Link,
+  NavLink,
   useNavigate,
   useLocation,
   useParams,

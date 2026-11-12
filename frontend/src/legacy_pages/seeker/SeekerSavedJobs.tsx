@@ -1,3 +1,5 @@
+'use client';
+
 import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';

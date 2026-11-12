@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MapPin, Globe, Users, Calendar, Briefcase, Building2, ExternalLink, Loader2, AlertCircle, ArrowLeft, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';

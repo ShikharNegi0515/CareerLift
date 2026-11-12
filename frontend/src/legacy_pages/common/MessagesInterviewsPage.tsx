@@ -1,3 +1,5 @@
+'use client';
+
 import { MessageSquare, Calendar, Clock, Rocket, Video } from 'lucide-react';
 
 export default function MessagesInterviewsPage() {

@@ -1,3 +1,5 @@
+'use client';
+
 import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { MessageSquare, Clock, CheckCircle, Loader2, AlertCircle, X, Send } from 'lucide-react';

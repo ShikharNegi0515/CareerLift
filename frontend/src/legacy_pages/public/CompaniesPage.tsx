@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, MapPin, Building2, Users, ChevronLeft, ChevronRight, Loader2, AlertCircle } from 'lucide-react';

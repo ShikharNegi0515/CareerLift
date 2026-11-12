@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useRef } from 'react';
 import { useAuth } from '@/store/auth';
 import { Bell, Lock, Shield, Trash2, Save, Eye, EyeOff, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';

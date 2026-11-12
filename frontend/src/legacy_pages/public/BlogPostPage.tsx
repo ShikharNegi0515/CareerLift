@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Calendar, Clock, Tag, ArrowLeft, Loader2, AlertCircle, Eye, Share2, BookOpen } from 'lucide-react';

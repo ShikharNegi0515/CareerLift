@@ -1,3 +1,5 @@
+'use client';
+
 import { Link } from 'react-router-dom';
 import { Search, Home, ArrowRight } from 'lucide-react';
 

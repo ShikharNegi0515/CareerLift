@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { useAuth } from '@/store/auth';
 import { Settings, Shield, Bell, Save, CheckCircle } from 'lucide-react';

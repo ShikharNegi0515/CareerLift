@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Loader2, X, FolderTree, AlertCircle } from 'lucide-react';
 import api from '@/api/client';

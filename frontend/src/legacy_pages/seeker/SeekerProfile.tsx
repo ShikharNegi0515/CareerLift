@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/store/auth';
 import { User, Plus, Trash2, Save, X, MapPin, Phone, Globe, CheckCircle, Link2, Loader2, AlertCircle } from 'lucide-react';
