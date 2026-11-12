@@ -187,3 +187,43 @@ export const ClientAdminSettings = dynamic(
   () => import('@/legacy_pages/admin/AdminSettings'),
   { ssr: false, loading: () => <Loader text="Loading Admin Settings..." /> }
 );
+
+// ── Extra public routes ──────────────────────────────────────────────────
+export const ClientForgotPasswordPage = dynamic(
+  () => import('@/legacy_pages/public/ForgotPasswordPage'),
+  { ssr: false }
+);
+export const ClientResetPasswordPage = dynamic(
+  () => import('@/legacy_pages/public/ResetPasswordPage'),
+  { ssr: false }
+);
+export const ClientGoogleCallbackPage = dynamic(
+  () => import('@/legacy_pages/public/GoogleCallbackPage'),
+  { ssr: false }
+);
+export const ClientPrivacyPolicyPage = dynamic(
+  () => import('@/legacy_pages/public/PrivacyPolicyPage'),
+  { ssr: false }
+);
+export const ClientTermsPage = dynamic(
+  () => import('@/legacy_pages/public/TermsPage'),
+  { ssr: false }
+);
+export const ClientSecurityTrustPage = dynamic(
+  () => import('@/legacy_pages/public/SecurityTrustPage'),
+  { ssr: false }
+);
+export const ClientUnsubscribePage = dynamic(
+  () => import('@/legacy_pages/public/UnsubscribePage'),
+  { ssr: false }
+);
+export const ClientNotFoundPage = dynamic(
+  () => import('@/legacy_pages/public/NotFoundPage'),
+  { ssr: false }
+);
+
+// ── Admin extra ──────────────────────────────────────────────────────────
+export const ClientAdminRecruiterInvites = dynamic(
+  () => import('@/legacy_pages/admin/AdminRecruiterInvites'),
+  { ssr: false }
+);
