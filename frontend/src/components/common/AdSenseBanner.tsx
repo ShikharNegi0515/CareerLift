@@ -33,8 +33,8 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
   const adRef = useRef<HTMLModElement | null>(null);
 
   // You can set VITE_ADSENSE_CLIENT in your .env or replace with your ca-pub ID
-  const adClient = import.meta.env.VITE_ADSENSE_CLIENT || 'ca-pub-XXXXXXXXXXXXXXXX';
-  const isProduction = import.meta.env.PROD;
+  const adClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || 'ca-pub-XXXXXXXXXXXXXXXX';
+  const isProduction = process.env.NODE_ENV === 'production';
 
   useEffect(() => {
     // Check if script exists and element has not been populated yet

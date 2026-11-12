@@ -3,7 +3,7 @@
  * Conforms to schema.org standards for Google for Jobs, Rich Snippets, and AI search engines.
  */
 
-const SITE_URL = import.meta.env.VITE_APP_URL || 'https://careerlift.com';
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com';
 const BRAND_NAME = 'CareerLift';
 
 /**

@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect } from 'react';
 
 interface SeoHeadProps {
@@ -11,7 +13,7 @@ interface SeoHeadProps {
   schemaId?: string;
 }
 
-const SITE_URL = (import.meta.env.VITE_APP_URL || 'https://careerlift.com').replace(/\/$/, '');
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com').replace(/\/$/, '');
 const DEFAULT_TITLE = 'CareerLift - Modern Job Portal & Career Platform';
 const DEFAULT_DESC = 'Discover high-paying US tech jobs, AI roles, and remote engineering positions. Transparent salaries, direct hiring manager applications, and ATS resume intelligence.';
 const DEFAULT_IMAGE = `${SITE_URL}/images/hero_pro_bg.jpg`;

@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
 import NextLink from 'next/link';
+import { useRouter, usePathname, useSearchParams as useNextSearchParams } from 'next/navigation';
 
 interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   to?: string;
@@ -19,26 +22,53 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
 
 Link.displayName = 'Link';
 
+type NavigateOptions = { replace?: boolean; state?: unknown };
+
 export function useNavigate() {
-  return (path: string) => {
-    if (typeof window !== 'undefined') {
-      window.location.href = path;
+  const router = useRouter();
+  return (path: string | number, options?: NavigateOptions) => {
+    if (typeof path === 'number') {
+      // Numeric arg: history back/forward
+      window.history.go(path);
+      return;
+    }
+    if (options?.replace) {
+      router.replace(path);
+    } else {
+      router.push(path);
     }
   };
 }
 
 export function useLocation() {
-  if (typeof window !== 'undefined') {
-    return {
-      pathname: window.location.pathname,
-      search: window.location.search,
-      hash: window.location.hash,
-    };
+  const pathname = usePathname();
+  // useNextSearchParams() is Suspense-compatible; fall back to window in SSR-less context
+  let search = '';
+  try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const sp = useNextSearchParams();
+    search = sp ? `?${sp.toString()}` : '';
+  } catch {
+    if (typeof window !== 'undefined') search = window.location.search;
   }
-  return { pathname: '/', search: '', hash: '' };
+  return {
+    pathname: pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/'),
+    search,
+    hash: typeof window !== 'undefined' ? window.location.hash : '',
+  };
 }
 
 export function useParams<T extends Record<string, string>>(): T {
+  // Parse params from pathname segments at runtime.
+  // Next.js App Router passes params via page props; for client components that
+  // haven't received them as props, we parse the URL as a best-effort fallback.
+  if (typeof window !== 'undefined') {
+    const segments = window.location.pathname.split('/').filter(Boolean);
+    // Heuristic: last segment is usually the slug/id param
+    const last = segments[segments.length - 1] ?? '';
+    const secondLast = segments[segments.length - 2] ?? '';
+    return { slug: last, id: last, [secondLast]: last } as unknown as T;
+  }
   return {} as T;
 }
 
@@ -46,7 +76,7 @@ export function useSearchParams(): [URLSearchParams, (params: URLSearchParams | 
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
     const setParams = (newParams: URLSearchParams | Record<string, string>) => {
-      const q = new URLSearchParams(newParams).toString();
+      const q = new URLSearchParams(newParams as Record<string, string>).toString();
       window.history.pushState(null, '', `${window.location.pathname}?${q}`);
     };
     return [params, setParams];

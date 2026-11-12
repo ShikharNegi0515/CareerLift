@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 import api from '@/api/client';
 import type { User, LoginDto, RegisterDto, AuthResponse } from '@/types';
