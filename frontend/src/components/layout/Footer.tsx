@@ -70,18 +70,18 @@ export default function Footer() {
     <footer className="footer">
       <div className="container">
         {/* Newsletter Subscription Banner */}
-        <div className="mb-14 p-6 md:p-8 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-slate-700/60 shadow-xl relative overflow-hidden">
-          <div className="absolute right-0 top-0 -mt-10 -mr-10 w-64 h-64 bg-[#00a7b5]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="mb-14 p-6 md:p-8 rounded-2xl bg-white border border-[#b2e9ec]/80 shadow-[0_10px_35px_rgba(0,167,181,0.08)] relative overflow-hidden">
+          <div className="absolute right-0 top-0 -mt-10 -mr-10 w-64 h-64 bg-[#00a7b5]/10 rounded-full blur-3xl pointer-events-none" />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
             <div className="lg:col-span-5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00a7b5]/20 text-[#00e1f4] text-xs font-semibold mb-2.5">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e6f7f8] text-[#008b97] border border-[#b2e9ec] text-xs font-semibold mb-2.5">
                 <Sparkles size={13} />
                 <span>Weekly Curated Digest</span>
               </div>
-              <h4 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+              <h4 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
                 Get handpicked jobs &amp; hiring insights
               </h4>
-              <p className="text-slate-400 text-xs md:text-sm mt-1.5 leading-relaxed">
+              <p className="text-slate-500 text-xs md:text-sm mt-1.5 leading-relaxed">
                 Tailored for your role: high-paying tech openings for job seekers, top-tier talent metrics &amp; applicant insights for employers.
               </p>
             </div>
@@ -89,8 +89,8 @@ export default function Footer() {
             <div className="lg:col-span-7">
               <form onSubmit={handleSubscribe} className="space-y-2.5">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-medium text-slate-300">I am a:</span>
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs text-white">
+                  <span className="text-xs font-medium text-slate-500">I am a:</span>
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs text-slate-700">
                     <input
                       type="radio"
                       name="footer_newsletter_role"
@@ -101,7 +101,7 @@ export default function Footer() {
                     />
                     <span>Job Seeker (Openings &amp; Tips)</span>
                   </label>
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs text-white">
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs text-slate-700">
                     <input
                       type="radio"
                       name="footer_newsletter_role"
@@ -123,7 +123,7 @@ export default function Footer() {
                       placeholder="Enter your work or personal email..."
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 bg-slate-950/70 text-white placeholder-slate-500 rounded-xl border border-slate-700 focus:outline-none focus:border-[#00a7b5] text-sm"
+                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 text-slate-900 placeholder-slate-400 rounded-xl border border-slate-200 focus:outline-none focus:border-[#00a7b5] text-sm"
                     />
                   </div>
                   <button
@@ -144,9 +144,8 @@ export default function Footer() {
 
                 {status && (
                   <div
-                    className={`text-xs flex items-center gap-1.5 pt-1 ${
-                      status.type === 'success' ? 'text-emerald-400 font-medium' : 'text-rose-400 font-medium'
-                    }`}
+                    className={`text-xs flex items-center gap-1.5 pt-1 ${status.type === 'success' ? 'text-emerald-600 font-medium' : 'text-rose-600 font-medium'
+                      }`}
                   >
                     {status.type === 'success' && <CheckCircle2 size={14} />}
                     <span>{status.message}</span>
@@ -194,13 +193,13 @@ export default function Footer() {
 
             <div className="flex gap-2.5 mt-6">
               <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="GitHub">
-                <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg>
               </a>
               <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="Twitter">
-                <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
               </a>
               <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="LinkedIn">
-                <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451c.979 0 1.778-.773 1.778-1.729V1.73C24 .774 23.205 0 22.222 0h.003z"/></svg>
+                <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451c.979 0 1.778-.773 1.778-1.729V1.73C24 .774 23.205 0 22.222 0h.003z" /></svg>
               </a>
               <a href="https://careerlift.io" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="Website">
                 <Globe size={15} />
