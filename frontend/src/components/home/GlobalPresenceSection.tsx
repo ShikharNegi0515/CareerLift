@@ -216,12 +216,15 @@ export default function GlobalPresenceSection() {
     }
 
     const dotOpacity = pointersTriggered && !numberPinsTriggered ? String(pointersOpacity) : '0';
-    const dotScale = pointersTriggered && !numberPinsTriggered ? '1' : '0';
+    const dotTransform = pointersTriggered && !numberPinsTriggered
+      ? 'translate(-50%, -50%) scale(1)'
+      : 'translate(-50%, -50%) scale(0)';
+
     for (let i = 0; i < pinDotRefs.current.length; i++) {
       const el = pinDotRefs.current[i];
       if (el) {
         el.style.opacity = dotOpacity;
-        el.style.scale = dotScale;
+        el.style.transform = dotTransform;
       }
     }
 
@@ -440,7 +443,19 @@ export default function GlobalPresenceSection() {
                     {/* Small Dot */}
                     <div
                       ref={el => { pinDotRefs.current[pinIdx] = el; }}
-                      style={{ position: 'absolute', width: '24px', height: '24px', transform: 'translate(-50%, -50%)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, scale: '0', transition: 'opacity 0.28s ease, scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)', pointerEvents: 'none' }}
+                      style={{
+                        position: 'absolute',
+                        width: '24px',
+                        height: '24px',
+                        transform: 'translate(-50%, -50%) scale(0)',
+                        transformOrigin: 'center center',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        opacity: 0,
+                        transition: 'opacity 0.28s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                        pointerEvents: 'none',
+                      }}
                     >
                       {pointersActive && !numberPinsActive && (
                         <div className="hub-radar-ring" style={{ animationDelay: `${(pinIdx % 4) * 0.45}s` }} />

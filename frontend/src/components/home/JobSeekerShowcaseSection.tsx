@@ -43,21 +43,21 @@ const CARDS: CardData[] = [
 // data-stacking-cards-desktop-y="2.5em, 0em, 3.25em, 5.5em"
 // data-stacking-cards-desktop-rotate="-6, -2, 3, 7"
 const DESKTOP_CONFIG = {
-  x: [-16, -5.25, 5.25, 16], // em
-  y: [2.5, 0, 3.25, 5.5],    // em
-  rot: [-6, -2, 3, 7],       // deg
+  x: [-15, -5, 5, 15],  // em
+  y: [1.0, 0, 1.2, 2.5],  // reduced vertical offset so bottom of cards never get cut off
+  rot: [-5, -2, 2.5, 6], // deg
 };
 
 const TABLET_CONFIG = {
-  x: [-6, -2, 2, 6],
-  y: [1.5, 0, 2, 3.5],
-  rot: [-4, -1.5, 2, 5],
+  x: [-5, -1.8, 1.8, 5],
+  y: [0.8, 0, 1.0, 1.8],
+  rot: [-3.5, -1.2, 1.8, 4],
 };
 
 const MOBILE_CONFIG = {
-  x: [-1.5, -0.5, 0.5, 1.5],
+  x: [-1.2, -0.4, 0.4, 1.2],
   y: [0, 0, 0, 0],
-  rot: [-3, -1, 2, 4],
+  rot: [-2.5, -0.8, 1.5, 3],
 };
 
 export const JobSeekerShowcaseSection: React.FC = () => {
@@ -147,14 +147,14 @@ export const JobSeekerShowcaseSection: React.FC = () => {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
         
         {/* Sticky Pinned Heading with clear offset below the navbar pill */}
-        <div className="sticky top-[5.5rem] sm:top-[6rem] z-20 pointer-events-none mb-6">
+        <div className="sticky top-[5.25rem] sm:top-[5.5rem] z-20 pointer-events-none mb-6">
           <div className="pointer-events-auto max-w-2xl">
             <h2 className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#00a7b5]">
-              Ticketflow // Stage Transparency
+              Streamlined Hiring // Direct Fast-Track
             </h2>
-            <p className="m-0 font-display text-[clamp(26px,3.5vw,48px)] font-black uppercase leading-none tracking-[-0.045em] text-[#f5f3f0]">
-              Ticket erin. <br />
-              <span className="text-[#00a7b5]">Binnen 3 werkdagen</span> opgeleverd.
+            <p className="m-0 font-display text-[clamp(26px,3.5vw,46px)] font-black uppercase leading-[1.08] tracking-[-0.045em] text-[#f5f3f0]">
+              Submit Once. <br />
+              <span className="text-[#00a7b5]">Interview In 3 Days</span> Guaranteed.
             </p>
           </div>
         </div>
@@ -171,9 +171,9 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                 ref={(el) => {
                   cardItemRefs.current[idx] = el;
                 }}
-                className="cards-stack__item w-full max-w-[21em] sm:max-w-[23em] sticky"
+                className="cards-stack__item w-full max-w-[20em] sm:max-w-[21.5em] sticky"
                 style={{
-                  top: 'clamp(14em, 32vh, 18em)',
+                  top: 'clamp(9.5rem, 18vh, 12.5rem)',
                   // Cards have zIndex: 1 to 4, so heading with zIndex: 20 is always visible in top-left
                   zIndex: idx + 1,
                 }}

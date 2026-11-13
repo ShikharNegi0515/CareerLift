@@ -1730,28 +1730,29 @@ textarea.form-control {
 /* Radar ping wave radiating from active city hubs */
 @keyframes hub-radar-ping {
   0% {
-    transform: translate(-50%, -50%) scale(0.85);
+    transform: scale(0.85);
     opacity: 0.85;
   }
   60% {
     opacity: 0.35;
   }
   100% {
-    transform: translate(-50%, -50%) scale(2.6);
+    transform: scale(2.6);
     opacity: 0;
   }
 }
 
 .hub-radar-ring {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 22px;
-  height: 22px;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   border: 1.5px solid rgba(234, 118, 0, 0.7);
   pointer-events: none;
   animation: hub-radar-ping 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  transform-origin: center center;
 }
 
 /* Subtle breathing glow on large number pins */
