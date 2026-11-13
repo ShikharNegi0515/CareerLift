@@ -225,7 +225,7 @@ export const EmployerShowcaseSection: React.FC = () => {
               className="why-bettr_card-list-item w-full flex justify-center"
               style={{
                 position: 'sticky',
-                top: '15dvh',
+                top: '22dvh',
                 zIndex: idx + 10,
                 maxWidth: '60rem',
               }}
