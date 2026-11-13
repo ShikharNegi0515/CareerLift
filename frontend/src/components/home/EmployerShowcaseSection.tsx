@@ -153,6 +153,11 @@ export const EmployerShowcaseSection: React.FC = () => {
           onEnter: () => pulseElement(targetEl),
         });
       });
+
+      // Ensure ScrollTrigger recalculates layout now and after fonts/images load
+      ScrollTrigger.refresh();
+      const timer = setTimeout(() => ScrollTrigger.refresh(), 500);
+      return () => clearTimeout(timer);
     }, sectionRef);
 
     return () => ctx.revert();
@@ -162,7 +167,7 @@ export const EmployerShowcaseSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="employer-showcase-section"
-      className="section_why-bettr relative w-full overflow-hidden select-none"
+      className="section_why-bettr relative w-full overflow-visible select-none"
       style={{
         position: 'relative',
         backgroundColor: '#2c1c0f', // Bettr Coffee
