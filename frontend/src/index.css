@@ -1746,13 +1746,16 @@ textarea.form-control {
   position: absolute;
   top: 0;
   left: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border: 1.5px solid rgba(234, 118, 0, 0.7);
+  border: 1.5px solid rgba(234, 118, 0, 0.75);
   pointer-events: none;
   animation: hub-radar-ping 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
   transform-origin: center center;
+  box-sizing: border-box;
 }
 
 /* Subtle breathing glow on large number pins */
