@@ -8,6 +8,22 @@
    Ice Tint #e6f7f8 / #edf7f8, Accent Emerald #10b981
    ========================================================== */
 
+@font-face {
+  font-family: 'Jobclarendon';
+  src: url('/fonts/JobClarendon-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Agipo';
+  src: url('/fonts/Agipo-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --teal: #00a7b5;
   --teal-dark: #008b97;
