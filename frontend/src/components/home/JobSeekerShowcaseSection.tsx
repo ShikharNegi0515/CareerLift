@@ -182,7 +182,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                         ${
                           card.isTeal
                             ? 'bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white border-[#00a7b5]/40 shadow-[0_24px_60px_rgba(0,167,181,0.35)]'
-                            : 'bg-[#f1f5f9] text-[#0f172a] border-[#e2e8f0] shadow-[0_20px_45px_rgba(15,23,42,0.08)]'
+                            : 'bg-white text-slate-900 border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.08)]'
                         }
                       `}
                       style={{
@@ -194,7 +194,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                         <span
                           className={`
                             font-display font-black text-[5em] sm:text-[5.5em] leading-[0.92] tracking-[-0.055em]
-                            ${card.isTeal ? 'text-white' : 'text-[#0f172a]'}
+                            ${card.isTeal ? 'text-white' : 'text-slate-900'}
                           `}
                         >
                           {card.number}
@@ -205,7 +205,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                             ${
                               card.isTeal
                                 ? 'border-white/30 text-white bg-white/20'
-                                : 'border-slate-300 text-slate-500 bg-white'
+                                : 'border-slate-200 text-slate-500 bg-slate-50'
                             }
                           `}
                         >
@@ -218,7 +218,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                         <h3
                           className={`
                             font-display font-black text-[1.9em] sm:text-[2.25em] leading-[0.98] uppercase tracking-[-0.055em] mb-3 text-balance
-                            ${card.isTeal ? 'text-white' : 'text-[#0f172a]'}
+                            ${card.isTeal ? 'text-white' : 'text-slate-900'}
                           `}
                         >
                           {card.title}
