@@ -20,6 +20,8 @@ const TESTIMONIALS = [
 
 export const TestimonialsSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const firstCardRef = useRef<HTMLElement>(null);
+  const headingBoxRef = useRef<HTMLDivElement>(null);
   const [titleOpacity, setTitleOpacity] = useState(1);
 
   useEffect(() => {
@@ -29,20 +31,29 @@ export const TestimonialsSection: React.FC = () => {
       ticking = true;
       requestAnimationFrame(() => {
         ticking = false;
-        const section = sectionRef.current;
-        if (!section) return;
-        const rect = section.getBoundingClientRect();
-        // rect.top goes from positive (before section) → 0 (section top at viewport top)
-        // → negative (scrolled past). scrolledIn = how many px we've scrolled into the section.
-        const scrolledIn = -rect.top;
-        if (scrolledIn <= 0) {
-          // Section not yet reached — heading fully visible
+        const firstCard = firstCardRef.current;
+        const headingBox = headingBoxRef.current;
+
+        if (!firstCard || !headingBox) return;
+
+        const cardRect = firstCard.getBoundingClientRect();
+        const headingRect = headingBox.getBoundingClientRect();
+
+        // Exact distance between the top of the first card and the center/top of the heading
+        // When card is below the heading: cardRect.top > headingRect.bottom
+        // As the card moves up and passes through the heading:
+        const startFade = headingRect.bottom + 120; // starts fading slightly before meeting
+        const endFade = headingRect.top + 50;       // fully transparent by the time it reaches the top of the heading
+
+        if (cardRect.top >= startFade) {
           setTitleOpacity(1);
+        } else if (cardRect.top <= endFade) {
+          // Reached or passed the first comment: FULL TRANSPARENCY (watermark ~0.05)
+          setTitleOpacity(0.05);
         } else {
-          // Fade aggressively: complete transparency by ~300px of scroll
-          // so that by the time the first card row crosses the heading, it's already a ghost
-          const progress = Math.min(1, scrolledIn / 300);
-          setTitleOpacity(Math.max(0.08, 1 - progress * 0.92));
+          const progress = (startFade - cardRect.top) / (startFade - endFade);
+          const opacity = 1 - progress * 0.95;
+          setTitleOpacity(Math.max(0.05, opacity));
         }
       });
     };
@@ -89,45 +100,43 @@ export const TestimonialsSection: React.FC = () => {
            (50vh - 150px) from the viewport top, this sticks */
         .tl-heading-sticky {
           position: sticky;
-          /*
-            top: calc(50vh - 150px) means: when this element's
-            top edge would go above (50vh - 150px) from the
-            viewport top, it sticks.
-            150px ≈ half the two-line heading height at 6rem.
-            So the heading's CENTER sits at ~50vh of the viewport.
-          */
           top: calc(50vh - 150px);
           display: flex;
           justify-content: center;
           align-items: flex-start;
           text-align: center;
-          /* Push the box down from the top of the section so the
-             heading initially appears at the top of the section,
-             not above it. This padding creates whitespace so the
-             heading naturally starts visible at the top of the
-             section before it snaps to sticky. */
-          padding: 80px 6vw 0;
+          padding: 80px 2vw 0;
+          width: 100%;
         }
 
         .tl-heading-sticky h2 {
           margin: 0;
-          font-size: clamp(2.2rem, 5.5vw, 6rem);
+          font-size: clamp(2.2rem, 4.4vw, 5.2rem);
           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
             "Helvetica Neue", Arial, sans-serif;
           font-weight: 600;
-          line-height: 1.1;
-          letter-spacing: -2.5px;
+          line-height: 1.15;
+          letter-spacing: -2px;
           color: #2b3553;
-          max-width: 1050px;
+          max-width: 1550px;
+          width: 100%;
           text-transform: none;
           will-change: opacity;
         }
 
+        .tl-heading-sticky h2 .first-line {
+          white-space: nowrap;
+          display: inline-block;
+        }
+
         @media (max-width: 1024px) {
           .tl-heading-sticky h2 {
-            font-size: clamp(2rem, 5vw, 4rem);
-            letter-spacing: -1.5px;
-            max-width: 700px;
+            font-size: clamp(1.8rem, 4.2vw, 3.6rem);
+            letter-spacing: -1.2px;
+            max-width: 95%;
+          }
+          .tl-heading-sticky h2 .first-line {
+            white-space: normal;
           }
         }
         @media (max-width: 768px) {
@@ -159,16 +168,16 @@ export const TestimonialsSection: React.FC = () => {
         .tl-cards-layer {
           position: relative;
           z-index: 1;
-          padding: 350px 5vw 0;
+          padding: 350px 5vw 120px;
           max-width: 1500px;
           margin: 0 auto;
         }
 
         @media (max-width: 768px) {
-          .tl-cards-layer { padding-top: 240px; }
+          .tl-cards-layer { padding: 240px 5vw 80px; }
         }
         @media (max-width: 480px) {
-          .tl-cards-layer { padding-top: 180px; }
+          .tl-cards-layer { padding: 180px 5vw 60px; }
         }
 
         /* ─── GRID ────────────────────────────────────────── */
@@ -266,53 +275,6 @@ export const TestimonialsSection: React.FC = () => {
           .tl-card:nth-child(8) { padding-right: 0; padding-left: 4rem; }
           .tl-card:nth-child(9) { padding-left: 1rem; }
         }
-
-        /* ─── TAGLINE + CTA ──────────────────────────── */
-        .tl-footer {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          align-items: center;
-          gap: 3rem;
-          position: relative;
-          z-index: 1;
-          padding: 80px 5vw 100px;
-          max-width: 1500px;
-          margin: 0 auto;
-        }
-        @media (max-width: 768px) {
-          .tl-footer { gap: 1.5rem; padding: 50px 5vw 70px; }
-        }
-
-        .tl-footer h3 {
-          margin: 0;
-          font-size: 2rem;
-          font-weight: 500;
-          color: #282d4d;
-          letter-spacing: -1px;
-          font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-
-        .tl-cta {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.75rem;
-          padding: 1rem 2rem;
-          border-radius: 9999px;
-          background: #ffffff;
-          border: 1px solid rgba(73, 60, 43, 0.18);
-          font-weight: 500;
-          font-size: 1rem;
-          color: #282d4d;
-          box-shadow: 0 4px 14px rgba(73, 60, 43, 0.06);
-          text-decoration: none;
-          transition: all 0.2s ease;
-          font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-        .tl-cta:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(73, 60, 43, 0.12);
-        }
       `}</style>
 
       <section ref={sectionRef} className="tl-section">
@@ -320,9 +282,11 @@ export const TestimonialsSection: React.FC = () => {
 
           {/* ── STICKY HEADING (behind cards) ── */}
           <div className="tl-heading-layer">
-            <div className="tl-heading-sticky">
+            <div ref={headingBoxRef} className="tl-heading-sticky">
               <h2 style={{ opacity: titleOpacity }}>
-                Kind Words From Our Successful Students
+                <span className="first-line">Kind Words From Our Successful</span>
+                <br />
+                <span>Students</span>
               </h2>
             </div>
           </div>
@@ -330,28 +294,18 @@ export const TestimonialsSection: React.FC = () => {
           {/* ── TESTIMONIAL CARDS (scroll over the heading) ── */}
           <div className="tl-cards-layer">
             <div className="tl-grid">
-              {TESTIMONIALS.map((t) => (
-                <article key={t.id} className="tl-card">
+              {TESTIMONIALS.map((t, idx) => (
+                <article
+                  key={t.id}
+                  ref={idx === 0 ? firstCardRef : undefined}
+                  className="tl-card"
+                >
                   <div className="tl-bubble">
                     <img src={t.img} alt={t.alt} loading="lazy" />
                   </div>
                 </article>
               ))}
             </div>
-          </div>
-
-          {/* ── BOTTOM TAGLINE & CTA ── */}
-          <div className="tl-footer">
-            <h3>And that&apos;s just a preview</h3>
-            <Link href="/jobs" className="tl-cta">
-              <span>Read Even More</span>
-              <svg width="16" height="17" viewBox="0 0 16 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M11.0387 11.3505L11.9025 12.2144L16 8.11688L11.9025 4.01941L11.0387 4.88326L13.6614 7.50596H0V8.72781H13.6614L11.0387 11.3505Z"
-                  fill="#F57A47"
-                />
-              </svg>
-            </Link>
           </div>
 
         </div>
