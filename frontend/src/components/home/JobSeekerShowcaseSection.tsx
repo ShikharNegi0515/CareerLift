@@ -38,23 +38,23 @@ const CARDS: CardData[] = [
   },
 ];
 
-// Fan coordinates shifted to the right column zone so they NEVER overlap the left text
+// Cards fan coordinates placed in the right half so they never overlap the sticky left text
 const DESKTOP_CONFIG = {
-  x: [-5.5, -1.8, 1.8, 5.5],  // em - fanned within right column
-  y: [1.0, 0, 1.0, 2.2],       // em
-  rot: [-4, -1.5, 1.5, 4],     // deg
+  x: [-12.0, -4.0, 4.0, 12.0],  // em - wide fan within right staging area
+  y: [1.2, 0, 0.4, 2.0],        // em
+  rot: [-6, -2, 2, 6],          // deg
 };
 
 const TABLET_CONFIG = {
-  x: [-4, -1.2, 1.2, 4],
-  y: [0.8, 0, 0.8, 1.8],
-  rot: [-3, -1, 1, 3],
+  x: [-7.5, -2.5, 2.5, 7.5],
+  y: [1.0, 0, 0.4, 1.6],
+  rot: [-4, -1.5, 1.5, 4],
 };
 
 const MOBILE_CONFIG = {
-  x: [-1.0, -0.3, 0.3, 1.0],
-  y: [0, 0, 0, 0],
-  rot: [-2, -0.6, 0.6, 2],
+  x: [-3, -1, 1, 3],
+  y: [0.4, 0, 0.2, 0.8],
+  rot: [-2, -0.8, 0.8, 2],
 };
 
 export const JobSeekerShowcaseSection: React.FC = () => {
@@ -130,18 +130,18 @@ export const JobSeekerShowcaseSection: React.FC = () => {
         }}
       />
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* ── 2-Column Grid: Left col = sticky text, Right col = stacking cards ── */}
+        {/* ── 2-Column Grid: Left col = sticky pinned text, Right col = wide cards fan ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start relative">
 
-          {/* Left Column: Dedicated Sticky Header (stays pinned while scrolling) */}
-          <div className="lg:col-span-5 sticky top-[6.5rem] lg:top-[7.5rem] z-20 pointer-events-none mb-6 lg:mb-0">
+          {/* Left Column: Sticks in place while cards appear & fan out */}
+          <div className="lg:col-span-5 sticky top-[7rem] lg:top-[9rem] z-20 pointer-events-none mb-6 lg:mb-0">
             <div className="pointer-events-auto">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e6f7f8] text-[#008b97] border border-[#b2e9ec] text-xs font-mono font-bold uppercase tracking-[0.18em] mb-4 shadow-2xs">
                 Streamlined Hiring // Direct Fast-Track
               </div>
-              <h2 className="m-0 font-display text-[clamp(28px,3.2vw,48px)] font-black uppercase leading-[1.04] tracking-[-0.04em] text-slate-900 drop-shadow-xs">
+              <h2 className="m-0 font-display text-[clamp(28px,3.4vw,50px)] font-black uppercase leading-[1.04] tracking-[-0.04em] text-slate-900 drop-shadow-xs">
                 Submit Once. <br />
                 <span className="text-[#008b97]">Interview In 3 Days</span> Guaranteed.
               </h2>
@@ -151,8 +151,8 @@ export const JobSeekerShowcaseSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Cards Collection (cards stack and fan cleanly on the right) */}
-          <div className="lg:col-span-7 flex flex-col items-center justify-center w-full">
+          {/* Right Column: Cards Staging Area (centered within right column so it never touches left text) */}
+          <div className="lg:col-span-7 flex flex-col items-center justify-center w-full relative">
             <div className="cards-stack__list flex flex-col items-center justify-center w-full gap-[8em] sm:gap-[10em] pb-[10vh]">
               {CARDS.map((card, idx) => {
                 return (
@@ -163,7 +163,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                     }}
                     className="cards-stack__item w-full max-w-[20em] sm:max-w-[22em] sticky"
                     style={{
-                      top: 'clamp(9.5rem, 18vh, 12.5rem)',
+                      top: 'clamp(8rem, 16vh, 11rem)',
                       zIndex: idx + 1,
                     }}
                   >
