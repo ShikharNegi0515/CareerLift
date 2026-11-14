@@ -1,288 +1,265 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface CardData {
   number: string;
   title: string;
   description: string;
-  variantClass: string;
+  isTeal: boolean;
 }
 
 const CARDS: CardData[] = [
   {
     number: '1.',
-    title: 'Je schiet een ticket in',
-    description: 'Dev of content, via hetzelfde kanaal. Eén ingang voor alles.',
-    variantClass: '',
+    title: 'Search & Match With AI',
+    description: 'AI scans 50k+ verified roles and matches your verified technical stack and salary band — zero keyword spam.',
+    isTeal: false,
   },
   {
     number: '2.',
-    title: 'Wij leveren het op',
-    description: 'Binnen 3 werkdagen opgeleverd, geen wekenlange wachtrij.',
-    variantClass: 'is--flame',
+    title: 'Apply In 1-Click Fast',
+    description: 'Auto-parsed resume directly sent to engineering managers. No recruiter black holes, no ghosting.',
+    isTeal: true,
   },
   {
     number: '3.',
-    title: 'Live of ingepland',
-    description: 'Code gaat live, shoots worden ingepland in een vast ritme.',
-    variantClass: 'is--ink',
+    title: 'Live Stage Pipeline',
+    description: 'Track every phase on a real-time Kanban: Review → Technical Loop → Executive Round → Offer Letter.',
+    isTeal: false,
   },
   {
     number: '4.',
-    title: 'Overzicht per maand',
-    description: 'Je ziet wat er gedaan is en wat er als volgende in de rij staat.',
-    variantClass: '',
+    title: 'Verified Direct Offer',
+    description: '100% salary transparency upfront. Direct contract or full-time offer from vetted tech leaders.',
+    isTeal: false,
   },
 ];
 
-// Exact parameters directly extracted from squared-media.nl:
-// data-stacking-cards-desktop-x="-16em, -5.25em, 5.25em, 16em"
-// data-stacking-cards-desktop-y="2.5em, 0em, 3.25em, 5.5em"
-// data-stacking-cards-desktop-rotate="-6, -2, 3, 7"
-// data-stacking-cards-tablet-x="-6em, -2em, 2em, 6em"
-// data-stacking-cards-tablet-y="1.5em, 0em, 2em, 3.5em"
-// data-stacking-cards-tablet-rotate="-4, -1.5, 2, 5"
-// data-stacking-cards-mobile-x="-1.5em, -0.5em, 0.5em, 1.5em"
-// data-stacking-cards-mobile-y="0em, 0em, 0em, 0em"
-// data-stacking-cards-mobile-rotate="-3, -1, 2, 4"
-
-const CONFIG = {
-  desktop: {
-    x: ['-16em', '-5.25em', '5.25em', '16em'],
-    y: ['2.5em', '0em', '3.25em', '5.5em'],
-    rotate: [-6, -2, 3, 7],
-  },
-  tablet: {
-    x: ['-6em', '-2em', '2em', '6em'],
-    y: ['1.5em', '0em', '2em', '3.5em'],
-    rotate: [-4, -1.5, 2, 5],
-  },
-  mobile: {
-    x: ['-1.5em', '-0.5em', '0.5em', '1.5em'],
-    y: ['0em', '0em', '0em', '0em'],
-    rotate: [-3, -1, 2, 4],
-  },
+// Fan coordinates shifted to the right column zone so they NEVER overlap the left text
+const DESKTOP_CONFIG = {
+  x: [-5.5, -1.8, 1.8, 5.5],  // em - fanned within right column
+  y: [1.0, 0, 1.0, 2.2],       // em
+  rot: [-4, -1.5, 1.5, 4],     // deg
 };
 
-// Exact breakpoint detection from squared-media.nl:
-// e <= 479 ? "mobile-portrait" : e <= 767 ? "mobile-landscape" : e <= 991 ? "tablet" : "desktop"
-const getDevice = () => {
-  if (typeof window === 'undefined') return 'desktop';
-  const w = window.innerWidth;
-  if (w <= 767) return 'mobile';
-  if (w <= 991) return 'tablet';
-  return 'desktop';
+const TABLET_CONFIG = {
+  x: [-4, -1.2, 1.2, 4],
+  y: [0.8, 0, 0.8, 1.8],
+  rot: [-3, -1, 1, 3],
+};
+
+const MOBILE_CONFIG = {
+  x: [-1.0, -0.3, 0.3, 1.0],
+  y: [0, 0, 0, 0],
+  rot: [-2, -0.6, 0.6, 2],
 };
 
 export const JobSeekerShowcaseSection: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const cardItemsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const cardTargetsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const containerRef = useRef<HTMLElement>(null);
+  const cardItemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const cardTargetRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
+    let ticking = false;
 
-    let resizeTimer: NodeJS.Timeout;
-    let currentDevice = getDevice();
+    const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
 
-    const initAnimation = () => {
-      // Clean up previous ScrollTriggers and tweens inside this section
-      ScrollTrigger.getAll().forEach((st) => {
-        if (st.trigger && sectionEl.contains(st.trigger as Node)) {
-          st.kill();
-        }
-      });
+      requestAnimationFrame(() => {
+        ticking = false;
+        const width = window.innerWidth;
+        const isDesktop = width >= 1024;
+        const isTablet = width >= 768 && width < 1024;
+        const cfg = isDesktop ? DESKTOP_CONFIG : isTablet ? TABLET_CONFIG : MOBILE_CONFIG;
 
-      cardTargetsRef.current.forEach((target) => {
-        if (target) {
-          gsap.killTweensOf(target);
-          gsap.set(target, { rotate: 0, x: 0, y: 0, scale: 1 });
-        }
-      });
+        cardItemRefs.current.forEach((itemEl, idx) => {
+          const targetEl = cardTargetRefs.current[idx];
+          if (!itemEl || !targetEl) return;
 
-      const items = cardItemsRef.current.filter(Boolean) as HTMLDivElement[];
-      if (!items.length) return;
+          const fontSize = parseFloat(getComputedStyle(targetEl).fontSize) || 16;
+          const rect = itemEl.getBoundingClientRect();
+          const stickyTop = parseFloat(getComputedStyle(itemEl).top) || 160;
 
-      const firstItem = items[0];
-      const stickyTop = parseFloat(getComputedStyle(firstItem).top) || 0;
-      const device = getDevice();
-      const cfg = CONFIG[device];
+          const startDistance = window.innerHeight * 0.75;
+          const endDistance = stickyTop;
 
-      items.forEach((itemEl, idx) => {
-        const targetEl = cardTargetsRef.current[idx];
-        if (!targetEl) return;
+          let progress = (startDistance - rect.top) / (startDistance - endDistance);
+          progress = Math.max(0, Math.min(1, progress));
 
-        const targetRot = cfg.rotate[idx % cfg.rotate.length];
-        const targetX = cfg.x[idx % cfg.x.length];
-        const targetY = cfg.y[idx % cfg.y.length];
+          const easeProgress = progress * progress;
 
-        // Exact Squared Media initial setup: zIndex = items.length - idx
-        gsap.set(targetEl, {
-          rotate: 0,
-          x: 0,
-          y: 0,
-          scale: 1,
-          zIndex: items.length - idx,
-        });
+          const targetX = cfg.x[idx] * fontSize * easeProgress;
+          const targetY = cfg.y[idx] * fontSize * easeProgress;
+          const targetRot = cfg.rot[idx] * easeProgress;
 
-        // 1. Stacking Rotate & Translate Fan-out (Scrubbed with power1.in ease)
-        gsap.to(targetEl, {
-          rotate: targetRot,
-          x: targetX,
-          y: targetY,
-          ease: 'power1.in',
-          overwrite: 'auto',
-          scrollTrigger: {
-            id: `stacking-rotate-${idx}`,
-            trigger: itemEl,
-            start: 'top 75%',
-            end: `top-=${stickyTop} top`,
-            scrub: true,
-          },
-        });
-
-        // 2. Elastic Jelly Bounce Trigger when reaching sticky top pin
-        ScrollTrigger.create({
-          id: `stacking-bounce-${idx}`,
-          trigger: itemEl,
-          start: `top-=${stickyTop} top`,
-          onEnter: () => {
-            const w = targetEl.offsetWidth;
-            const h = targetEl.offsetHeight;
-            const rem15 = 1.5 * parseFloat(getComputedStyle(targetEl).fontSize);
-
-            gsap
-              .timeline()
-              .to(targetEl, {
-                scaleX: (w + rem15) / w,
-                scaleY: (h - 0.33 * rem15) / h,
-                duration: 0.1,
-                ease: 'power1.out',
-              })
-              .to(targetEl, {
-                scaleX: 1,
-                scaleY: 1,
-                duration: 1,
-                ease: 'elastic.out(1, 0.3)',
-              });
-          },
+          targetEl.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) rotate(${targetRot}deg)`;
         });
       });
-
-      ScrollTrigger.refresh();
     };
 
-    initAnimation();
-
-    const handleResize = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        const newDevice = getDevice();
-        if (newDevice !== currentDevice) {
-          currentDevice = newDevice;
-          initAnimation();
-        } else {
-          ScrollTrigger.refresh();
-        }
-      }, 200);
-    };
-
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    handleScroll();
 
     return () => {
-      window.removeEventListener('resize', handleResize);
-      clearTimeout(resizeTimer);
-      ScrollTrigger.getAll().forEach((st) => {
-        if (st.trigger && sectionEl.contains(st.trigger as Node)) {
-          st.kill();
-        }
-      });
-      cardTargetsRef.current.forEach((target) => {
-        if (target) gsap.killTweensOf(target);
-      });
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
     };
   }, []);
 
   return (
     <section
-      ref={sectionRef}
-      id="proces"
-      className="relative w-full bg-[#0c0c0b] text-[#eeece7] px-4 pb-[clamp(70px,9vw,130px)] sm:px-6 lg:px-10 font-['Space_Grotesk',system-ui,sans-serif]"
+      ref={containerRef}
+      id="jobseeker-flow"
+      className="relative w-full bg-white text-slate-900 border-t border-b border-slate-200/80"
+      style={{
+        paddingTop: '6dvh',
+        paddingBottom: '26dvh',
+      }}
     >
-      <div className="w-full relative">
+      {/* Background dot matrix matching light palette */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-40 -z-10"
+        style={{
+          backgroundImage: `radial-gradient(circle at 50% 25%, rgba(0, 167, 181, 0.08) 0%, transparent 60%), radial-gradient(#cbd5e1 1.2px, transparent 1.2px)`,
+          backgroundSize: '100% 100%, 30px 30px',
+        }}
+      />
 
-        {/* ── Exact Squared Media cards-stack-heading ── */}
-        <div
-          className="cards-stack-heading sticky pointer-events-none"
-          style={{
-            zIndex: 5,
-            top: '2.5em',
-          }}
-        >
-          <div className="pointer-events-auto">
-            <h2 className="mb-2 font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#9a9791]">
-              Ticket flow
-            </h2>
-            <p className="m-0 max-w-[16ch] text-[clamp(30px,3.6vw,52px)] font-bold uppercase leading-none tracking-[-0.045em] text-[#eeece7]">
-              Ticket erin. Binnen 3 werkdagen opgeleverd.
-            </p>
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
+
+        {/* ── 2-Column Grid: Left col = sticky text, Right col = stacking cards ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start relative">
+
+          {/* Left Column: Dedicated Sticky Header (stays pinned while scrolling) */}
+          <div className="lg:col-span-5 sticky top-[6.5rem] lg:top-[7.5rem] z-20 pointer-events-none mb-6 lg:mb-0">
+            <div className="pointer-events-auto">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e6f7f8] text-[#008b97] border border-[#b2e9ec] text-xs font-mono font-bold uppercase tracking-[0.18em] mb-4 shadow-2xs">
+                Streamlined Hiring // Direct Fast-Track
+              </div>
+              <h2 className="m-0 font-display text-[clamp(28px,3.2vw,48px)] font-black uppercase leading-[1.04] tracking-[-0.04em] text-slate-900 drop-shadow-xs">
+                Submit Once. <br />
+                <span className="text-[#008b97]">Interview In 3 Days</span> Guaranteed.
+              </h2>
+              <p className="mt-4 text-slate-600 text-sm sm:text-base leading-relaxed max-w-md hidden lg:block">
+                Skip the third-party recruiter black holes. AI matches your verified stack and salary band directly to hiring engineering managers.
+              </p>
+            </div>
           </div>
-        </div>
 
-        {/* ── Exact Squared Media cards-stack ── */}
-        <div className="cards-stack w-full">
-          <div className="cards-stack__collection w-full">
-            <div data-stacking-card-stack="" className="cards-stack__list">
-              {CARDS.map((card, idx) => (
-                <div
-                  key={card.number}
-                  ref={(el) => {
-                    cardItemsRef.current[idx] = el;
-                  }}
-                  data-slot-parent=""
-                  data-stacking-card=""
-                  className="cards-stack__item"
-                >
-                  {/* The Animated Target Card: Exact Squared Media card */}
+          {/* Right Column: Cards Collection (cards stack and fan cleanly on the right) */}
+          <div className="lg:col-span-7 flex flex-col items-center justify-center w-full">
+            <div className="cards-stack__list flex flex-col items-center justify-center w-full gap-[8em] sm:gap-[10em] pb-[10vh]">
+              {CARDS.map((card, idx) => {
+                return (
                   <div
+                    key={card.number}
                     ref={(el) => {
-                      cardTargetsRef.current[idx] = el;
+                      cardItemRefs.current[idx] = el;
                     }}
-                    data-stacking-card-target=""
-                    className={`cards-stack-card select-none will-change-transform ${card.variantClass}`}
+                    className="cards-stack__item w-full max-w-[20em] sm:max-w-[22em] sticky"
                     style={{
-                      transformOrigin: '50% 50%',
+                      top: 'clamp(9.5rem, 18vh, 12.5rem)',
+                      zIndex: idx + 1,
                     }}
                   >
-                    {/* Top: cards-stack-card__start */}
-                    <div className="cards-stack-card__start flex items-start justify-between">
-                      <span className="cards-stack-card__number">
-                        {card.number}
-                      </span>
-                    </div>
+                    {/* 
+                      Target Card:
+                      - Cards 1, 3, 4: light grey (#f1f5f9), dark text (#0f172a), slate border (#e2e8f0)
+                      - Card 2: CareerLift brand teal (#00a7b5 -> #008b97), crisp white text
+                    */}
+                    <div
+                      ref={(el) => {
+                        cardTargetRefs.current[idx] = el;
+                      }}
+                      className={`
+                        w-full aspect-[2/3] p-7 sm:p-10 rounded-[2rem] sm:rounded-[2.4rem]
+                        flex flex-col justify-between select-none will-change-transform border transition-colors duration-200
+                        ${
+                          card.isTeal
+                            ? 'bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white border-[#00a7b5]/40 shadow-[0_24px_60px_rgba(0,167,181,0.35)]'
+                            : 'bg-[#f1f5f9] text-[#0f172a] border-[#e2e8f0] shadow-[0_20px_45px_rgba(15,23,42,0.08)]'
+                        }
+                      `}
+                      style={{
+                        transformOrigin: '50% 50%',
+                      }}
+                    >
+                      {/* Top: Giant Number */}
+                      <div className="flex items-start justify-between">
+                        <span
+                          className={`
+                            font-display font-black text-[5em] sm:text-[5.5em] leading-[0.92] tracking-[-0.055em]
+                            ${card.isTeal ? 'text-white' : 'text-[#0f172a]'}
+                          `}
+                        >
+                          {card.number}
+                        </span>
+                        <div
+                          className={`
+                            p-2.5 rounded-full border
+                            ${
+                              card.isTeal
+                                ? 'border-white/30 text-white bg-white/20'
+                                : 'border-slate-300 text-slate-500 bg-white'
+                            }
+                          `}
+                        >
+                          <Sparkles size={18} />
+                        </div>
+                      </div>
 
-                    {/* Bottom: cards-stack-card__end */}
-                    <div className="cards-stack-card__end flex flex-col justify-end mt-auto min-h-[7em]">
-                      <h3 className="cards-stack-card__h">
-                        {card.title}
-                      </h3>
-                      <div className="cards-stack-card__services">
-                        <p className="cards-stack-card__services-p">
-                          {card.description}
-                        </p>
+                      {/* Bottom: Title & Services Description */}
+                      <div className="flex flex-col justify-end mt-auto min-h-[7em]">
+                        <h3
+                          className={`
+                            font-display font-black text-[1.9em] sm:text-[2.25em] leading-[0.98] uppercase tracking-[-0.055em] mb-3 text-balance
+                            ${card.isTeal ? 'text-white' : 'text-[#0f172a]'}
+                          `}
+                        >
+                          {card.title}
+                        </h3>
+                        <div>
+                          <p
+                            className={`
+                              text-[1.0em] sm:text-[1.0625em] leading-[1.45] tracking-[-0.01em] font-medium
+                              ${card.isTeal ? 'text-white/90' : 'text-slate-600'}
+                            `}
+                          >
+                            {card.description}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
+
+        </div>
+
+        {/* Bottom CTA Bar */}
+        <div className="mt-12 sm:mt-20 flex flex-col sm:flex-row items-center justify-between gap-6 p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-xl shadow-slate-200/50">
+          <div>
+            <h4 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              Ready to fast-track your next engineering role?
+            </h4>
+            <p className="text-sm text-slate-600 mt-1">
+              Join thousands of engineers who skipped the agency recruiter pipeline.
+            </p>
+          </div>
+          <Link
+            to="/jobs"
+            className="inline-flex items-center gap-3 px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider bg-[#00a7b5] text-white hover:bg-[#008b97] transition-all shrink-0 shadow-lg shadow-[#00a7b5]/25 hover:shadow-xl hover:scale-105"
+          >
+            <span>Explore Active Roles</span>
+            <ArrowRight size={18} />
+          </Link>
         </div>
 
       </div>
