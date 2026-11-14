@@ -32,22 +32,35 @@ export default function Navbar() {
 
   const [isHidden, setIsHidden] = useState(false);
 
-  // Hide navbar when inside the Global Showcase section
+  // Hide on scroll down, show on scroll up — always visible at top (hero section)
   useEffect(() => {
+    let lastScrollY = window.scrollY;
+    let ticking = false;
+
     const handleScroll = () => {
-      const section = document.getElementById('global-presence-section');
-      if (!section) {
-        setIsHidden(false);
-        return;
-      }
-      const rect = section.getBoundingClientRect();
-      // Section is active if top is <= 60px and bottom is >= 60px
-      const inSection = rect.top <= 60 && rect.bottom >= 60;
-      setIsHidden(inSection);
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const currentScrollY = window.scrollY;
+        const heroHeight = window.innerHeight; // hero is ~100vh
+
+        if (currentScrollY <= heroHeight * 0.5) {
+          // Always show on hero section (top half of first screen)
+          setIsHidden(false);
+        } else if (currentScrollY > lastScrollY + 8) {
+          // Scrolling DOWN — hide
+          setIsHidden(true);
+        } else if (currentScrollY < lastScrollY - 4) {
+          // Scrolling UP — show
+          setIsHidden(false);
+        }
+
+        lastScrollY = currentScrollY;
+        ticking = false;
+      });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 

@@ -1,273 +1,288 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface CardData {
   number: string;
   title: string;
   description: string;
-  isHighlighted?: boolean;
+  variantClass: string;
 }
 
 const CARDS: CardData[] = [
   {
     number: '1.',
-    title: 'Search & Match With AI',
-    description: 'AI scans 50k+ verified roles and matches your verified technical stack and salary band — zero keyword spam.',
-    isHighlighted: false,
+    title: 'Je schiet een ticket in',
+    description: 'Dev of content, via hetzelfde kanaal. Eén ingang voor alles.',
+    variantClass: '',
   },
   {
     number: '2.',
-    title: 'Apply In 1-Click Fast',
-    description: 'Auto-parsed resume directly sent to engineering managers. No recruiter black holes, no ghosting.',
-    isHighlighted: true,
+    title: 'Wij leveren het op',
+    description: 'Binnen 3 werkdagen opgeleverd, geen wekenlange wachtrij.',
+    variantClass: 'is--flame',
   },
   {
     number: '3.',
-    title: 'Live Stage Pipeline',
-    description: 'Track every phase on a real-time Kanban: Review → Technical Loop → Executive Round → Offer Letter.',
-    isHighlighted: false,
+    title: 'Live of ingepland',
+    description: 'Code gaat live, shoots worden ingepland in een vast ritme.',
+    variantClass: 'is--ink',
   },
   {
     number: '4.',
-    title: 'Verified Direct Offer',
-    description: '100% salary transparency upfront. Direct contract or full-time offer from vetted tech leaders.',
-    isHighlighted: false,
+    title: 'Overzicht per maand',
+    description: 'Je ziet wat er gedaan is en wat er als volgende in de rij staat.',
+    variantClass: '',
   },
 ];
 
-// In a 2-column layout, the cards stack centered in the right column and fan slightly
-const DESKTOP_CONFIG = {
-  x: [-4.5, -1.5, 1.5, 4.5],  // em - subtle elegant fan within the right column
-  y: [0.8, 0, 0.8, 1.8],     // vertical offset
-  rot: [-3.5, -1.2, 1.2, 3.5], // deg
+// Exact parameters directly extracted from squared-media.nl:
+// data-stacking-cards-desktop-x="-16em, -5.25em, 5.25em, 16em"
+// data-stacking-cards-desktop-y="2.5em, 0em, 3.25em, 5.5em"
+// data-stacking-cards-desktop-rotate="-6, -2, 3, 7"
+// data-stacking-cards-tablet-x="-6em, -2em, 2em, 6em"
+// data-stacking-cards-tablet-y="1.5em, 0em, 2em, 3.5em"
+// data-stacking-cards-tablet-rotate="-4, -1.5, 2, 5"
+// data-stacking-cards-mobile-x="-1.5em, -0.5em, 0.5em, 1.5em"
+// data-stacking-cards-mobile-y="0em, 0em, 0em, 0em"
+// data-stacking-cards-mobile-rotate="-3, -1, 2, 4"
+
+const CONFIG = {
+  desktop: {
+    x: ['-16em', '-5.25em', '5.25em', '16em'],
+    y: ['2.5em', '0em', '3.25em', '5.5em'],
+    rotate: [-6, -2, 3, 7],
+  },
+  tablet: {
+    x: ['-6em', '-2em', '2em', '6em'],
+    y: ['1.5em', '0em', '2em', '3.5em'],
+    rotate: [-4, -1.5, 2, 5],
+  },
+  mobile: {
+    x: ['-1.5em', '-0.5em', '0.5em', '1.5em'],
+    y: ['0em', '0em', '0em', '0em'],
+    rotate: [-3, -1, 2, 4],
+  },
 };
 
-const TABLET_CONFIG = {
-  x: [-3, -1, 1, 3],
-  y: [0.6, 0, 0.6, 1.4],
-  rot: [-2.5, -0.8, 0.8, 2.5],
-};
-
-const MOBILE_CONFIG = {
-  x: [-0.8, -0.2, 0.2, 0.8],
-  y: [0, 0, 0, 0],
-  rot: [-1.5, -0.5, 0.5, 1.5],
+// Exact breakpoint detection from squared-media.nl:
+// e <= 479 ? "mobile-portrait" : e <= 767 ? "mobile-landscape" : e <= 991 ? "tablet" : "desktop"
+const getDevice = () => {
+  if (typeof window === 'undefined') return 'desktop';
+  const w = window.innerWidth;
+  if (w <= 767) return 'mobile';
+  if (w <= 991) return 'tablet';
+  return 'desktop';
 };
 
 export const JobSeekerShowcaseSection: React.FC = () => {
-  const containerRef = useRef<HTMLElement>(null);
-  const cardItemRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const cardTargetRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
+  const cardItemsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const cardTargetsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    let ticking = false;
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
 
-    const handleScroll = () => {
-      if (ticking) return;
-      ticking = true;
+    let resizeTimer: NodeJS.Timeout;
+    let currentDevice = getDevice();
 
-      requestAnimationFrame(() => {
-        ticking = false;
-        const width = window.innerWidth;
-        const isDesktop = width >= 1024;
-        const isTablet = width >= 768 && width < 1024;
-        const cfg = isDesktop ? DESKTOP_CONFIG : isTablet ? TABLET_CONFIG : MOBILE_CONFIG;
+    const initAnimation = () => {
+      // Clean up previous ScrollTriggers and tweens inside this section
+      ScrollTrigger.getAll().forEach((st) => {
+        if (st.trigger && sectionEl.contains(st.trigger as Node)) {
+          st.kill();
+        }
+      });
 
-        cardItemRefs.current.forEach((itemEl, idx) => {
-          const targetEl = cardTargetRefs.current[idx];
-          if (!itemEl || !targetEl) return;
+      cardTargetsRef.current.forEach((target) => {
+        if (target) {
+          gsap.killTweensOf(target);
+          gsap.set(target, { rotate: 0, x: 0, y: 0, scale: 1 });
+        }
+      });
 
-          // Compute font-size of target card to accurately convert em to px (like Squared Media)
-          const fontSize = parseFloat(getComputedStyle(targetEl).fontSize) || 16;
-          const rect = itemEl.getBoundingClientRect();
-          const stickyTop = parseFloat(getComputedStyle(itemEl).top) || 160;
+      const items = cardItemsRef.current.filter(Boolean) as HTMLDivElement[];
+      if (!items.length) return;
 
-          // Exactly like Squared Media GSAP ScrollTrigger:
-          // trigger: itemEl
-          // start: "top 75%" (when top of card reaches 75% of viewport)
-          // end: "top-=stickyTop top" (when item reaches sticky pin)
-          const startDistance = window.innerHeight * 0.75;
-          const endDistance = stickyTop;
+      const firstItem = items[0];
+      const stickyTop = parseFloat(getComputedStyle(firstItem).top) || 0;
+      const device = getDevice();
+      const cfg = CONFIG[device];
 
-          // Calculate normalized progress 0 -> 1
-          let progress = (startDistance - rect.top) / (startDistance - endDistance);
-          progress = Math.max(0, Math.min(1, progress));
+      items.forEach((itemEl, idx) => {
+        const targetEl = cardTargetsRef.current[idx];
+        if (!targetEl) return;
 
-          // Easing: power1.in (progress * progress)
-          const easeProgress = progress * progress;
+        const targetRot = cfg.rotate[idx % cfg.rotate.length];
+        const targetX = cfg.x[idx % cfg.x.length];
+        const targetY = cfg.y[idx % cfg.y.length];
 
-          const targetX = cfg.x[idx] * fontSize;
-          const targetY = cfg.y[idx] * fontSize;
-          const targetRot = cfg.rot[idx];
+        // Exact Squared Media initial setup: zIndex = items.length - idx
+        gsap.set(targetEl, {
+          rotate: 0,
+          x: 0,
+          y: 0,
+          scale: 1,
+          zIndex: items.length - idx,
+        });
 
-          const currentX = targetX * easeProgress;
-          const currentY = targetY * easeProgress;
-          const currentRot = targetRot * easeProgress;
+        // 1. Stacking Rotate & Translate Fan-out (Scrubbed with power1.in ease)
+        gsap.to(targetEl, {
+          rotate: targetRot,
+          x: targetX,
+          y: targetY,
+          ease: 'power1.in',
+          overwrite: 'auto',
+          scrollTrigger: {
+            id: `stacking-rotate-${idx}`,
+            trigger: itemEl,
+            start: 'top 75%',
+            end: `top-=${stickyTop} top`,
+            scrub: true,
+          },
+        });
 
-          targetEl.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) rotate(${currentRot}deg)`;
+        // 2. Elastic Jelly Bounce Trigger when reaching sticky top pin
+        ScrollTrigger.create({
+          id: `stacking-bounce-${idx}`,
+          trigger: itemEl,
+          start: `top-=${stickyTop} top`,
+          onEnter: () => {
+            const w = targetEl.offsetWidth;
+            const h = targetEl.offsetHeight;
+            const rem15 = 1.5 * parseFloat(getComputedStyle(targetEl).fontSize);
+
+            gsap
+              .timeline()
+              .to(targetEl, {
+                scaleX: (w + rem15) / w,
+                scaleY: (h - 0.33 * rem15) / h,
+                duration: 0.1,
+                ease: 'power1.out',
+              })
+              .to(targetEl, {
+                scaleX: 1,
+                scaleY: 1,
+                duration: 1,
+                ease: 'elastic.out(1, 0.3)',
+              });
+          },
         });
       });
+
+      ScrollTrigger.refresh();
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
-    handleScroll();
+    initAnimation();
+
+    const handleResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const newDevice = getDevice();
+        if (newDevice !== currentDevice) {
+          currentDevice = newDevice;
+          initAnimation();
+        } else {
+          ScrollTrigger.refresh();
+        }
+      }, 200);
+    };
+
+    window.addEventListener('resize', handleResize);
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(resizeTimer);
+      ScrollTrigger.getAll().forEach((st) => {
+        if (st.trigger && sectionEl.contains(st.trigger as Node)) {
+          st.kill();
+        }
+      });
+      cardTargetsRef.current.forEach((target) => {
+        if (target) gsap.killTweensOf(target);
+      });
     };
   }, []);
 
   return (
     <section
-      ref={containerRef}
-      id="jobseeker-flow"
-      className="relative w-full bg-[#f8fafc] text-slate-900 selection:bg-[#00a7b5] selection:text-white border-t border-b border-slate-200/80"
-      style={{
-        paddingTop: '6dvh',
-        paddingBottom: '22dvh',
-      }}
+      ref={sectionRef}
+      id="proces"
+      className="relative w-full bg-[#0c0c0b] text-[#eeece7] px-4 pb-[clamp(70px,9vw,130px)] sm:px-6 lg:px-10 font-['Space_Grotesk',system-ui,sans-serif]"
     >
-      {/* Background dot matrix matching light palette with soft teal tint */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-40 -z-10"
-        style={{
-          backgroundImage: `radial-gradient(circle at 50% 25%, rgba(0, 167, 181, 0.12) 0%, transparent 60%), radial-gradient(#cbd5e1 1.2px, transparent 1.2px)`,
-          backgroundSize: '100% 100%, 30px 30px',
-        }}
-      />
+      <div className="w-full relative">
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
-
-        {/* Two-column layout on lg screens: Left Column owns the Sticky Heading, Right Column owns the Stacking Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start relative">
-
-          {/* Left Column: Dedicated Sticky Header (occupies 5 cols, stays pinned in its column) */}
-          <div className="lg:col-span-5 sticky top-[6.5rem] lg:top-[7.5rem] z-20 pointer-events-none mb-6 lg:mb-0">
-            <div className="pointer-events-auto">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e6f7f8] text-[#008b97] border border-[#b2e9ec] text-xs font-mono font-bold uppercase tracking-[0.18em] mb-4 shadow-2xs">
-                Streamlined Hiring // Direct Fast-Track
-              </div>
-              <h2 className="m-0 font-display text-[clamp(28px,3.2vw,48px)] font-black uppercase leading-[1.04] tracking-[-0.04em] text-slate-900 drop-shadow-xs">
-                Submit Once. <br />
-                <span className="text-[#008b97]">Interview In 3 Days</span> Guaranteed.
-              </h2>
-              <p className="mt-4 text-slate-600 text-sm sm:text-base leading-relaxed max-w-md hidden lg:block">
-                Skip the third-party recruiter black holes. AI matches your verified stack and salary band directly to hiring engineering managers.
-              </p>
-            </div>
+        {/* ── Exact Squared Media cards-stack-heading ── */}
+        <div
+          className="cards-stack-heading sticky pointer-events-none"
+          style={{
+            zIndex: 5,
+            top: '2.5em',
+          }}
+        >
+          <div className="pointer-events-auto">
+            <h2 className="mb-2 font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#9a9791]">
+              Ticket flow
+            </h2>
+            <p className="m-0 max-w-[16ch] text-[clamp(30px,3.6vw,52px)] font-bold uppercase leading-none tracking-[-0.045em] text-[#eeece7]">
+              Ticket erin. Binnen 3 werkdagen opgeleverd.
+            </p>
           </div>
+        </div>
 
-          {/* Right Column: Cards Collection (occupies 7 cols, cards stack and fan cleanly here) */}
-          <div className="lg:col-span-7 flex flex-col items-center justify-center w-full">
-            <div className="cards-stack__list flex flex-col items-center justify-center w-full gap-[5em] sm:gap-[6em] pb-[10vh]">
-              {CARDS.map((card, idx) => {
-                const isTeal = card.isHighlighted;
-
-                return (
+        {/* ── Exact Squared Media cards-stack ── */}
+        <div className="cards-stack w-full">
+          <div className="cards-stack__collection w-full">
+            <div data-stacking-card-stack="" className="cards-stack__list">
+              {CARDS.map((card, idx) => (
+                <div
+                  key={card.number}
+                  ref={(el) => {
+                    cardItemsRef.current[idx] = el;
+                  }}
+                  data-slot-parent=""
+                  data-stacking-card=""
+                  className="cards-stack__item"
+                >
+                  {/* The Animated Target Card: Exact Squared Media card */}
                   <div
-                    key={card.number}
                     ref={(el) => {
-                      cardItemRefs.current[idx] = el;
+                      cardTargetsRef.current[idx] = el;
                     }}
-                    className="cards-stack__item w-full max-w-[20em] sm:max-w-[22em] sticky"
+                    data-stacking-card-target=""
+                    className={`cards-stack-card select-none will-change-transform ${card.variantClass}`}
                     style={{
-                      top: 'clamp(9.5rem, 18vh, 12.5rem)',
-                      zIndex: idx + 1,
+                      transformOrigin: '50% 50%',
                     }}
                   >
-                    {/* The Animated Target Card with 2:3 Aspect Ratio: Cards 1, 3, and 4 in identical pristine light tone */}
-                    <div
-                      ref={(el) => {
-                        cardTargetRefs.current[idx] = el;
-                      }}
-                      className={`
-                        cards-stack-card w-full aspect-[2/3] p-7 sm:p-10 rounded-[2rem] sm:rounded-[2.4rem]
-                        flex flex-col justify-between select-none
-                        will-change-transform border transition-all duration-200
-                        ${isTeal
-                          ? 'bg-gradient-to-br from-[#00a7b5] to-[#008b97] border-teal-400/50 shadow-[0_24px_60px_rgba(0,167,181,0.28)] text-white'
-                          : 'bg-white border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.08)] text-slate-900'
-                        }
-                      `}
-                      style={{
-                        transformOrigin: '50% 50%',
-                      }}
-                    >
-                      {/* Top: Clean Monochrome Number (Identical sleek black/slate for Cards 1, 3, 4) */}
-                      <div className="cards-stack-card__start flex items-start justify-between">
-                        <span
-                          className={`
-                            cards-stack-card__number font-display font-black text-[5em] sm:text-[5.5em] leading-[0.92] tracking-[-0.055em]
-                            ${isTeal ? 'text-white' : 'text-slate-900'}
-                          `}
-                        >
-                          {card.number}
-                        </span>
-                        <div
-                          className={`
-                            p-2.5 rounded-full border
-                            ${isTeal
-                              ? 'border-white/30 text-white bg-white/20'
-                              : 'border-slate-200 text-slate-500 bg-slate-50'
-                            }
-                          `}
-                        >
-                          <Sparkles size={18} />
-                        </div>
-                      </div>
+                    {/* Top: cards-stack-card__start */}
+                    <div className="cards-stack-card__start flex items-start justify-between">
+                      <span className="cards-stack-card__number">
+                        {card.number}
+                      </span>
+                    </div>
 
-                      {/* Bottom: Title & Services Description */}
-                      <div className="cards-stack-card__end flex flex-col justify-end mt-auto min-h-[7em]">
-                        <h3
-                          className={`
-                            cards-stack-card__h font-display font-black text-[1.9em] sm:text-[2.25em] leading-[0.98] uppercase tracking-[-0.055em] mb-3 text-balance
-                            ${isTeal ? 'text-white' : 'text-slate-900'}
-                          `}
-                        >
-                          {card.title}
-                        </h3>
-                        <div className="cards-stack-card__services">
-                          <p
-                            className={`
-                              cards-stack-card__services-p text-[1.0em] sm:text-[1.0625em] leading-[1.45] tracking-[-0.01em] font-medium
-                              ${isTeal ? 'text-white/95' : 'text-slate-600'}
-                            `}
-                          >
-                            {card.description}
-                          </p>
-                        </div>
+                    {/* Bottom: cards-stack-card__end */}
+                    <div className="cards-stack-card__end flex flex-col justify-end mt-auto min-h-[7em]">
+                      <h3 className="cards-stack-card__h">
+                        {card.title}
+                      </h3>
+                      <div className="cards-stack-card__services">
+                        <p className="cards-stack-card__services-p">
+                          {card.description}
+                        </p>
                       </div>
                     </div>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </div>
-
-        </div>
-
-        {/* Bottom Clean Light CTA Bar */}
-        <div className="mt-12 sm:mt-20 flex flex-col sm:flex-row items-center justify-between gap-6 p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-xl shadow-slate-200/50">
-          <div>
-            <h4 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Ready to fast-track your next engineering role?
-            </h4>
-            <p className="text-sm text-slate-600 mt-1">
-              Join thousands of engineers who skipped the agency recruiter pipeline.
-            </p>
-          </div>
-          <Link
-            to="/jobs"
-            className="inline-flex items-center gap-3 px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider bg-[#00a7b5] text-white hover:bg-[#008b97] transition-all shrink-0 shadow-lg shadow-[#00a7b5]/25 hover:shadow-xl hover:scale-105"
-          >
-            <span>Explore Active Roles</span>
-            <ArrowRight size={18} />
-          </Link>
         </div>
 
       </div>
