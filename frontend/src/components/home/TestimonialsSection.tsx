@@ -1,328 +1,299 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
-// Exact cards from Akadian's testimonial grid
 const TESTIMONIALS = [
-  {
-    id: 1,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/26-719x800.jpg',
-    alt: 'Meagan Wong quote',
-  },
-  {
-    id: 2,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/75.png',
-    alt: 'Donna Peterson quote',
-  },
-  {
-    id: 3,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/74.png',
-    alt: 'Melinda Hyatt quote',
-  },
-  {
-    id: 4,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/70.png',
-    alt: 'Cheryl Garland quote',
-  },
-  {
-    id: 5,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/69.png',
-    alt: 'Tanya Gonzalez quote',
-  },
-  {
-    id: 6,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/68.png',
-    alt: 'Bill Young quote',
-  },
-  {
-    id: 7,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/66.png',
-    alt: 'Carly Lewis quote',
-  },
-  {
-    id: 8,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/65.png',
-    alt: 'Renee Terrien Bellotte quote',
-  },
-  {
-    id: 9,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/64.png',
-    alt: 'Kevin Iggens quote',
-  },
-  {
-    id: 10,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/62.png',
-    alt: 'Sonya Dorsey quote',
-  },
-  {
-    id: 11,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/61.png',
-    alt: 'Alicia Vallejos Pezzini quote',
-  },
-  {
-    id: 12,
-    img: 'https://akadian.com/wp-content/uploads/2024/12/59.png',
-    alt: 'Lynn Neely Bogan quote',
-  },
+  { id: 1, img: 'https://akadian.com/wp-content/uploads/2024/12/26-719x800.jpg', alt: 'Meagan Wong' },
+  { id: 2, img: 'https://akadian.com/wp-content/uploads/2024/12/75.png', alt: 'Donna Peterson' },
+  { id: 3, img: 'https://akadian.com/wp-content/uploads/2024/12/74.png', alt: 'Melinda Hyatt' },
+  { id: 4, img: 'https://akadian.com/wp-content/uploads/2024/12/70.png', alt: 'Cheryl Garland' },
+  { id: 5, img: 'https://akadian.com/wp-content/uploads/2024/12/69.png', alt: 'Tanya Gonzalez' },
+  { id: 6, img: 'https://akadian.com/wp-content/uploads/2024/12/68.png', alt: 'Bill Young' },
+  { id: 7, img: 'https://akadian.com/wp-content/uploads/2024/12/66.png', alt: 'Carly Lewis' },
+  { id: 8, img: 'https://akadian.com/wp-content/uploads/2024/12/65.png', alt: 'Renee Terrien Bellotte' },
+  { id: 9, img: 'https://akadian.com/wp-content/uploads/2024/12/64.png', alt: 'Kevin Iggens' },
+  { id: 10, img: 'https://akadian.com/wp-content/uploads/2024/12/62.png', alt: 'Sonya Dorsey' },
+  { id: 11, img: 'https://akadian.com/wp-content/uploads/2024/12/61.png', alt: 'Alicia Vallejos Pezzini' },
+  { id: 12, img: 'https://akadian.com/wp-content/uploads/2024/12/59.png', alt: 'Lynn Neely Bogan' },
 ];
 
 export const TestimonialsSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [titleOpacity, setTitleOpacity] = useState(1);
+
+  useEffect(() => {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const section = sectionRef.current;
+        if (!section) return;
+        const rect = section.getBoundingClientRect();
+        // rect.top goes from positive (before section) → 0 (section top at viewport top)
+        // → negative (scrolled past). scrolledIn = how many px we've scrolled into the section.
+        const scrolledIn = -rect.top;
+        if (scrolledIn <= 0) {
+          // Section not yet reached — heading fully visible
+          setTitleOpacity(1);
+        } else {
+          // Fade aggressively: complete transparency by ~300px of scroll
+          // so that by the time the first card row crosses the heading, it's already a ghost
+          const progress = Math.min(1, scrolledIn / 300);
+          setTitleOpacity(Math.max(0.08, 1 - progress * 0.92));
+        }
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <section className="akadian-testimonial-section">
-      <style jsx global>{`
-        .akadian-testimonial-section {
-          padding: 100px 5vw;
-          background: #fffaef;
+    <>
+      <style>{`
+        /* ═══════════════════════════════════════════════════
+           Akadian-style Sticky-Heading Testimonials Section
+           ═══════════════════════════════════════════════════ */
+
+        /* 1. The outer section — overflow:clip keeps the
+              sticky heading from escaping into neighbour sections */
+        .tl-section {
           position: relative;
-          overflow: hidden;
+          background: #ffffff;
+          overflow: clip;
         }
-        @media screen and (max-width: 577px) {
-          .akadian-testimonial-section {
-            padding: 20px 6vw;
-          }
-        }
-        .akadian-testimonial-section .ak-container {
-          max-width: 1500px;
-          margin: 0 auto;
+
+        /* 2. Full-width inner wrapper (no max-width so the
+              sticky heading can span the full viewport) */
+        .tl-inner {
           position: relative;
         }
-        .akadian-testimonial-section .ak-title-wrapper {
+
+        /* ─── HEADING LAYER ───────────────────────────────
+           This element fills the whole section height so
+           the sticky child is bound inside the section.
+        ─────────────────────────────────────────────────── */
+        .tl-heading-layer {
+          /* absolute: fills the section from top to bottom */
           position: absolute;
-          top: 0;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          text-align: center;
-          margin-bottom: 2rem;
-          z-index: 0;
+          inset: 0;
           pointer-events: none;
+          /* render BEHIND cards */
+          z-index: 0;
         }
-        .akadian-testimonial-section .ak-title-wrapper h2 {
+
+        /* The sticky box — once the section top reaches
+           (50vh - 150px) from the viewport top, this sticks */
+        .tl-heading-sticky {
           position: sticky;
-          height: 100dvh;
-          margin-top: calc(-50vh + 100px);
-          margin-bottom: -20vh;
-          top: 0;
-          display: grid;
-          place-items: center;
-          font-size: 6rem;
-          font-family: 'Graphik', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-          font-weight: 500;
+          /*
+            top: calc(50vh - 150px) means: when this element's
+            top edge would go above (50vh - 150px) from the
+            viewport top, it sticks.
+            150px ≈ half the two-line heading height at 6rem.
+            So the heading's CENTER sits at ~50vh of the viewport.
+          */
+          top: calc(50vh - 150px);
+          display: flex;
+          justify-content: center;
+          align-items: flex-start;
+          text-align: center;
+          /* Push the box down from the top of the section so the
+             heading initially appears at the top of the section,
+             not above it. This padding creates whitespace so the
+             heading naturally starts visible at the top of the
+             section before it snaps to sticky. */
+          padding: 80px 6vw 0;
+        }
+
+        .tl-heading-sticky h2 {
+          margin: 0;
+          font-size: clamp(2.2rem, 5.5vw, 6rem);
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+            "Helvetica Neue", Arial, sans-serif;
+          font-weight: 600;
           line-height: 1.1;
-          letter-spacing: -4px;
-          color: #282d4d;
-          max-width: 1100px;
-          margin-left: auto;
-          margin-right: auto;
+          letter-spacing: -2.5px;
+          color: #2b3553;
+          max-width: 1050px;
+          text-transform: none;
+          will-change: opacity;
         }
-        @media screen and (max-width: 1024px) {
-          .akadian-testimonial-section .ak-title-wrapper h2 {
-            font-size: 4rem;
-            letter-spacing: -2px;
-          }
-        }
-        @media screen and (max-width: 768px) {
-          .akadian-testimonial-section .ak-title-wrapper h2 {
-            font-size: 2.5rem;
+
+        @media (max-width: 1024px) {
+          .tl-heading-sticky h2 {
+            font-size: clamp(2rem, 5vw, 4rem);
             letter-spacing: -1.5px;
+            max-width: 700px;
           }
         }
-        @media screen and (max-width: 576px) {
-          .akadian-testimonial-section .ak-title-wrapper h2 {
-            font-size: 2rem;
+        @media (max-width: 768px) {
+          .tl-heading-sticky {
+            top: calc(50vh - 100px);
+            padding-top: 50px;
+          }
+          .tl-heading-sticky h2 {
+            font-size: 2.4rem;
             letter-spacing: -1px;
           }
         }
-        .akadian-testimonial-section .ak-testimonial-grid {
-          display: grid;
-          background: linear-gradient(180deg, rgba(255, 254, 250, 0) 0%, rgba(255, 254, 250, 0) 200px, rgba(255, 254, 250, 0.9) 500px, rgba(255, 254, 250, 0.9) 100%);
+        @media (max-width: 480px) {
+          .tl-heading-sticky {
+            top: calc(50vh - 60px);
+            padding-top: 40px;
+          }
+          .tl-heading-sticky h2 {
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+          }
+        }
+
+        /* ─── CARDS LAYER ─────────────────────────────────
+           z-index: 1 so cards appear ABOVE the heading.
+           padding-top creates the gap so cards start below
+           the heading, letting the heading show initially.
+        ─────────────────────────────────────────────────── */
+        .tl-cards-layer {
           position: relative;
           z-index: 1;
-          padding-top: 220px;
+          padding: 350px 5vw 0;
+          max-width: 1500px;
+          margin: 0 auto;
         }
-        @media screen and (max-width: 576px) {
-          .akadian-testimonial-section .ak-testimonial-grid {
-            grid-template-columns: 1fr;
-            gap: 1.5rem;
-            padding-top: 160px;
-          }
+
+        @media (max-width: 768px) {
+          .tl-cards-layer { padding-top: 240px; }
         }
-        @media screen and (min-width: 577px) {
-          .akadian-testimonial-section .ak-testimonial-grid {
-            grid-template-columns: repeat(4, 1fr);
-            grid-template-rows: repeat(3, 0.5fr);
-            grid-gap: 20px;
-            grid-column-gap: 10px;
-          }
+        @media (max-width: 480px) {
+          .tl-cards-layer { padding-top: 180px; }
         }
-        @media screen and (min-width: 769px) {
-          .akadian-testimonial-section .ak-testimonial-grid {
-            grid-template-columns: repeat(6, 1fr);
-            grid-template-rows: repeat(4, 0.5fr);
-            grid-gap: 20px;
-            grid-column-gap: 10px;
-          }
+
+        /* ─── GRID ────────────────────────────────────────── */
+        .tl-grid {
+          display: grid;
+          grid-template-columns: repeat(9, 1fr);
+          gap: 40px 10px;
         }
-        @media screen and (min-width: 1025px) {
-          .akadian-testimonial-section .ak-testimonial-grid {
-            grid-template-columns: repeat(9, 1fr);
-            grid-template-rows: repeat(4, 0.5fr);
-            grid-gap: 40px;
-            grid-column-gap: 10px;
-          }
+        @media (max-width: 1024px) {
+          .tl-grid { grid-template-columns: repeat(6, 1fr); gap: 24px 8px; }
         }
-        .akadian-testimonial-section .ak-testimonial {
+        @media (max-width: 768px) {
+          .tl-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        }
+        @media (max-width: 480px) {
+          .tl-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+        }
+
+        /* ─── CARDS ─────────────────────────────────────── */
+        .tl-card {
           display: flex;
           flex-direction: column;
-          flex-wrap: wrap;
-          justify-content: center;
           align-items: center;
-          gap: 1rem;
         }
-        @media screen and (min-width: 577px) {
-          .akadian-testimonial-section .ak-testimonial {
-            grid-column: span 2;
-            grid-row: span 3;
-            padding: 0.5rem;
-          }
+        @media (min-width: 769px) {
+          .tl-card { grid-column: span 3; grid-row: span 3; padding: 0.75rem; }
         }
-        @media screen and (min-width: 769px) {
-          .akadian-testimonial-section .ak-testimonial {
-            grid-row: span 3;
-            grid-column: span 3;
-            padding: 1rem;
-          }
+        @media (min-width: 481px) and (max-width: 768px) {
+          .tl-card { grid-column: span 2; grid-row: span 3; padding: 0.5rem; }
         }
-        @media screen and (min-width: 1240px) {
-          .akadian-testimonial-section .ak-testimonial {
-            grid-row: span 3;
-            grid-column: span 3;
-            padding: 2rem;
-          }
-        }
-        .akadian-testimonial-section .ak-screenshot-wrapper {
+
+        /* Speech-bubble wrapper */
+        .tl-bubble {
           position: relative;
-          padding: 1.5rem 1.25rem;
-          background-color: #ffffff;
-          border-radius: 1.5rem;
-          border: 1px solid #493c2b24;
-          box-shadow: 0 4px 20px rgba(73, 60, 43, 0.04);
+          padding: 1.25rem 1rem;
+          background: #ffffff;
+          border-radius: 1.25rem;
+          border: 1px solid rgba(73, 60, 43, 0.14);
+          box-shadow: 0 4px 20px rgba(73, 60, 43, 0.05);
+          width: 100%;
         }
-        @media screen and (max-width: 576px) {
-          .akadian-testimonial-section .ak-screenshot-wrapper {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 1rem;
-            width: 100%;
-            max-width: 420px;
-          }
-        }
-        @media screen and (min-width: 769px) {
-          .akadian-testimonial-section .ak-screenshot-wrapper {
-            display: inline-block;
-          }
-        }
-        .akadian-testimonial-section .ak-screenshot-wrapper img.ak-screenshot {
+
+        .tl-bubble img {
           display: block;
           width: 100%;
           height: auto;
-          border-radius: 0.75rem;
+          border-radius: 0.5rem;
         }
-        .akadian-testimonial-section .ak-screenshot-wrapper:after {
+
+        /* Bubble carats — odd: top-left, even: bottom-right */
+        .tl-bubble::after {
           content: url("https://akadian.com/wp-content/themes/Akadian-Wordpress-Theme/assets/images/svgs/testimonial-carat.svg");
           position: absolute;
           left: 2rem;
           bottom: calc(100% - 6px);
         }
-        .akadian-testimonial-section .ak-testimonial:nth-child(even) .ak-screenshot-wrapper:after {
+        .tl-card:nth-child(even) .tl-bubble::after {
           left: auto;
           right: 2rem;
+          bottom: auto;
           top: calc(100% + 18px);
           transform: rotate(180deg);
         }
-        @media screen and (min-width: 769px) {
-          .akadian-testimonial-section .ak-testimonial:nth-child(1) {
-            grid-row: span 4;
-          }
-          .akadian-testimonial-section .ak-testimonial:nth-child(2) {
-            padding-left: 3rem;
-            padding-right: 1rem;
-          }
-          .akadian-testimonial-section .ak-testimonial:nth-child(3) {
-            grid-row: span 5;
-          }
-          .akadian-testimonial-section .ak-testimonial:nth-child(5) .ak-screenshot-wrapper {
-            margin-left: -4vw;
-          }
-          .akadian-testimonial-section .ak-testimonial:nth-child(5) .ak-screenshot-wrapper:before {
+
+        /* ─── DESKTOP STAGGER OFFSETS ──────────────────── */
+        @media (min-width: 1025px) {
+          .tl-card:nth-child(1) { grid-row: span 4; }
+          .tl-card:nth-child(2) { padding-left: 3rem; padding-right: 1rem; }
+          .tl-card:nth-child(3) { grid-row: span 5; }
+          .tl-card:nth-child(5) .tl-bubble { margin-left: -4vw; }
+          .tl-card:nth-child(5) .tl-bubble::before {
             content: url("https://akadian.com/wp-content/themes/Akadian-Wordpress-Theme/assets/images/svgs/testimonial-recommend.svg");
             position: absolute;
-            top: -6rem;
-            left: -4rem;
+            top: -6rem; left: -4rem;
             transform: rotate(-7deg);
             z-index: 2;
           }
-          .akadian-testimonial-section .ak-testimonial:nth-child(6) {
+          .tl-card:nth-child(6) {
             grid-row: span 2;
             padding-left: 5rem;
             padding-right: 1rem;
           }
-          .akadian-testimonial-section .ak-testimonial:nth-child(6) .ak-screenshot-wrapper {
+          .tl-card:nth-child(6) .tl-bubble {
             margin-right: -4vw;
             margin-top: -2rem;
           }
-          .akadian-testimonial-section .ak-testimonial:nth-child(6) .ak-screenshot-wrapper:before {
+          .tl-card:nth-child(6) .tl-bubble::before {
             content: url("https://akadian.com/wp-content/themes/Akadian-Wordpress-Theme/assets/images/svgs/testimonial-thumbs-up.svg");
             position: absolute;
-            top: -9rem;
-            right: 2rem;
+            top: -9rem; right: 2rem;
             transform: rotate(9deg);
             z-index: 2;
           }
-          .akadian-testimonial-section .ak-testimonial:nth-child(7) {
-            padding-top: 3rem;
-            padding-bottom: 3rem;
-            padding-left: 4rem;
-            padding-right: 1rem;
-          }
-          .akadian-testimonial-section .ak-testimonial:nth-child(8) {
-            padding-right: 0rem;
-            padding-left: 4rem;
-          }
-          .akadian-testimonial-section .ak-testimonial:nth-child(9) {
-            padding-left: 1rem;
-          }
+          .tl-card:nth-child(7) { padding: 3rem 1rem 3rem 4rem; }
+          .tl-card:nth-child(8) { padding-right: 0; padding-left: 4rem; }
+          .tl-card:nth-child(9) { padding-left: 1rem; }
         }
-        .akadian-testimonial-section .ak-tagline-flex-wrapper {
+
+        /* ─── TAGLINE + CTA ──────────────────────────── */
+        .tl-footer {
           display: flex;
-          flex-direction: row;
           flex-wrap: wrap;
           justify-content: center;
           align-items: center;
           gap: 3rem;
           position: relative;
           z-index: 1;
-          padding-top: 60px;
+          padding: 80px 5vw 100px;
+          max-width: 1500px;
+          margin: 0 auto;
         }
-        @media screen and (max-width: 769px) {
-          .akadian-testimonial-section .ak-tagline-flex-wrapper {
-            gap: 1rem;
-          }
+        @media (max-width: 768px) {
+          .tl-footer { gap: 1.5rem; padding: 50px 5vw 70px; }
         }
-        .akadian-testimonial-section .ak-tagline-flex-wrapper h3 {
+
+        .tl-footer h3 {
           margin: 0;
-          padding: 0;
-          font-family: 'Graphik', -apple-system, BlinkMacSystemFont, sans-serif;
           font-size: 2rem;
           font-weight: 500;
           color: #282d4d;
           letter-spacing: -1px;
+          font-family: -apple-system, BlinkMacSystemFont, sans-serif;
         }
-        .akadian-testimonial-section .ak-button {
+
+        .tl-cta {
           display: inline-flex;
           align-items: center;
           gap: 0.75rem;
@@ -330,56 +301,62 @@ export const TestimonialsSection: React.FC = () => {
           border-radius: 9999px;
           background: #ffffff;
           border: 1px solid rgba(73, 60, 43, 0.18);
-          font-family: 'Graphik', -apple-system, BlinkMacSystemFont, sans-serif;
           font-weight: 500;
           font-size: 1rem;
           color: #282d4d;
           box-shadow: 0 4px 14px rgba(73, 60, 43, 0.06);
+          text-decoration: none;
           transition: all 0.2s ease;
+          font-family: -apple-system, BlinkMacSystemFont, sans-serif;
         }
-        .akadian-testimonial-section .ak-button:hover {
+        .tl-cta:hover {
           transform: translateY(-2px);
           box-shadow: 0 6px 20px rgba(73, 60, 43, 0.12);
         }
       `}</style>
 
-      <div className="ak-container">
-        {/* Exact Sticky Title */}
-        <div className="ak-title-wrapper">
-          <h2>Kind Words From Our Successful Students</h2>
-        </div>
+      <section ref={sectionRef} className="tl-section">
+        <div className="tl-inner">
 
-        {/* Exact 9-column / 6-column masonry grid */}
-        <div className="ak-testimonial-grid">
-          {TESTIMONIALS.map((t) => (
-            <article key={t.id} className="ak-testimonial">
-              <div className="ak-screenshot-wrapper">
-                <img
-                  className="ak-screenshot"
-                  src={t.img}
-                  alt={t.alt}
-                  loading="lazy"
+          {/* ── STICKY HEADING (behind cards) ── */}
+          <div className="tl-heading-layer">
+            <div className="tl-heading-sticky">
+              <h2 style={{ opacity: titleOpacity }}>
+                Kind Words From Our Successful Students
+              </h2>
+            </div>
+          </div>
+
+          {/* ── TESTIMONIAL CARDS (scroll over the heading) ── */}
+          <div className="tl-cards-layer">
+            <div className="tl-grid">
+              {TESTIMONIALS.map((t) => (
+                <article key={t.id} className="tl-card">
+                  <div className="tl-bubble">
+                    <img src={t.img} alt={t.alt} loading="lazy" />
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* ── BOTTOM TAGLINE & CTA ── */}
+          <div className="tl-footer">
+            <h3>And that&apos;s just a preview</h3>
+            <Link href="/jobs" className="tl-cta">
+              <span>Read Even More</span>
+              <svg width="16" height="17" viewBox="0 0 16 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M11.0387 11.3505L11.9025 12.2144L16 8.11688L11.9025 4.01941L11.0387 4.88326L13.6614 7.50596H0V8.72781H13.6614L11.0387 11.3505Z"
+                  fill="#F57A47"
                 />
-              </div>
-            </article>
-          ))}
-        </div>
+              </svg>
+            </Link>
+          </div>
 
-        {/* Exact Tagline + Button */}
-        <div className="ak-tagline-flex-wrapper">
-          <h3>And that’s just a preview</h3>
-          <Link href="/jobs" className="ak-button">
-            <span>Read Even More</span>
-            <svg width="16" height="17" viewBox="0 0 16 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M11.0387 11.3505L11.9025 12.2144L16 8.11688L11.9025 4.01941L11.0387 4.88326L13.6614 7.50596H0V8.72781H13.6614L11.0387 11.3505Z"
-                fill="#F57A47"
-              />
-            </svg>
-          </Link>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 };
 
