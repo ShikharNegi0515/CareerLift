@@ -49,6 +49,16 @@ export function buildJobPostingSchema(job: {
     fullDescriptionHtml += `<h3>Requirements & Qualifications:</h3><ul>${job.requirements.map(r => `<li>${r}</li>`).join('')}</ul>`;
   }
 
+  // Safe ISO date parsing helper to prevent Runtime RangeError (Invalid time value)
+  const safeIsoDate = (val?: string | number | Date, fallbackMsOffset = 0): string => {
+    if (!val) return new Date(Date.now() + fallbackMsOffset).toISOString();
+    const d = new Date(val);
+    if (isNaN(d.getTime())) {
+      return new Date(Date.now() + fallbackMsOffset).toISOString();
+    }
+    return d.toISOString();
+  };
+
   const schema: Record<string, any> = {
     '@context': 'https://schema.org',
     '@type': 'JobPosting',
@@ -59,8 +69,8 @@ export function buildJobPostingSchema(job: {
       name: job.company?.name || BRAND_NAME,
       value: job.id || job.title,
     },
-    datePosted: job.createdAt ? new Date(job.createdAt).toISOString() : new Date().toISOString(),
-    validThrough: job.deadline ? new Date(job.deadline).toISOString() : new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+    datePosted: safeIsoDate(job.createdAt),
+    validThrough: safeIsoDate(job.deadline, 60 * 24 * 60 * 60 * 1000),
     employmentType: employmentTypeMap[job.jobType || 'Full Time'] || 'FULL_TIME',
     hiringOrganization: {
       '@type': 'Organization',

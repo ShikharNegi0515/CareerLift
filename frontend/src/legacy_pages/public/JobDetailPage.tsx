@@ -159,7 +159,7 @@ export default function JobDetailPage() {
 
   // Check saved & applied status if user is logged in
   useEffect(() => {
-    if (!isAuthenticated || !user || user.role !== 'job_seeker' || !job.id) return;
+    if (!isAuthenticated || !user || user.role !== 'job_seeker' || !job?.id) return;
 
     const checkStatuses = async () => {
       try {
@@ -183,7 +183,7 @@ export default function JobDetailPage() {
     };
 
     checkStatuses();
-  }, [isAuthenticated, user, job.id, slug]);
+  }, [isAuthenticated, user, job?.id, slug]);
 
   // Handle open apply modal
   const handleOpenApply = async () => {
