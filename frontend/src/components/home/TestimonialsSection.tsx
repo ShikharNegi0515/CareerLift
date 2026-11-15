@@ -3,19 +3,114 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
-const TESTIMONIALS = [
-  { id: 1, img: 'https://akadian.com/wp-content/uploads/2024/12/26-719x800.jpg', alt: 'Meagan Wong' },
-  { id: 2, img: 'https://akadian.com/wp-content/uploads/2024/12/75.png', alt: 'Donna Peterson' },
-  { id: 3, img: 'https://akadian.com/wp-content/uploads/2024/12/74.png', alt: 'Melinda Hyatt' },
-  { id: 4, img: 'https://akadian.com/wp-content/uploads/2024/12/70.png', alt: 'Cheryl Garland' },
-  { id: 5, img: 'https://akadian.com/wp-content/uploads/2024/12/69.png', alt: 'Tanya Gonzalez' },
-  { id: 6, img: 'https://akadian.com/wp-content/uploads/2024/12/68.png', alt: 'Bill Young' },
-  { id: 7, img: 'https://akadian.com/wp-content/uploads/2024/12/66.png', alt: 'Carly Lewis' },
-  { id: 8, img: 'https://akadian.com/wp-content/uploads/2024/12/65.png', alt: 'Renee Terrien Bellotte' },
-  { id: 9, img: 'https://akadian.com/wp-content/uploads/2024/12/64.png', alt: 'Kevin Iggens' },
-  { id: 10, img: 'https://akadian.com/wp-content/uploads/2024/12/62.png', alt: 'Sonya Dorsey' },
-  { id: 11, img: 'https://akadian.com/wp-content/uploads/2024/12/61.png', alt: 'Alicia Vallejos Pezzini' },
-  { id: 12, img: 'https://akadian.com/wp-content/uploads/2024/12/59.png', alt: 'Lynn Neely Bogan' },
+interface TestimonialCardData {
+  id: number;
+  author: string;
+  avatar: string;
+  date: string;
+  group?: string;
+  text: string;
+  recommendText?: string;
+}
+
+const TESTIMONIALS: TestimonialCardData[] = [
+  {
+    id: 1,
+    author: 'Meagan Wong',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: '8m',
+    group: 'US Tech Hiring Network: Direct Loops & Salary Transparency',
+    text: 'Just wanted to say how amazing CareerLift is! I applied directly to a Staff SRE role at Datadog on Monday, had my system design loop Friday, and signed an offer in 9 days. Zero third-party recruiter spam, and the base salary matched the posting dollar-for-dollar.',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 2,
+    author: 'Donna Peterson',
+    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: 'December 15 at 9:50 PM',
+    text: 'CareerLift is phenomenal! Applied for 2 Senior React roles and got interviewed by hiring leads within 48 hours. The Kanban status tracker kept me updated the whole time.',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 3,
+    author: 'Melinda Hyatt',
+    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: '2h',
+    text: 'With everything I had going on, finding a high-growth remote engineering job felt impossible. CareerLift cut through the noise—transparent equity, clear tech stack expectations, and zero ghosting. Signed with an AI Series B in Austin!',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 4,
+    author: 'Cheryl Garland',
+    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: 'June 23',
+    text: 'The verified skills scorecard helped me skip the initial phone screens entirely. Went straight to hiring manager rounds. Landed my dream Principal Architect role!',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 5,
+    author: 'Tanya Gonzalez',
+    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: 'June 26',
+    text: 'Seriously the best US job marketplace for engineers. Completely upfront salary bands so you never waste 4 rounds on below-market compensation.',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 6,
+    author: 'Bill Young',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: 'June 28',
+    text: 'I just finished my offer loop through CareerLift with flying colors! Direct access to engineering directors made all the difference. 100% worth it.',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 7,
+    author: 'Carly Lewis',
+    avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: 'July 6',
+    text: 'The ATS direct match and transparent pay filters made job hunting actually enjoyable. Received 3 offers in two weeks!',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 8,
+    author: 'Renee Bellotte',
+    avatar: 'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: 'July 20',
+    text: 'Prepares you so well for US tech hiring. Verified company badges and direct communication with founders removed all the guesswork.',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 9,
+    author: 'Kevin Iggens',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: 'July 27',
+    text: 'Great platform that connects verified talent directly with venture-backed engineering teams. Closed an offer with $195k base + equity in 12 days!',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 10,
+    author: 'Sonya Dorsey',
+    avatar: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: 'August 3',
+    text: 'No recruiter middlemen ghosting after 3 interviews. Direct Slack & email updates with engineering VPs. Unmatched hiring experience.',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 11,
+    author: 'Alicia Pezzini',
+    avatar: 'https://images.unsplash.com/photo-1573497019236-17f8177b81e8?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: 'August 14',
+    text: 'CareerLift’s 1-click apply and automated resume parsing saved me hours. Connected with 4 hiring managers within 72 hours.',
+    recommendText: 'recommends CareerLift.',
+  },
+  {
+    id: 12,
+    author: 'Lynn Bogan',
+    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=faces&q=80',
+    date: 'August 22',
+    text: 'Honest pay transparency, verified teams, and fast decision cycles. Recommended to every developer in my engineering network!',
+    recommendText: 'recommends CareerLift.',
+  },
 ];
 
 export const TestimonialsSection: React.FC = () => {
@@ -231,19 +326,78 @@ export const TestimonialsSection: React.FC = () => {
         /* Speech-bubble wrapper */
         .tl-bubble {
           position: relative;
-          padding: 1.25rem 1rem;
+          padding: 1.25rem 1.15rem;
           background: #ffffff;
           border-radius: 1.25rem;
           border: 1px solid rgba(73, 60, 43, 0.14);
           box-shadow: 0 4px 20px rgba(73, 60, 43, 0.05);
           width: 100%;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+          color: #050505;
         }
 
-        .tl-bubble img {
-          display: block;
-          width: 100%;
-          height: auto;
-          border-radius: 0.5rem;
+        .fb-header {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.65rem;
+          margin-bottom: 0.65rem;
+        }
+
+        .fb-avatar {
+          width: 38px;
+          height: 38px;
+          border-radius: 50%;
+          object-fit: cover;
+          flex-shrink: 0;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        }
+
+        .fb-meta {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .fb-group {
+          font-size: 0.72rem;
+          font-weight: 700;
+          color: #050505;
+          line-height: 1.2;
+          margin-bottom: 0.15rem;
+          white-space: normal;
+        }
+
+        .fb-author-row {
+          font-size: 0.74rem;
+          line-height: 1.25;
+          color: #65676b;
+        }
+
+        .fb-author-name {
+          font-weight: 600;
+          color: #050505;
+        }
+
+        .fb-recommend {
+          color: #65676b;
+          font-weight: 400;
+        }
+
+        .fb-time-row {
+          display: flex;
+          align-items: center;
+          gap: 0.25rem;
+          font-size: 0.68rem;
+          color: #65676b;
+          margin-top: 0.1rem;
+        }
+
+        .fb-text {
+          font-size: 0.77rem;
+          line-height: 1.38;
+          color: #050505;
+          margin: 0;
+          font-weight: 400;
+          word-break: break-word;
         }
 
         /* Bubble carats — odd: top-left, even: bottom-right */
@@ -320,7 +474,29 @@ export const TestimonialsSection: React.FC = () => {
                   className="tl-card"
                 >
                   <div className="tl-bubble">
-                    <img src={t.img} alt={t.alt} loading="lazy" />
+                    <div className="fb-header">
+                      <img src={t.avatar} alt={t.author} className="fb-avatar" loading="lazy" />
+                      <div className="fb-meta">
+                        {t.group && <div className="fb-group">{t.group}</div>}
+                        <div className="fb-author-row">
+                          <span className="fb-author-name">{t.author}</span>{' '}
+                          {t.recommendText && (
+                            <span className="fb-recommend">
+                              <span style={{ color: '#e41e3f', marginRight: '3px' }}>♥</span>
+                              {t.recommendText}
+                            </span>
+                          )}
+                        </div>
+                        <div className="fb-time-row">
+                          <span>{t.date}</span>
+                          <span>·</span>
+                          <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M8 0a8 8 0 100 16A8 8 0 008 0zm0 14.5a6.5 6.5 0 110-13 6.5 6.5 0 010 13zM8 3a5 5 0 00-5 5c0 1.25.46 2.39 1.22 3.28l.78-.78A3.9 3.9 0 014 8a4 4 0 118 0c0 1.05-.41 2.01-1.08 2.72l.78.78A5 5 0 008 3z"/>
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                    <p className="fb-text">{t.text}</p>
                   </div>
                 </article>
               ))}

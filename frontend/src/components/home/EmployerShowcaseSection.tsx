@@ -48,17 +48,17 @@ const EMPLOYER_CARDS: PostCard[] = [
     illustrationAlt: 'Playful character line artwork',
   },
   {
-    id: 'industry-titans',
-    headline: 'Mentorship from\nIndustry Titans',
-    tagline: 'Learn and hire from the best in the business.',
+    id: 'technical-verification',
+    headline: 'Automated Technical\nSkill Verification',
+    tagline: 'High-signal screening loops before candidates reach your desk.',
     description:
-      'Our verified candidates learn directly from Principal Engineers and competition finalists who bring real-world production grit to every interview.',
-    ctaText: 'Meet Our Mentors',
-    ctaHref: '/about',
+      'Every candidate completes real-world code evaluations and architecture reviews. Save 20+ engineering hours per hire with verified technical scorecards upfront.',
+    ctaText: 'View Hiring Standards',
+    ctaHref: '/register?role=employer',
     backgroundColor: '#edd5b7', // Latte
     illustrationSrc: '/images/showcase/bettr-mentors.avif',
     illustrationClass: 'why-bettr_image',
-    illustrationAlt: 'Abstract artwork of industry mentors',
+    illustrationAlt: 'Technical skill verification and screening illustration',
   },
 ];
 

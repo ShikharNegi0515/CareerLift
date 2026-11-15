@@ -43,27 +43,6 @@ const categories = [
   { icon: Laptop, label: 'Remote (All States)', query: 'Remote', count: 2180 },
 ];
 
-
-
-const testimonials = [
-  {
-    id: 1, name: 'David K.', role: 'Senior Staff Engineer at Datadog (Remote, Austin)',
-    text: 'CareerLift bypassed the entire third-party recruiter black hole. I applied directly to the hiring manager on Tuesday, had my system design loop Friday, and signed my offer in 10 days.',
-    avatar: 'DK',
-  },
-  {
-    id: 2, name: 'Elena Rostova', role: 'Staff Product Designer at Figma (San Francisco)',
-    text: 'Pay transparency was 100% accurate. The base, RSUs, and 401(k) details listed on the CareerLift posting were identical to the final offer letter. Best job search experience in US tech.',
-    avatar: 'ER',
-  },
-  {
-    id: 3, name: 'Marcus Sterling', role: 'Co-founder & CTO at TraceAI (YC W24)',
-    text: 'As a fast-growing seed-stage team, we hired two Senior Go/Kubernetes engineers within 2 weeks. The candidate quality is noticeably higher than LinkedIn or Indeed.',
-    avatar: 'MS',
-  },
-];
-
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 import { formatTimeAgo, formatUSTime } from '@/utils/date';
