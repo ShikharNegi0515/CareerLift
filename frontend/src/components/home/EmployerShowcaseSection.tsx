@@ -40,7 +40,7 @@ const EMPLOYER_CARDS: PostCard[] = [
     tagline: 'Elite engineering loops without recruiter markup.',
     description:
       'Cut screening cycles in half. CareerLift matches pre-vetted engineers directly with hiring managers, making tier-1 technical talent accessible to every team.',
-    ctaText: 'Funding Info',
+    ctaText: 'Hire Top Talent',
     ctaHref: '/register?role=employer',
     backgroundColor: '#f7f4ed', // Cream
     illustrationSrc: '/images/showcase/bettr-wolf.avif',

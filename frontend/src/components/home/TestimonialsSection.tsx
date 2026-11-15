@@ -77,6 +77,20 @@ export const TestimonialsSection: React.FC = () => {
           overflow: clip;
         }
 
+        /* Ambient soft top glow on testimonials for smooth boundary blending */
+        .tl-section::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 80%;
+          height: 120px;
+          background: radial-gradient(ellipse at 50% 0%, rgba(0, 167, 181, 0.05), transparent 70%);
+          pointer-events: none;
+          z-index: 0;
+        }
+
         /* 2. Full-width inner wrapper (no max-width so the
               sticky heading can span the full viewport) */
         .tl-inner {
@@ -174,10 +188,15 @@ export const TestimonialsSection: React.FC = () => {
         }
 
         @media (max-width: 768px) {
-          .tl-cards-layer { padding: 240px 5vw 80px; }
+          .tl-cards-layer { padding: 220px 5vw 60px; }
         }
         @media (max-width: 480px) {
-          .tl-cards-layer { padding: 180px 5vw 60px; }
+          .tl-cards-layer {
+            padding: 160px 4vw 50px;
+            /* Smooth viewport fade so cards don't abruptly hit the top/bottom boundary on mobile */
+            mask-image: linear-gradient(to bottom, transparent, black 8%, black 92%, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, black 8%, black 92%, transparent);
+          }
         }
 
         /* ─── GRID ────────────────────────────────────────── */
@@ -284,9 +303,9 @@ export const TestimonialsSection: React.FC = () => {
           <div className="tl-heading-layer">
             <div ref={headingBoxRef} className="tl-heading-sticky">
               <h2 style={{ opacity: titleOpacity }}>
-                <span className="first-line">Kind Words From Our Successful</span>
+                <span className="first-line">Kind Words From Our Placed</span>
                 <br />
-                <span>Students</span>
+                <span>Candidates</span>
               </h2>
             </div>
           </div>

@@ -1619,22 +1619,26 @@ textarea.form-control {
   top: 0.85rem;
   left: 0.85rem;
   z-index: 3;
-  padding: 0.3rem 0.75rem;
+  padding: 0.32rem 0.8rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: #fff;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   line-height: 1;
   display: flex;
   align-items: center;
   backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  background-color: rgba(234, 118, 0, 0.92);
+  box-shadow: 0 4px 14px rgba(234, 118, 0, 0.35);
+  background: linear-gradient(135deg, rgba(245, 144, 32, 0.95), rgba(234, 118, 0, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .gp-card-badge.member {
-  background-color: rgba(81, 40, 79, 0.92);
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.3);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.92), rgba(13, 148, 136, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .gp-card-overlay {

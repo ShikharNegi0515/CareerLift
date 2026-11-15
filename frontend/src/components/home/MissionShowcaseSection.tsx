@@ -169,7 +169,7 @@ export const MissionShowcaseSection: React.FC = () => {
               >
                 <p className="text-2xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.25] tracking-tight">
                   <CharacterScrubText
-                    text="To foster modern business culture and elevate the global competitiveness of entrepreneurs and ambitious talent."
+                    text="To eliminate recruiter black holes and build the most transparent, high-signal hiring marketplace for modern engineering teams."
                     progress={slide1CharProgress}
                     activeColor="#212322"
                     mutedColor="rgba(33, 35, 34, 0.22)"

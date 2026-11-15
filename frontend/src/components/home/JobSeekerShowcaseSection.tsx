@@ -179,10 +179,9 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                       className={`
                         w-full aspect-[2/3] p-7 sm:p-10 rounded-[2rem] sm:rounded-[2.4rem]
                         flex flex-col justify-between select-none will-change-transform border transition-colors duration-200
-                        ${
-                          card.isTeal
-                            ? 'bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white border-[#00a7b5]/40 shadow-[0_24px_60px_rgba(0,167,181,0.35)]'
-                            : 'bg-white text-slate-900 border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.08)]'
+                        ${card.isTeal
+                          ? 'bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white border-[#00a7b5]/40 shadow-[0_24px_60px_rgba(0,167,181,0.35)]'
+                          : 'bg-white text-slate-900 border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.08)]'
                         }
                       `}
                       style={{
@@ -202,10 +201,9 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                         <div
                           className={`
                             p-2.5 rounded-full border
-                            ${
-                              card.isTeal
-                                ? 'border-white/30 text-white bg-white/20'
-                                : 'border-slate-200 text-slate-500 bg-slate-50'
+                            ${card.isTeal
+                              ? 'border-white/30 text-white bg-white/20'
+                              : 'border-slate-200 text-slate-500 bg-slate-50'
                             }
                           `}
                         >

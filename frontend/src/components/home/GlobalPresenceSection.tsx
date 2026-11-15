@@ -15,32 +15,32 @@ interface TalentItem {
 }
 
 const LINE_1_ITEMS: TalentItem[] = [
-  { id: '1', name: 'Artur Lupashko', role: 'Founder & CEO, Ribas Hotels', type: 'mentor', image: '/images/mentors/mentor-1.jpg' },
-  { id: '2', name: 'Inna Pecherytsia', role: 'HRD at EVA retail chain', type: 'mentor', image: '/images/mentors/mentor-2.jpg' },
-  { id: '3', name: 'Dmytro Melnykovych', role: 'Expert & mentor in personnel', type: 'mentor', image: '/images/mentors/mentor-3.jpg' },
-  { id: '4', name: 'Yevhen Shahov', role: 'Owner of Age Management System', type: 'mentor', image: '/images/mentors/mentor-4.jpg' },
-  { id: '5', name: 'Ihor Lisky', role: 'Chairman of EFI Group', type: 'mentor', image: '/images/mentors/mentor-5.jpg' },
-  { id: '6', name: 'Anatolii Amelin', role: 'Director of Ukrainian Institute', type: 'mentor', image: '/images/mentors/mentor-6.jpg' },
-  { id: '8', name: 'Taras Panasenko', role: 'Co-founder & CEO Aurora', type: 'mentor', image: '/images/mentors/mentor-8.jpg' },
-  { id: '9', name: 'Roman Prokofiev', role: 'Co-founder Jooble', type: 'mentor', image: '/images/mentors/mentor-9.jpg' },
-  { id: '10', name: 'Vladyslav Chechotkin', role: 'Co-founder Rozetka', type: 'mentor', image: '/images/mentors/mentor-10.jpg' },
-  { id: '11', name: 'Oleksandr Konotopskyi', role: 'CEO Ajax Systems', type: 'mentor', image: '/images/mentors/mentor-11.jpg' },
-  { id: '12', name: 'Kateryna Kostereva', role: 'CEO Creatio', type: 'mentor', image: '/images/mentors/mentor-12.jpg' },
+  { id: '1', name: 'David Kim', role: 'Staff Backend Architect · Global Payments', type: 'mentor', image: '/images/mentors/mentor-1.jpg?v=2' },
+  { id: '2', name: 'Elena Rostova', role: 'Staff Product Designer · Design Platforms', type: 'mentor', image: '/images/mentors/mentor-2.jpg?v=2' },
+  { id: '3', name: 'Marcus Sterling', role: 'Co-founder & CTO · Seed-Stage AI', type: 'mentor', image: '/images/mentors/mentor-3.jpg?v=2' },
+  { id: '4', name: 'Julian Vance', role: 'Founding ML Engineer · AI Dev Tools', type: 'mentor', image: '/images/mentors/mentor-4.jpg?v=2' },
+  { id: '5', name: 'Priya Sharma', role: 'Head of Infrastructure · Enterprise FinTech', type: 'mentor', image: '/images/mentors/mentor-5.jpg?v=2' },
+  { id: '6', name: 'Alex Rivera', role: 'VP of Engineering · Autonomous Systems', type: 'mentor', image: '/images/mentors/mentor-6.jpg?v=2' },
+  { id: '8', name: 'Brian O’Connor', role: 'Principal Security Engineer · Enterprise HR Tech', type: 'mentor', image: '/images/mentors/mentor-8.jpg?v=3' },
+  { id: '9', name: 'Michael Zhang', role: 'Staff SRE · Cloud Observability', type: 'mentor', image: '/images/mentors/mentor-9.jpg?v=3' },
+  { id: '10', name: 'Aaliyah Washington', role: 'Director of Talent · Tech Accelerator', type: 'mentor', image: '/images/mentors/mentor-10.jpg?v=3' },
+  { id: '11', name: 'Lucas Silva', role: 'Lead Systems Architect · Real-Time Analytics', type: 'mentor', image: '/images/mentors/mentor-11.jpg?v=3' },
+  { id: '12', name: 'Kavita Patel', role: 'Head of Product · Developer Platforms', type: 'mentor', image: '/images/mentors/mentor-12.jpg?v=3' },
 ];
 
 const LINE_2_ITEMS: TalentItem[] = [
-  { id: 'm1', name: 'Nazar Shchavinskyi', role: 'Owner of construction company', type: 'member', image: '/images/mentors/member-1.jpg' },
-  { id: 'm2', name: 'Nataliia Yarysh', role: 'Owner of a retail brand', type: 'member', image: '/images/mentors/member-2.jpg' },
-  { id: 'm3', name: 'Olha Horkavchuk', role: 'Owner of LLC "Per-e-pilka"', type: 'member', image: '/images/mentors/member-3.jpg' },
-  { id: 'm4', name: 'Artem Zakharov', role: 'Member of business community', type: 'member', image: '/images/mentors/member-4.jpg' },
-  { id: 'm5', name: 'Sofiia Biletska', role: 'Owner of LLC "Gol"', type: 'member', image: '/images/mentors/member-5.jpg' },
-  { id: 'm6', name: 'Tetiana Pan', role: 'Founder of consulting company', type: 'member', image: '/images/mentors/member-6.jpg' },
-  { id: 'm7', name: 'Volodymyr Klymenko', role: 'Partner at Capital Investment', type: 'member', image: '/images/mentors/member-7.jpg' },
-  { id: 'm8', name: 'Yuliia Samoilova', role: 'CEO of FinTech Alliance', type: 'member', image: '/images/mentors/member-8.jpg' },
-  { id: 'm9', name: 'Serhii Voitovych', role: 'Director at Global Logistics', type: 'member', image: '/images/mentors/member-9.jpg' },
-  { id: 'm10', name: 'Anna Melnyk', role: 'Lead Architect & Designer', type: 'member', image: '/images/mentors/member-10.jpg' },
-  { id: 'm11', name: 'Denys Sydorenko', role: 'CTO of Cloud Solutions', type: 'member', image: '/images/mentors/member-11.jpg' },
-  { id: 'm12', name: 'Iryna Polishchuk', role: 'Managing Partner at Legal Aid', type: 'member', image: '/images/mentors/member-12.jpg' },
+  { id: 'm1', name: 'Derrick Thorne', role: 'Senior Platform Engineer · Frontier AI Lab', type: 'member', image: '/images/mentors/member-1.jpg?v=3' },
+  { id: 'm2', name: 'Hannah Lee', role: 'Lead Growth Product Manager · Spend Mgmt', type: 'member', image: '/images/mentors/member-2.jpg?v=2' },
+  { id: 'm3', name: 'Nathalie Dupont', role: 'Lead Frontend Architect · Open-Source DB', type: 'member', image: '/images/mentors/member-3.jpg?v=2' },
+  { id: 'm4', name: 'Devon Miller', role: 'Founding Engineer · AI Search Engine', type: 'member', image: '/images/mentors/member-4.jpg?v=2' },
+  { id: 'm5', name: 'Sophie Bernard', role: 'Senior iOS Lead · Digital Banking', type: 'member', image: '/images/mentors/member-5.jpg?v=2' },
+  { id: 'm6', name: 'Rachel Green', role: 'Product Operations Lead · Internal Tools', type: 'member', image: '/images/mentors/member-6.jpg?v=2' },
+  { id: 'm7', name: 'Samuel Cohen', role: 'Staff SRE · Issue Tracking & Infra', type: 'member', image: '/images/mentors/member-7.jpg?v=2' },
+  { id: 'm8', name: 'Maya Lin', role: 'Senior Security Architect · Edge Cloud Network', type: 'member', image: '/images/mentors/member-8.jpg?v=2' },
+  { id: 'm9', name: 'Tariq Al-Mansoor', role: 'Staff Data Platform Engineer · Data Cloud', type: 'member', image: '/images/mentors/member-9.jpg?v=2' },
+  { id: 'm10', name: 'Chloe Jenkins', role: 'Engineering Director · Vector Database', type: 'member', image: '/images/mentors/member-10.jpg?v=2' },
+  { id: 'm11', name: 'Mateo Morales', role: 'Founding Protocol Engineer · L1 Blockchain', type: 'member', image: '/images/mentors/member-11.jpg?v=2' },
+  { id: 'm12', name: 'Sarah Chen', role: 'Principal AI Researcher · Data & Foundation Models', type: 'member', image: '/images/mentors/member-12.jpg?v=2' },
 ];
 
 interface HubPin {
@@ -344,16 +344,16 @@ export default function GlobalPresenceSection() {
         {/* ── TEXT HEADERS ── */}
         <div style={{ position: 'absolute', top: isMobile ? '12vh' : '5vh', left: 0, right: 0, zIndex: 30, textAlign: 'center', pointerEvents: 'none' }}>
           <div ref={text1Ref} style={{ position: 'absolute', left: 0, right: 0, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: 0, visibility: 'hidden', willChange: 'transform, opacity' }}>
-            <p style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.15rem)', color: '#6b7280', fontWeight: 500, marginBottom: '0.35rem' }}>Official Board chapters</p>
+            <p style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.15rem)', color: '#6b7280', fontWeight: 500, marginBottom: '0.35rem' }}>Nationwide Tech Placements</p>
             <h2 style={{ fontSize: isMobile ? 'clamp(2.75rem, 8.5vw, 4rem)' : 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>50 states</h2>
           </div>
           <div ref={text2Ref} style={{ position: 'absolute', left: 0, right: 0, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: 0, visibility: 'hidden', willChange: 'transform, opacity' }}>
-            <p style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.15rem)', color: '#6b7280', fontWeight: 500, marginBottom: '0.35rem' }}>Official Board chapters</p>
+            <p style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.15rem)', color: '#6b7280', fontWeight: 500, marginBottom: '0.35rem' }}>Nationwide Tech Placements</p>
             <h2 style={{ fontSize: isMobile ? 'clamp(2.5rem, 8vw, 3.75rem)' : 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.0, letterSpacing: '-0.03em', margin: 0 }}>8 regional hubs</h2>
           </div>
           <div ref={text3Ref} style={{ position: 'absolute', left: 0, right: 0, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: isMobile ? '0 1rem' : '0 2rem', opacity: 0, visibility: 'hidden', willChange: 'transform, opacity' }}>
             <h2 style={{ fontSize: isMobile ? 'clamp(1.1rem, 4vw, 1.35rem)' : 'clamp(1.35rem, 2.5vw, 2.35rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.3, letterSpacing: '-0.02em', margin: 0, maxWidth: '52rem', textAlign: 'center' }}>
-              Board brings together 1,900+ experienced entrepreneurs across all industries and market niches, united by shared values, trust, and equality.
+              CareerLift has placed 2,400+ verified engineers, SREs, and product leaders across tier-1 startups and tech enterprises nationwide with 100% pay transparency.
             </h2>
           </div>
         </div>
@@ -385,7 +385,7 @@ export default function GlobalPresenceSection() {
                   {[...LINE_1_ITEMS, ...LINE_1_ITEMS].map((item, idx) => (
                     <div key={`r1-${item.id}-${idx}`} className="gp-card">
                       <img src={item.image} alt={item.name} loading="eager" decoding="async" className="gp-card-photo" />
-                      <div className="gp-card-badge mentor">Mentor</div>
+                      <div className="gp-card-badge mentor">Hiring Lead</div>
                       <div className="gp-card-overlay"><div className="gp-card-name">{item.name}</div><div className="gp-card-role">{item.role}</div></div>
                     </div>
                   ))}
@@ -401,7 +401,7 @@ export default function GlobalPresenceSection() {
                   {[...LINE_2_ITEMS, ...LINE_2_ITEMS].map((item, idx) => (
                     <div key={`r2-${item.id}-${idx}`} className="gp-card">
                       <img src={item.image} alt={item.name} loading="eager" decoding="async" className="gp-card-photo" />
-                      <div className="gp-card-badge member">Member</div>
+                      <div className="gp-card-badge member">Verified Hire</div>
                       <div className="gp-card-overlay"><div className="gp-card-name">{item.name}</div><div className="gp-card-role">{item.role}</div></div>
                     </div>
                   ))}
@@ -485,7 +485,7 @@ export default function GlobalPresenceSection() {
                       {isHovered && (
                         <div style={{ position: 'absolute', bottom: 'calc(100% + 10px)', left: '50%', transform: 'translateX(-50%)', background: 'rgba(15, 23, 42, 0.94)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', color: '#ffffff', padding: '0.45rem 0.85rem', borderRadius: '0.625rem', fontSize: '0.78rem', lineHeight: 1.35, whiteSpace: 'nowrap', boxShadow: '0 10px 25px -3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.12)', border: '1px solid rgba(255, 255, 255, 0.12)', pointerEvents: 'none', zIndex: 30, textAlign: 'center', animation: 'fadeSlideUp 0.18s ease-out forwards' }}>
                           <div style={{ fontWeight: 700, letterSpacing: '-0.01em', color: '#fff' }}>{pin.city}, <span style={{ color: '#fdba74' }}>{pin.state}</span></div>
-                          <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px', fontWeight: 500 }}><strong style={{ color: '#38bdf8' }}>{pin.num.toLocaleString()}</strong> active members</div>
+                          <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px', fontWeight: 500 }}><strong style={{ color: '#38bdf8' }}>{pin.num.toLocaleString()}</strong> placed engineers</div>
                           <div style={{ position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '5px solid rgba(15, 23, 42, 0.94)' }} />
                         </div>
                       )}

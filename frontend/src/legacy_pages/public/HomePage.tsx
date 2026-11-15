@@ -298,8 +298,11 @@ export default function HomePage() {
               <Link
                 key={job.id}
                 to={`/jobs/${job.id}`}
-                className="group bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs hover:border-blue-500 hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between"
+                className="group relative bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs hover:border-[#00a7b5]/60 hover:shadow-[0_12px_30px_-6px_rgba(0,167,181,0.15)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
+                {/* Subtle spotlight glow on card hover */}
+                <div className="absolute inset-0 bg-gradient-to-br from-[#00a7b5]/[0.03] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -320,7 +323,7 @@ export default function HomePage() {
                     </span>
                   </div>
 
-                  <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 mb-1.5 leading-snug">
+                  <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-[#008b97] transition-colors line-clamp-2 mb-1.5 leading-snug">
                     {job.title}
                   </h3>
                   <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 mb-3 truncate">
@@ -328,14 +331,14 @@ export default function HomePage() {
                     <span className="truncate">{typeof job.company === 'object' ? job.company?.name : (job.company || 'Enterprise Partner')}</span>
                   </p>
 
-                  {/* US Compensation & Equity Strip */}
-                  <div className="bg-slate-50/80 rounded-xl p-2.5 border border-slate-100 mb-3">
+                  {/* US Compensation & Equity Strip with enhanced visual hierarchy */}
+                  <div className="bg-slate-50/90 rounded-xl p-2.5 border border-slate-200/60 mb-3 group-hover:border-[#00a7b5]/30 group-hover:bg-[#e6f7f8]/20 transition-colors">
                     <div className="flex items-center justify-between text-xs gap-1">
-                      <span className="font-mono font-extrabold text-slate-900 text-xs">
+                      <span className="font-mono font-black text-slate-900 text-[13px] tracking-tight">
                         ${job.salaryMin ? (job.salaryMin / 1000).toFixed(0) : '130'}k – ${job.salaryMax ? (job.salaryMax / 1000).toFixed(0) : '185'}k
                       </span>
-                      <span className="text-[9px] font-medium text-emerald-700 bg-emerald-100/60 px-1.5 py-0.5 rounded shrink-0">
-                        Equity
+                      <span className="text-[9px] font-extrabold tracking-wide text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md border border-emerald-300/40 shrink-0 shadow-2xs">
+                        + EQUITY
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 mt-1.5 text-[10px] text-slate-500">
@@ -360,7 +363,7 @@ export default function HomePage() {
 
                 <div className="flex items-center justify-between text-xs pt-2.5 border-t border-slate-100 mt-1">
                   <span className="text-[10px] text-slate-400 font-medium">Verified Partner</span>
-                  <span className="font-bold text-[11px] text-blue-600 flex items-center gap-0.5 group-hover:translate-x-1 transition-transform">
+                  <span className="font-bold text-[11px] text-[#008b97] flex items-center gap-0.5 group-hover:translate-x-1 transition-transform">
                     View <ChevronRight size={13} />
                   </span>
                 </div>
@@ -374,8 +377,10 @@ export default function HomePage() {
       <EmployerShowcaseSection />
 
       {/* ── Section 5: Explore by Department ───────────────────────────────────── */}
-      <section className="py-24 bg-white border-b border-slate-200/80">
-        <div className="container">
+      <section className="py-24 bg-white border-b border-slate-200/60 relative">
+        {/* Soft background ambient gradient for seamless transition into testimonials */}
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-b from-transparent to-slate-50/50 pointer-events-none" />
+        <div className="container relative z-10">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="text-[11px] font-bold text-[#008b97] uppercase tracking-widest bg-[#e6f7f8] px-3 py-1 rounded-md border border-[#b2e9ec]">
               Specialized Tracks
@@ -460,17 +465,21 @@ export default function HomePage() {
             <div className="relative z-10 flex flex-col items-center gap-3 shrink-0">
               <Link
                 to="/register"
-                className="px-8 py-3.5 rounded-full bg-white text-[#008b97] font-extrabold text-sm uppercase tracking-wide shadow-lg hover:shadow-xl hover:scale-105 transition-all"
+                className="px-8 py-3.5 rounded-full bg-white text-[#008b97] font-extrabold text-sm uppercase tracking-wide shadow-lg hover:shadow-xl hover:scale-105 transition-all text-center"
               >
                 Create Free Account
               </Link>
               <Link
                 to="/jobs"
-                className="text-white/80 text-xs font-semibold hover:text-white underline underline-offset-2 transition-colors"
+                className="px-6 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
               >
-                Browse All Jobs →
+                <span>Browse All Jobs</span>
+                <span>→</span>
               </Link>
-              <p className="text-white/60 text-[11px]">No credit card required • Always free for job seekers</p>
+              <div className="flex items-center gap-2 mt-1 text-white/90 text-[11px] font-medium bg-black/10 px-3 py-1 rounded-full backdrop-blur-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>48+ verified roles added in the last 24h</span>
+              </div>
             </div>
           </div>
         </div>
