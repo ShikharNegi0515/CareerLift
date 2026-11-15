@@ -133,7 +133,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
       <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* ── 2-Column Grid: Left col = sticky pinned text, Right col = wide cards fan ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start relative">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 xl:gap-16 items-start relative">
 
           {/* Left Column: Sticks in place while cards appear & fan out */}
           <div className="lg:col-span-5 sticky top-[7rem] lg:top-[9rem] z-20 pointer-events-none mb-6 lg:mb-0">
@@ -141,7 +141,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e6f7f8] text-[#008b97] border border-[#b2e9ec] text-xs font-mono font-bold uppercase tracking-[0.18em] mb-4 shadow-2xs">
                 Streamlined Hiring // Direct Fast-Track
               </div>
-              <h2 className="m-0 font-display text-[clamp(28px,3.4vw,50px)] font-black uppercase leading-[1.04] tracking-[-0.04em] text-slate-900 drop-shadow-xs">
+              <h2 className="m-0 font-display text-[clamp(26px,2.8vw,46px)] font-black uppercase leading-[1.05] tracking-[-0.04em] text-slate-900 drop-shadow-xs">
                 Submit Once. <br />
                 <span className="text-[#008b97]">Interview In 3 Days</span> Guaranteed.
               </h2>
@@ -153,7 +153,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
 
           {/* Right Column: Cards Staging Area (centered within right column so it never touches left text) */}
           <div className="lg:col-span-7 flex flex-col items-center justify-center w-full relative">
-            <div className="cards-stack__list flex flex-col items-center justify-center w-full gap-[8em] sm:gap-[10em] pb-[10vh]">
+            <div className="cards-stack__list flex flex-col items-center justify-center w-full gap-[8em] sm:gap-[10em] pb-[10vh] scale-95 xl:scale-100 origin-top">
               {CARDS.map((card, idx) => {
                 return (
                   <div

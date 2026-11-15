@@ -239,6 +239,14 @@ export default function HomePage() {
             ))}
           </div>
         </div>
+
+        {/* Smooth cinematic bottom gradient transition into white daylight theme */}
+        <div
+          className="absolute bottom-0 left-0 right-0 h-36 pointer-events-none z-10"
+          style={{
+            background: 'linear-gradient(to bottom, transparent 0%, rgba(255, 255, 255, 0.45) 60%, #ffffff 100%)',
+          }}
+        />
       </section>
       {/* ── Section 1: Wellfound-Inspired Top Companies & Social Proof Section ─── */}
       <SocialProofAndStatsSection />
