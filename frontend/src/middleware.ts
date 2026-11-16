@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const PROTECTED_PREFIXES = ['/seeker', '/employer', '/admin'];
+const PROTECTED_PREFIXES = ['/seeker', '/employer', '/admin', '/dashboard'];
 const PUBLIC_ONLY_PATHS = ['/login', '/register'];
 
 export function middleware(request: NextRequest) {

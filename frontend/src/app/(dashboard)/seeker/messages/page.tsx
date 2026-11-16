@@ -1,3 +1,5 @@
-import { ClientMessagesInterviewsPage } from '@/client-wrappers';
-export default function Page() { return <ClientMessagesInterviewsPage />; }
+import { redirect } from 'next/navigation';
 
+export default function SeekermessagesRedirectPage() {
+  redirect('/dashboard/messages');
+}

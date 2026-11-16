@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Job, JobStatus } from '../jobs/job.entity.js';
 import { JobSeekerProfile } from '../users/job-seeker-profile.entity.js';
+import { Application } from '../applications/application.entity.js';
 
 export interface ScoredJob extends Job {
   matchScore: number;
@@ -16,9 +17,24 @@ export class RecommendationsService {
     private readonly jobsRepository: Repository<Job>,
     @InjectRepository(JobSeekerProfile)
     private readonly profileRepository: Repository<JobSeekerProfile>,
+    @InjectRepository(Application)
+    private readonly applicationsRepository: Repository<Application>,
   ) {}
 
   async getRecommendations(userId: string, limit = 20): Promise<ScoredJob[]> {
+    // 1. Fetch user applications to exclude already applied jobs
+    const appliedApps = await this.applicationsRepository.find({
+      where: { applicant: { id: userId } },
+      relations: { job: true },
+    }).catch(() => []);
+
+    const appliedJobIds = new Set<string>();
+    for (const app of appliedApps) {
+      if (app.job?.id) {
+        appliedJobIds.add(app.job.id);
+      }
+    }
+
     // Load seeker profile for skill/preference matching
     const profile = await this.profileRepository.findOne({
       where: { user: { id: userId } } as any,
@@ -46,11 +62,17 @@ export class RecommendationsService {
 
     const preferredLocation: string = (profile as any)?.location || '';
 
-    // Fetch all published jobs with company and category
-    const jobs = await this.jobsRepository.createQueryBuilder('job')
+    // Fetch published jobs with company and category, excluding already applied jobs
+    const qb = this.jobsRepository.createQueryBuilder('job')
       .leftJoinAndSelect('job.company', 'company')
       .leftJoinAndSelect('job.category', 'category')
-      .where('job.status = :status', { status: JobStatus.PUBLISHED })
+      .where('job.status = :status', { status: JobStatus.PUBLISHED });
+
+    if (appliedJobIds.size > 0) {
+      qb.andWhere('job.id NOT IN (:...appliedJobIds)', { appliedJobIds: Array.from(appliedJobIds) });
+    }
+
+    const jobs = await qb
       .orderBy('job.createdAt', 'DESC')
       .take(200)
       .getMany();

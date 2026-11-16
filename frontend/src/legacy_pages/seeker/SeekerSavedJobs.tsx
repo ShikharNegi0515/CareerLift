@@ -24,7 +24,12 @@ export default function SeekerSavedJobs() {
 
   const fetchSavedJobs = async () => {
     try {
-      const res = await api.get<SavedJobResponse[]>('/saved-jobs/me');
+      const res = await api.get<SavedJobResponse[]>('/saved-jobs/me').catch(async (err) => {
+        if (err?.response?.status === 404) {
+          return await api.get<SavedJobResponse[]>('/saved-jobs');
+        }
+        throw err;
+      });
       setJobs(res.data);
     } catch (err) {
       console.error('Failed to fetch saved jobs', err);

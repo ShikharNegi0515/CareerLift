@@ -14,6 +14,7 @@ const NO_LAYOUT_PREFIXES = [
   '/seeker',
   '/employer',
   '/admin',
+  '/dashboard',
 ];
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {

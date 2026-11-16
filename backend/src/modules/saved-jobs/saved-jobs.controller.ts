@@ -24,8 +24,15 @@ export class SavedJobsController {
   }
 
   @Get()
-  @Get('me')
   async getMySavedJobs(@Req() req: any) {
+    if (req.user.role !== 'job_seeker') {
+       throw new UnauthorizedException('Only job seekers can view saved jobs');
+    }
+    return this.savedJobsService.findByUser(req.user.userId);
+  }
+
+  @Get('me')
+  async getMySavedJobsMe(@Req() req: any) {
     if (req.user.role !== 'job_seeker') {
        throw new UnauthorizedException('Only job seekers can view saved jobs');
     }

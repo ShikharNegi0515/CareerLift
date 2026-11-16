@@ -88,7 +88,7 @@ export function useNotificationStream({ onNotification, enabled }: Options) {
           }
         }
       } catch (err: any) {
-        if (err?.name === 'AbortError') return; // normal cleanup
+        if (err?.name === 'AbortError' || abortController.signal.aborted) return; // normal cleanup
         // Reconnect after 5s on unexpected errors
         setTimeout(connect, 5000);
       }
@@ -97,8 +97,12 @@ export function useNotificationStream({ onNotification, enabled }: Options) {
     void connect();
 
     return () => {
+      try {
+        readerRef.current?.cancel().catch(() => {});
+      } catch {
+        // ignore cancellation errors
+      }
       abortController.abort();
-      readerRef.current?.cancel();
     };
   }, [enabled, onNotification]);
 }

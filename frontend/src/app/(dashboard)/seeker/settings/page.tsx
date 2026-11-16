@@ -1,3 +1,5 @@
-import { ClientSeekerSettings } from '@/client-wrappers';
-export default function Page() { return <ClientSeekerSettings />; }
+import { redirect } from 'next/navigation';
 
+export default function SeekersettingsRedirectPage() {
+  redirect('/dashboard/settings');
+}

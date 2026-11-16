@@ -1,3 +1,5 @@
-import { ClientSeekerResumes } from '@/client-wrappers';
-export default function Page() { return <ClientSeekerResumes />; }
+import { redirect } from 'next/navigation';
 
+export default function SeekerresumesRedirectPage() {
+  redirect('/dashboard/resumes');
+}

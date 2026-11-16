@@ -4,13 +4,12 @@ import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
-import { Briefcase, FileText, Bookmark, Star, TrendingUp, Eye, Clock, CheckCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { Briefcase, FileText, Bookmark, Star, TrendingUp, Eye, Clock, CheckCircle, ArrowRight } from 'lucide-react';
 import api from '@/api/client';
 import type { Application, Job } from '@/types';
 
 export default function SeekerDashboard() {
   const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
   const [applications, setApplications] = useState<Application[]>([]);
   const [savedJobsCount, setSavedJobsCount] = useState(0);
   const [recommendedJobs, setRecommendedJobs] = useState<Job[]>([]);
@@ -20,7 +19,6 @@ export default function SeekerDashboard() {
   useEffect(() => {
     async function loadDashboardData() {
       try {
-        setLoading(true);
 
         const [appsRes, savedRes, profileRes, jobsRes] = await Promise.allSettled([
           api.get<Application[]>('/applications/me'),
@@ -67,7 +65,6 @@ export default function SeekerDashboard() {
       } catch (err) {
         console.error('Failed to load seeker dashboard data', err);
       } finally {
-        setLoading(false);
       }
     }
 
@@ -95,14 +92,6 @@ export default function SeekerDashboard() {
   const formatStatus = (status: string) => {
     return status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   };
-
-  if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
-        <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#0d6efd' }} />
-      </div>
-    );
-  }
 
   const recentApps = applications.slice(0, 5);
 

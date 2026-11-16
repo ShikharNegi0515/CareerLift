@@ -1,3 +1,5 @@
-import { ClientSeekerDashboard } from '@/client-wrappers';
-export default function Page() { return <ClientSeekerDashboard />; }
+import { redirect } from 'next/navigation';
 
+export default function SeekerDashboardRedirectPage() {
+  redirect('/dashboard');
+}

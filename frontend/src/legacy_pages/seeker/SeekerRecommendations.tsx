@@ -90,14 +90,25 @@ export default function SeekerRecommendations() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set());
+  const [appliedJobIds, setAppliedJobIds] = useState<Set<string>>(new Set());
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const loadData = async () => {
     try {
-      const [recsRes, savedRes] = await Promise.allSettled([
+      const [recsRes, savedRes, appsRes] = await Promise.allSettled([
         api.get<ScoredJob[]>('/recommendations?limit=20'),
         api.get<any[]>('/saved-jobs'),
+        api.get<any[]>('/applications/me'),
       ]);
+
+      const appliedIds = new Set<string>();
+      if (appsRes.status === 'fulfilled' && Array.isArray(appsRes.value.data)) {
+        appsRes.value.data.forEach((app: any) => {
+          if (app.job?.id) appliedIds.add(app.job.id);
+          if (app.jobId) appliedIds.add(app.jobId);
+        });
+        setAppliedJobIds(appliedIds);
+      }
 
       if (savedRes.status === 'fulfilled' && Array.isArray(savedRes.value.data)) {
         const savedIds = new Set(savedRes.value.data.map((item: any) => item.job?.id || item.jobId));
@@ -105,7 +116,9 @@ export default function SeekerRecommendations() {
       }
 
       if (recsRes.status === 'fulfilled' && Array.isArray(recsRes.value.data)) {
-        setJobs(recsRes.value.data);
+        // Filter out any jobs the user has already applied to
+        const unappliedJobs = recsRes.value.data.filter((j) => !appliedIds.has(j.id));
+        setJobs(unappliedJobs);
       }
     } catch (err) {
       console.error('Failed to load recommendations', err);

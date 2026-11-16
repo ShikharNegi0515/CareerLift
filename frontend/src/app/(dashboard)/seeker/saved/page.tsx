@@ -1,3 +1,5 @@
-import { ClientSeekerSavedJobs } from '@/client-wrappers';
-export default function Page() { return <ClientSeekerSavedJobs />; }
+import { redirect } from 'next/navigation';
 
+export default function SeekersavedRedirectPage() {
+  redirect('/dashboard/saved-jobs');
+}
