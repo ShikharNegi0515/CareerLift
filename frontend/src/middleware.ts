@@ -7,10 +7,11 @@ const PUBLIC_ONLY_PATHS = ['/login', '/register'];
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Check for access token in cookies (set by the auth flow)
+  // Check for access token or refresh token in cookies
   const token =
     request.cookies.get('access_token')?.value ||
-    request.cookies.get('token')?.value;
+    request.cookies.get('token')?.value ||
+    request.cookies.get('refresh_token')?.value;
 
   const isProtected = PROTECTED_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix)
@@ -23,11 +24,6 @@ export function middleware(request: NextRequest) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('next', pathname);
     return NextResponse.redirect(loginUrl);
-  }
-
-  // Redirect authenticated users away from login/register
-  if (isPublicOnly && token) {
-    return NextResponse.redirect(new URL('/', request.url));
   }
 
   return NextResponse.next();

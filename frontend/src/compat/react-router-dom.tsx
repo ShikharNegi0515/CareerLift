@@ -85,10 +85,16 @@ export function useSearchParams(): [URLSearchParams, (params: URLSearchParams | 
   return [new URLSearchParams(), () => {}];
 }
 
-// NavLink — supports both string className and render-prop `({ isActive }) => string`
-interface NavLinkProps extends Omit<LinkProps, 'className'> {
+// NavLink — supports both string className and render-prop `({ isActive }) => string`, plus children as render prop
+interface NavLinkRenderProps {
+  isActive: boolean;
+  isPending?: boolean;
+}
+
+interface NavLinkProps extends Omit<LinkProps, 'className' | 'children'> {
   end?: boolean;
-  className?: string | ((state: { isActive: boolean }) => string);
+  className?: string | ((props: NavLinkRenderProps) => string);
+  children?: React.ReactNode | ((props: NavLinkRenderProps) => React.ReactNode);
 }
 
 export const NavLink = React.forwardRef<HTMLAnchorElement, NavLinkProps>(
@@ -104,9 +110,12 @@ export const NavLink = React.forwardRef<HTMLAnchorElement, NavLinkProps>(
     const resolvedClass =
       typeof className === 'function' ? className({ isActive }) : className;
 
+    const resolvedChildren =
+      typeof children === 'function' ? children({ isActive }) : children;
+
     return (
       <NextLink ref={ref} href={targetUrl} className={resolvedClass} {...props}>
-        {children}
+        {resolvedChildren}
       </NextLink>
     );
   }

@@ -27,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       setUser(null);
       localStorage.removeItem('access_token');
+      document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
     }
   }, []);
 
@@ -35,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const init = async () => {
       const token = localStorage.getItem('access_token');
       if (token) {
+        document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
         await refreshUser();
       }
       setIsLoading(false);
@@ -45,12 +47,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (data: LoginDto) => {
     const res = await api.post<AuthResponse>('/auth/login', data);
     localStorage.setItem('access_token', res.data.accessToken);
+    document.cookie = `access_token=${res.data.accessToken}; path=/; max-age=604800; SameSite=Lax`;
     setUser(res.data.user);
   }, []);
 
   const register = useCallback(async (data: RegisterDto) => {
     const res = await api.post<AuthResponse>('/auth/register', data);
     localStorage.setItem('access_token', res.data.accessToken);
+    document.cookie = `access_token=${res.data.accessToken}; path=/; max-age=604800; SameSite=Lax`;
     setUser(res.data.user);
   }, []);
 
@@ -59,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await api.post('/auth/logout');
     } finally {
       localStorage.removeItem('access_token');
+      document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
       setUser(null);
     }
   }, []);

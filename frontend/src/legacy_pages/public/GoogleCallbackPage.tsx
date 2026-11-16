@@ -17,7 +17,11 @@ export default function GoogleCallbackPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const token = searchParams.get('token');
+    // Read from window.location in case useSearchParams() hasn't populated yet
+    const urlParams = typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search)
+      : searchParams;
+    const token = urlParams.get('token') || searchParams.get('token');
 
     if (!token) {
       setError('No authentication token received. Please try signing in again.');
@@ -27,11 +31,17 @@ export default function GoogleCallbackPage() {
     const finish = async () => {
       try {
         localStorage.setItem('access_token', token);
+        document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
         await refreshUser();
-        // Redirect to dashboard — user is now logged in
-        navigate('/', { replace: true });
+        // Force direct window location redirect to ensure full session state is loaded
+        if (typeof window !== 'undefined') {
+          window.location.href = '/';
+        } else {
+          navigate('/', { replace: true });
+        }
       } catch {
         localStorage.removeItem('access_token');
+        document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
         setError('Failed to complete sign-in. Please try again.');
       }
     };
