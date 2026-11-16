@@ -227,3 +227,9 @@ export const ClientAdminRecruiterInvites = dynamic(
   () => import('@/legacy_pages/admin/AdminRecruiterInvites'),
   { ssr: false }
 );
+
+// ── Common (Messages & Interviews) ────────────────────────────────────────
+export const ClientMessagesInterviewsPage = dynamic(
+  () => import('@/legacy_pages/common/MessagesInterviewsPage'),
+  { ssr: false }
+);
