@@ -1,3 +1,5 @@
-import { ClientAdminDashboard } from '@/client-wrappers';
-export default function Page() { return <ClientAdminDashboard />; }
+import { redirect } from 'next/navigation';
 
+export default function AdminDashboardRedirectPage() {
+  redirect('/admin');
+}

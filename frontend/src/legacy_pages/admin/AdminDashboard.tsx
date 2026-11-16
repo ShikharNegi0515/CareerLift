@@ -3,12 +3,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
-import { Users, Briefcase, Activity, ShieldCheck, CheckCircle, Loader2 } from 'lucide-react';
+import { Users, Briefcase, Activity, ShieldCheck, CheckCircle } from 'lucide-react';
 import api from '@/api/client';
 
 export default function AdminDashboard() {
   const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
   const [statsData, setStatsData] = useState({
     totalUsers: 0,
     totalJobs: 0,
@@ -25,7 +24,6 @@ export default function AdminDashboard() {
       } catch (err) {
         console.error('Failed to load admin stats', err);
       } finally {
-        setLoading(false);
       }
     }
     fetchStats();
@@ -37,14 +35,6 @@ export default function AdminDashboard() {
     { icon: Activity, label: 'Applications', value: statsData.totalApplications.toLocaleString(), color: '#fd7e14' },
     { icon: ShieldCheck, label: 'Companies', value: statsData.totalCompanies.toLocaleString(), color: '#6f42c1' },
   ];
-
-  if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
-        <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#0d6efd' }} />
-      </div>
-    );
-  }
 
   return (
     <div className="animate-fadeIn">

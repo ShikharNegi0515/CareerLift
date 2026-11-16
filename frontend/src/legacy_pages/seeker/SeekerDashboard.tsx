@@ -20,15 +20,20 @@ export default function SeekerDashboard() {
     async function loadDashboardData() {
       try {
 
-        const [appsRes, savedRes, profileRes, jobsRes] = await Promise.allSettled([
+        const [appsRes, savedRes, profileRes, recsRes] = await Promise.allSettled([
           api.get<Application[]>('/applications/me'),
           api.get<any[]>('/saved-jobs'),
           api.get<any>('/users/profile'),
-          api.get<Job[]>('/jobs'),
+          api.get<Job[]>('/recommendations?limit=10'),
         ]);
 
+        const appliedIds = new Set<string>();
         if (appsRes.status === 'fulfilled' && Array.isArray(appsRes.value.data)) {
           setApplications(appsRes.value.data);
+          appsRes.value.data.forEach((app: any) => {
+            if (app.job?.id) appliedIds.add(app.job.id);
+            if (app.jobId) appliedIds.add(app.jobId);
+          });
         }
 
         if (savedRes.status === 'fulfilled' && Array.isArray(savedRes.value.data)) {
@@ -59,8 +64,9 @@ export default function SeekerDashboard() {
           setMissingItems(missing.slice(0, 3));
         }
 
-        if (jobsRes.status === 'fulfilled' && Array.isArray(jobsRes.value.data)) {
-          setRecommendedJobs(jobsRes.value.data.slice(0, 4));
+        if (recsRes.status === 'fulfilled' && Array.isArray(recsRes.value.data)) {
+          const unapplied = recsRes.value.data.filter((j: any) => !appliedIds.has(j.id));
+          setRecommendedJobs(unapplied.slice(0, 4));
         }
       } catch (err) {
         console.error('Failed to load seeker dashboard data', err);
