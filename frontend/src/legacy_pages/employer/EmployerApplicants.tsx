@@ -90,20 +90,20 @@ export default function EmployerApplicants() {
     setError(null);
     try {
       // Always fetch employer jobs list for the switcher
-      const jobsRes = await api.get<Job[]>('/jobs/employer/me');
+      const jobsRes = await api.get<Job[]>('/jobs/employer/me').catch(() => ({ data: [] as Job[] }));
       setEmployerJobs(jobsRes.data);
 
       if (id) {
-        // Fetch job details and applicants for this job
-        const [jobRes, appsRes] = await Promise.all([
+        // Fetch job details and applicants for this job — handle each independently
+        const [jobRes, appsRes] = await Promise.allSettled([
           api.get<Job>(`/jobs/${id}`),
           api.get<ApplicantData[]>(`/applications/job/${id}`),
         ]);
-        setJob(jobRes.data);
-        setApplicants(appsRes.data);
+        if (jobRes.status === 'fulfilled') setJob(jobRes.value.data);
+        if (appsRes.status === 'fulfilled' && Array.isArray(appsRes.value.data)) setApplicants(appsRes.value.data);
       } else {
         // Fetch all applicants for this employer
-        const res = await api.get<ApplicantData[]>('/applications/employer');
+        const res = await api.get<ApplicantData[]>('/applications/employer').catch(() => ({ data: [] as ApplicantData[] }));
         setJob(null);
         setApplicants(res.data);
       }

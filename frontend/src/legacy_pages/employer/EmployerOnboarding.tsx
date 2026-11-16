@@ -31,7 +31,7 @@ export default function EmployerOnboarding() {
       .then(res => {
         if (res.data) {
           // Already onboarded
-          navigate('/employer');
+          navigate('/employer/dashboard');
         } else {
           setLoading(false);
         }
@@ -49,7 +49,7 @@ export default function EmployerOnboarding() {
     try {
       await api.post('/companies/onboard', form);
       // Redirect to dashboard on success
-      navigate('/employer');
+      navigate('/employer/dashboard');
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Failed to register company. Please try again.');
       setSubmitting(false);

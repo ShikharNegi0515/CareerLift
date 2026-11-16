@@ -21,7 +21,7 @@ const seekerNav = [
   { to: '/dashboard/settings',        label: 'Settings',              icon: Settings },
 ];
 const employerNav = [
-  { to: '/employer',              label: 'Overview',              icon: LayoutDashboard, end: true },
+  { to: '/employer/dashboard',    label: 'Overview',              icon: LayoutDashboard, end: true },
   { to: '/employer/jobs',         label: 'My Jobs',               icon: Briefcase },
   { to: '/employer/applicants',   label: 'Applicants',            icon: Users },
   { to: '/employer/messages',     label: 'Messages & Interviews', icon: MessageSquare },

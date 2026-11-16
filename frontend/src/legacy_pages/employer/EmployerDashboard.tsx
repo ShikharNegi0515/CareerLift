@@ -4,28 +4,29 @@ import { formatDate } from '@/utils/date';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
-import { Briefcase, Users, Eye, TrendingUp, PlusCircle, Clock, Loader2, CheckCircle2 } from 'lucide-react';
+import { Briefcase, Users, Eye, TrendingUp, PlusCircle, Clock, CheckCircle2 } from 'lucide-react';
 import api from '@/api/client';
 import type { Job, Application } from '@/types';
 
 export default function EmployerDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [checking, setChecking] = useState(true);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applicants, setApplicants] = useState<any[]>([]);
 
   useEffect(() => {
     async function loadEmployerData() {
       try {
-        setChecking(true);
-        // First check onboarding
+        // Check if company profile exists
         const compRes = await api.get('/companies/my-company').catch(() => null);
         if (!compRes?.data) {
-          navigate('/employer/onboarding', { replace: true });
+          // Show inline prompt instead of hard redirect (avoids spinner loop)
+          setNeedsOnboarding(true);
           return;
         }
 
+        setNeedsOnboarding(false);
         const [jobsRes, appsRes] = await Promise.allSettled([
           api.get<Job[]>('/jobs/employer/me'),
           api.get<any[]>('/applications/employer'),
@@ -41,7 +42,6 @@ export default function EmployerDashboard() {
       } catch (err) {
         console.error('Failed to load employer dashboard data', err);
       } finally {
-        setChecking(false);
       }
     }
 
@@ -60,11 +60,28 @@ export default function EmployerDashboard() {
     { icon: TrendingUp, label: 'Shortlisted / Hired', value: shortlistedCount.toString(), color: '#6f42c1' },
   ];
 
-  if (checking) {
+  if (needsOnboarding) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
-        <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#0d6efd' }} />
-        <style>{`@keyframes spin { from{transform:rotate(0deg)}to{transform:rotate(360deg)} }`}</style>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '55vh', gap: 20, textAlign: 'center' }}>
+        <CheckCircle2 size={48} style={{ color: '#00a7b5', opacity: 0.85 }} />
+        <h2 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.5rem', color: '#111827', margin: 0 }}>
+          Welcome to CareerLift! 🎉
+        </h2>
+        <p style={{ color: '#6b7280', fontSize: '0.9375rem', maxWidth: 420, margin: 0 }}>
+          Complete your company profile to start posting jobs and receiving applications.
+        </p>
+        <button
+          onClick={() => navigate('/employer/onboarding')}
+          style={{
+            background: 'linear-gradient(135deg,#00a7b5,#008b97)',
+            color: '#fff', border: 'none', borderRadius: 10,
+            padding: '12px 28px', fontWeight: 700, fontSize: '0.9375rem',
+            cursor: 'pointer', boxShadow: '0 4px 14px rgba(0,167,181,0.35)',
+            fontFamily: 'Inter, sans-serif',
+          }}
+        >
+          Set Up Company Profile →
+        </button>
       </div>
     );
   }
