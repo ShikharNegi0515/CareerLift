@@ -14,6 +14,7 @@ import { useAuth } from '@/store/auth';
 import { formatTimeAgo, formatUSTime } from '@/utils/date';
 import SeoHead from '@/components/common/SeoHead';
 import { buildBreadcrumbSchema } from '@/utils/seoSchema';
+import { formatSalaryRange } from '@/utils/salary';
 
 const PAGE_SIZE = 8;
 
@@ -38,19 +39,25 @@ export default function JobsPage() {
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'split' | 'dense'>('split');
 
-  const normalizeJob = (j: any) => ({
-    ...j,
-    companyName: j.company?.name || j.companyName || 'Company',
-    companyInitial: (j.company?.name || j.companyName || 'CO').slice(0, 2).toUpperCase(),
-    jobTypeLabel: j.jobType ? j.jobType.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'Full Time',
-    workModeLabel: j.workMode ? j.workMode.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'On-site',
-    expLabel: j.experienceLevel ? j.experienceLevel.charAt(0).toUpperCase() + j.experienceLevel.slice(1) : 'Mid',
-    postedLabel: formatTimeAgo(j.createdAt),
-    postedUSTime: formatUSTime(j.createdAt),
-    jobTypeKey: j.jobType || '',
-    workModeKey: j.workMode || '',
-    expKey: j.experienceLevel || '',
-  });
+  const normalizeJob = (j: any) => {
+    const sal = formatSalaryRange(j.salaryMin, j.salaryMax);
+    return {
+      ...j,
+      companyName: j.company?.name || j.companyName || 'Company',
+      companyInitial: (j.company?.name || j.companyName || 'CO').slice(0, 2).toUpperCase(),
+      jobTypeLabel: j.jobType ? j.jobType.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'Full Time',
+      workModeLabel: j.workMode ? j.workMode.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'On-site',
+      expLabel: j.experienceLevel ? j.experienceLevel.charAt(0).toUpperCase() + j.experienceLevel.slice(1) : 'Mid',
+      postedLabel: formatTimeAgo(j.createdAt),
+      postedUSTime: formatUSTime(j.createdAt),
+      jobTypeKey: j.jobType || '',
+      workModeKey: j.workMode || '',
+      expKey: j.experienceLevel || '',
+      salaryFormatted: sal.formatted,
+      salaryMinK: sal.minK,
+      salaryMaxK: sal.maxK,
+    };
+  };
 
   const [selectedJob, setSelectedJob] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
@@ -287,11 +294,11 @@ export default function JobsPage() {
         schemaId="jobs-page-schema"
       />
       {/* Modern Search Hero Bar */}
-      <div className="bg-slate-900 border-b border-slate-800 py-8 px-4 text-white">
+      <div className="bg-[#0b1320] border-b border-slate-800/80 py-10 px-4 text-white">
         <div className="container max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
-              <span className="inline-block text-xs font-mono font-bold tracking-wider text-blue-400 uppercase mb-1">
+              <span className="inline-block text-xs font-mono font-bold tracking-wider text-teal-400 uppercase mb-1">
                 Explore Opportunities
               </span>
               <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white">
@@ -299,7 +306,7 @@ export default function JobsPage() {
               </h1>
             </div>
             <div className="flex items-center gap-3 text-xs text-slate-400">
-              <span className="flex items-center gap-1.5"><Sparkles size={14} className="text-blue-400" /> AI Matched</span>
+              <span className="flex items-center gap-1.5"><Sparkles size={14} className="text-teal-400" /> AI Matched</span>
               <span>•</span>
               <span>{allJobs.length} Live Openings</span>
             </div>
@@ -307,7 +314,7 @@ export default function JobsPage() {
 
           <form
             onSubmit={(e) => { e.preventDefault(); setPage(1); fetchJobs(); }}
-            className="grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-0 bg-white p-2 rounded-2xl shadow-xl shadow-black/20 md:divide-x divide-slate-100 items-center"
+            className="grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-0 bg-white p-2 rounded-2xl shadow-xl shadow-black/30 md:divide-x divide-slate-100 items-center"
           >
             <div className="relative flex items-center">
               <Search size={18} className="absolute left-3.5 text-slate-400 pointer-events-none" />
@@ -337,7 +344,10 @@ export default function JobsPage() {
               />
             </div>
             <div className="p-1">
-              <button type="submit" className="btn btn-primary btn-lg w-full font-bold shadow-md shadow-blue-500/20 py-3 rounded-xl flex items-center justify-center gap-2">
+              <button
+                type="submit"
+                className="w-full py-3 px-5 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-sm transition-all shadow-md shadow-teal-500/25 flex items-center justify-center gap-2"
+              >
                 <Search size={16} />
                 Search US Roles
               </button>
@@ -345,7 +355,7 @@ export default function JobsPage() {
           </form>
 
           {/* Quick Filter Chips */}
-          <div className="flex gap-2 mt-4 flex-wrap items-center">
+          <div className="flex gap-2 mt-5 flex-wrap items-center">
             <span className="text-xs font-semibold text-slate-400">Quick Filters:</span>
             {[
               { key: 'remote', label: '🇺🇸 Remote (US Only)', icon: Zap },
@@ -362,10 +372,10 @@ export default function JobsPage() {
                     setQuickFilter(isActive ? null : chip.key);
                     setPage(1);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700/60'
+                      ? 'bg-[#00a7b5] text-white shadow-md shadow-teal-500/20'
+                      : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700/60'
                   }`}
                 >
                   <Icon size={12} className={isActive ? 'text-white' : 'text-slate-400'} />
@@ -384,31 +394,31 @@ export default function JobsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             {/* Left Filter Sidebar (3 cols) */}
-            <aside className="lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm sticky top-24">
+            <aside className="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs sticky top-24">
               <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
-                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <SlidersHorizontal size={15} className="text-blue-600" /> Filters
+                <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                  <SlidersHorizontal size={15} className="text-[#00a7b5]" /> Filter Roles
                 </h3>
                 {(selectedType.length > 0 || selectedMode.length > 0 || selectedExp.length > 0 || selectedCategories.length > 0 || minSalary > 0) && (
                   <button
                     onClick={() => { setSelectedType([]); setSelectedMode([]); setSelectedExp([]); setSelectedCategories([]); setMinSalary(0); setPage(1); }}
                     className="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors"
                   >
-                    Clear all
+                    Reset all
                   </button>
                 )}
               </div>
 
               {/* Job Type */}
               <div className="mb-5">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2.5">Job Type</h4>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-400 mb-2.5">Job Type</h4>
                 {['Full Time', 'Part Time', 'Contract', 'Internship'].map((t) => (
-                  <label key={t} className="flex items-center gap-2.5 py-1 cursor-pointer text-xs font-medium text-slate-700 hover:text-blue-600 transition-colors">
+                  <label key={t} className="flex items-center gap-2.5 py-1.5 cursor-pointer text-xs font-medium text-slate-700 hover:text-[#00a7b5] transition-colors">
                     <input
                       type="checkbox"
                       checked={selectedType.includes(t)}
                       onChange={() => toggleFilter(selectedType, setSelectedType, t)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="rounded border-slate-300 text-[#00a7b5] focus:ring-[#00a7b5]"
                     />
                     <span>{t}</span>
                   </label>
@@ -417,14 +427,14 @@ export default function JobsPage() {
 
               {/* Work Mode */}
               <div className="mb-5">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2.5">Work Mode</h4>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-400 mb-2.5">Work Mode</h4>
                 {['Remote', 'Hybrid', 'On-site'].map((m) => (
-                  <label key={m} className="flex items-center gap-2.5 py-1 cursor-pointer text-xs font-medium text-slate-700 hover:text-blue-600 transition-colors">
+                  <label key={m} className="flex items-center gap-2.5 py-1.5 cursor-pointer text-xs font-medium text-slate-700 hover:text-[#00a7b5] transition-colors">
                     <input
                       type="checkbox"
                       checked={selectedMode.includes(m)}
                       onChange={() => toggleFilter(selectedMode, setSelectedMode, m)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="rounded border-slate-300 text-[#00a7b5] focus:ring-[#00a7b5]"
                     />
                     <span>{m}</span>
                   </label>
@@ -433,14 +443,14 @@ export default function JobsPage() {
 
               {/* Experience */}
               <div className="mb-5">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2.5">Experience Level</h4>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-400 mb-2.5">Experience Level</h4>
                 {['Entry', 'Mid', 'Senior', 'Executive'].map((e) => (
-                  <label key={e} className="flex items-center gap-2.5 py-1 cursor-pointer text-xs font-medium text-slate-700 hover:text-blue-600 transition-colors">
+                  <label key={e} className="flex items-center gap-2.5 py-1.5 cursor-pointer text-xs font-medium text-slate-700 hover:text-[#00a7b5] transition-colors">
                     <input
                       type="checkbox"
                       checked={selectedExp.includes(e)}
                       onChange={() => toggleFilter(selectedExp, setSelectedExp, e)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="rounded border-slate-300 text-[#00a7b5] focus:ring-[#00a7b5]"
                     />
                     <span>{e}</span>
                   </label>
@@ -459,11 +469,11 @@ export default function JobsPage() {
                 if (cats.length === 0) return null;
                 return (
                   <div className="mb-5">
-                    <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2.5">Category</h4>
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-slate-400 mb-2.5">Category</h4>
                     {cats.map((cat: any) => {
                       const count = allJobs.filter(j => j.category?.name === cat.name).length;
                       return (
-                        <label key={cat.id || cat.name} className="flex items-center justify-between gap-2.5 py-1 cursor-pointer group">
+                        <label key={cat.id || cat.name} className="flex items-center justify-between gap-2.5 py-1.5 cursor-pointer group">
                           <span className="flex items-center gap-2.5">
                             <input
                               type="checkbox"
@@ -473,7 +483,7 @@ export default function JobsPage() {
                             />
                             <span className="text-xs font-medium text-slate-700 group-hover:text-[#008b97] transition-colors">{cat.name}</span>
                           </span>
-                          <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-full">{count}</span>
+                          <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{count}</span>
                         </label>
                       );
                     })}
@@ -484,8 +494,8 @@ export default function JobsPage() {
               {/* Salary Slider */}
               <div className="pt-4 border-t border-slate-100">
                 <div className="flex justify-between items-center mb-2">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500">Min Salary</h4>
-                  <span className="text-xs font-bold text-blue-600 font-mono">
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-slate-400">Min Salary</h4>
+                  <span className="text-xs font-extrabold text-[#00a7b5] font-mono">
                     {minSalary === 0 ? 'Any' : `$${(minSalary / 1000).toFixed(0)}k+`}
                   </span>
                 </div>
@@ -499,9 +509,9 @@ export default function JobsPage() {
                     setMinSalary(Number(e.target.value));
                     setPage(1);
                   }}
-                  className="w-full accent-blue-600 cursor-pointer"
+                  className="w-full accent-[#00a7b5] cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
                   <span>$0</span>
                   <span>$100k</span>
                   <span>$200k+</span>
@@ -522,7 +532,7 @@ export default function JobsPage() {
                     onClick={() => setViewMode('split')}
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                       viewMode === 'split'
-                        ? 'bg-blue-50 text-blue-700 shadow-2xs font-extrabold'
+                        ? 'bg-teal-50 text-teal-800 shadow-2xs font-extrabold'
                         : 'text-slate-500 hover:text-slate-900'
                     }`}
                   >
@@ -533,7 +543,7 @@ export default function JobsPage() {
                     onClick={() => setViewMode('dense')}
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                       viewMode === 'dense'
-                        ? 'bg-blue-600 text-white shadow-2xs font-extrabold'
+                        ? 'bg-[#00a7b5] text-white shadow-2xs font-extrabold'
                         : 'text-slate-500 hover:text-slate-900'
                     }`}
                   >
@@ -644,7 +654,7 @@ export default function JobsPage() {
                           ) : (
                             <button
                               onClick={() => handleOpenApply(job)}
-                              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition-all shadow-sm shadow-blue-500/20"
+                              className="px-4 py-2 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-xs transition-all shadow-sm shadow-teal-500/20"
                             >
                               1-Click Apply
                             </button>
@@ -663,10 +673,10 @@ export default function JobsPage() {
                     <div
                       key={job.id}
                       onClick={() => setSelectedJob(job)}
-                      className={`job-card-lift bg-white rounded-2xl p-4 md:p-5 border cursor-pointer relative transition-all ${
+                      className={`job-card-lift bg-white rounded-2xl p-4 md:p-5 border cursor-pointer relative transition-all duration-150 ${
                         isSelected
-                          ? 'border-blue-600 shadow-md shadow-blue-500/10 ring-1 ring-blue-600'
-                          : 'border-slate-200/80 hover:border-slate-300 hover:shadow-sm'
+                          ? 'border-[#00a7b5] shadow-lg shadow-teal-500/10 ring-2 ring-[#00a7b5]/20 -translate-y-0.5'
+                          : 'border-slate-200/90 hover:border-slate-300 hover:shadow-xs'
                       }`}
                     >
                       {job.isFeatured && (
@@ -676,11 +686,11 @@ export default function JobsPage() {
                       )}
 
                       <div className="flex gap-3.5 items-start">
-                        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100 border border-blue-200/60 flex items-center justify-center font-bold text-sm text-blue-700 flex-shrink-0 shadow-sm">
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white flex items-center justify-center font-extrabold text-sm flex-shrink-0 shadow-sm shadow-teal-500/20">
                           {job.companyInitial}
                         </div>
                         <div className="flex-1 min-w-0 pr-12">
-                          <h3 className="font-bold text-sm text-slate-900 group-hover:text-blue-600 transition-colors truncate">
+                          <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-[#00a7b5] transition-colors truncate">
                             {job.title}
                           </h3>
                           <p className="text-xs font-semibold text-slate-600 mt-0.5 truncate">
@@ -691,21 +701,19 @@ export default function JobsPage() {
                             <span className="flex items-center gap-1">
                               <MapPin size={12} className="text-slate-400" /> {job.location || 'Remote (US)'}
                             </span>
-                            {job.salaryMin > 0 && (
-                              <span className="flex items-center gap-1 font-mono font-bold text-slate-900 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                <DollarSign size={11} className="text-emerald-600" /> ${(job.salaryMin / 1000).toFixed(0)}k–${(job.salaryMax / 1000).toFixed(0)}k <span className="font-sans font-normal text-slate-400 text-[10px]">/yr</span>
-                              </span>
-                            )}
+                            <span className="flex items-center gap-1 font-mono font-bold text-slate-900 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                              <DollarSign size={11} className="text-emerald-600" /> {job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k–$${(job.salaryMax / 1000).toFixed(0)}k`} <span className="font-sans font-normal text-slate-400 text-[10px]">/yr</span>
+                            </span>
                             <span className="flex items-center gap-1 text-slate-400">
                               <Clock size={12} /> {job.postedLabel}
                             </span>
                           </div>
 
                           <div className="flex gap-1.5 mt-3 flex-wrap">
-                            <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold border border-blue-200/50">
+                            <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 text-[10px] font-bold border border-teal-200/60">
                               {job.jobTypeLabel}
                             </span>
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200/50">
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold border border-emerald-200/60">
                               {job.workModeLabel}
                             </span>
                             <span className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[10px] font-medium border border-purple-200/50">
@@ -720,15 +728,15 @@ export default function JobsPage() {
 
                       {/* Bottom action trigger for mobile */}
                       <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 lg:hidden">
-                        <Link to={`/jobs/${job.id}`} className="text-xs font-bold text-blue-600 flex items-center gap-1">
+                        <Link to={`/jobs/${job.id}`} className="text-xs font-bold text-[#00a7b5] flex items-center gap-1">
                           View Full Details <ChevronRight size={13} />
                         </Link>
                         {isAuthenticated && user?.role === 'job_seeker' && (
                           <button
                             onClick={(e) => handleToggleSave(e, job.id)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-slate-50"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-[#00a7b5] hover:bg-slate-50"
                           >
-                            <Bookmark size={15} fill={isSaved ? '#2563eb' : 'none'} className={isSaved ? 'text-blue-600' : ''} />
+                            <Bookmark size={15} fill={isSaved ? '#00a7b5' : 'none'} className={isSaved ? 'text-[#00a7b5]' : ''} />
                           </button>
                         )}
                       </div>
@@ -753,7 +761,7 @@ export default function JobsPage() {
                       onClick={() => setPage(p)}
                       className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
                         p === page
-                          ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20'
+                          ? 'bg-[#00a7b5] text-white shadow-sm shadow-teal-500/20'
                           : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
@@ -779,7 +787,7 @@ export default function JobsPage() {
                   {/* Top company & job header */}
                   <div className="flex items-start justify-between gap-3 pb-5 border-b border-slate-100">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-blue-600 text-white font-black text-base flex items-center justify-center shadow-md shadow-blue-500/20 flex-shrink-0">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-base flex items-center justify-center shadow-md shadow-teal-500/20 flex-shrink-0">
                         {selectedJob.companyInitial}
                       </div>
                       <div className="min-w-0">
@@ -794,7 +802,7 @@ export default function JobsPage() {
                     <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Compensation</span>
                       <span className="text-xs font-bold text-slate-800 font-mono mt-0.5 block">
-                        {selectedJob.salaryMin > 0 ? `$${(selectedJob.salaryMin / 1000).toFixed(0)}k–$${(selectedJob.salaryMax / 1000).toFixed(0)}k /yr` : 'Competitive'}
+                        {selectedJob.salaryFormatted || (selectedJob.salaryMin > 0 ? `$${(selectedJob.salaryMin / 1000).toFixed(0)}k–$${(selectedJob.salaryMax / 1000).toFixed(0)}k /yr` : 'Competitive')}
                       </span>
                     </div>
                     <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
@@ -808,20 +816,20 @@ export default function JobsPage() {
                   {/* CTA Buttons */}
                   <div className="flex items-center gap-2 mb-5">
                     {appliedJobIds.has(selectedJob.id) ? (
-                      <span className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5">
-                        <CheckCircle size={15} /> Applied!
+                      <span className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-xs font-bold flex items-center justify-center gap-1.5">
+                        <CheckCircle size={15} className="text-emerald-600" /> Applied!
                       </span>
                     ) : (
                       <button
                         onClick={() => handleOpenApply(selectedJob)}
-                        className="btn btn-primary flex-1 text-xs font-bold py-2.5 shadow-sm shadow-blue-500/20 justify-center"
+                        className="flex-1 py-2.5 px-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-extrabold shadow-md shadow-teal-500/20 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.98]"
                       >
                         <Zap size={14} /> Easy Apply
                       </button>
                     )}
                     <Link
                       to={`/jobs/${selectedJob.id}`}
-                      className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors"
+                      className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors"
                       title="View Full Spec Page"
                     >
                       <ChevronRight size={16} />
@@ -831,12 +839,12 @@ export default function JobsPage() {
                         onClick={(e) => handleToggleSave(e, selectedJob.id)}
                         className={`p-2.5 rounded-xl border transition-colors ${
                           savedIds.has(selectedJob.id)
-                            ? 'bg-blue-50 border-blue-300 text-blue-600'
+                            ? 'bg-teal-50 border-teal-300 text-teal-800'
                             : 'border-slate-200 text-slate-500 hover:bg-slate-50'
                         }`}
                         title={savedIds.has(selectedJob.id) ? 'Unsave' : 'Save for later'}
                       >
-                        <Bookmark size={16} fill={savedIds.has(selectedJob.id) ? '#2563eb' : 'none'} />
+                        <Bookmark size={16} fill={savedIds.has(selectedJob.id) ? '#00a7b5' : 'none'} className={savedIds.has(selectedJob.id) ? 'text-teal-600' : ''} />
                       </button>
                     )}
                   </div>
@@ -847,7 +855,7 @@ export default function JobsPage() {
                       <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Required Skills</h4>
                       <div className="flex flex-wrap gap-1.5">
                         {selectedJob.skills.slice(0, 6).map((sk: string) => (
-                          <span key={sk} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200/50">
+                          <span key={sk} className="px-2.5 py-1 rounded-lg bg-teal-50/70 text-teal-900 text-[11px] font-semibold border border-teal-200/50">
                             {sk}
                           </span>
                         ))}
@@ -867,7 +875,7 @@ export default function JobsPage() {
                   <div className="mt-5 pt-4 border-t border-slate-100 text-center">
                     <Link
                       to={`/jobs/${selectedJob.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700"
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#00a7b5] hover:text-[#008b97] transition-colors"
                     >
                       Open comprehensive job page <ChevronRight size={13} />
                     </Link>
@@ -925,14 +933,14 @@ export default function JobsPage() {
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-1.5">
                     <label className="text-xs font-bold text-slate-700">Select Resume <span className="text-rose-500">*</span></label>
-                    <Link to="/dashboard/resumes" target="_blank" className="text-[11px] font-semibold text-blue-600 hover:underline">
+                    <Link to="/dashboard/resumes" target="_blank" className="text-[11px] font-semibold text-[#00a7b5] hover:underline">
                       Manage Resumes →
                     </Link>
                   </div>
 
                   {resumes.length === 0 ? (
-                    <div className="border-2 border-dashed border-blue-200 rounded-xl p-4 text-center bg-blue-50/30">
-                      <FileText size={28} className="text-blue-500 mx-auto mb-1.5" />
+                    <div className="border-2 border-dashed border-teal-200 rounded-xl p-4 text-center bg-teal-50/30">
+                      <FileText size={28} className="text-[#00a7b5] mx-auto mb-1.5" />
                       <p className="text-xs text-slate-600 font-medium mb-2">Upload your resume to continue:</p>
                       <label className="btn btn-primary btn-sm inline-flex items-center gap-1.5 cursor-pointer">
                         <Upload size={13} /> {uploadingResume ? 'Uploading...' : 'Choose File (PDF/DOCX)'}
@@ -954,7 +962,7 @@ export default function JobsPage() {
                           key={r.id}
                           className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer text-xs transition-all ${
                             selectedResumeId === r.id
-                              ? 'border-blue-600 bg-blue-50/50 text-blue-900 font-bold'
+                              ? 'border-[#00a7b5] bg-teal-50/50 text-teal-900 font-bold'
                               : 'border-slate-200 hover:bg-slate-50 text-slate-700'
                           }`}
                         >
@@ -965,12 +973,12 @@ export default function JobsPage() {
                               value={r.id}
                               checked={selectedResumeId === r.id}
                               onChange={() => setSelectedResumeId(r.id)}
-                              className="text-blue-600 focus:ring-blue-500"
+                              className="text-[#00a7b5] focus:ring-[#00a7b5]"
                             />
                             <span className="truncate max-w-xs">{r.fileName || 'Resume'}</span>
                           </div>
                           {r.isDefault && (
-                            <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold">
+                            <span className="text-[10px] bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full font-bold">
                               Default
                             </span>
                           )}

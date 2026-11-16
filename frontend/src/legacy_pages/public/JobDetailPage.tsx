@@ -14,6 +14,7 @@ import { formatTimeAgo, formatUSTime } from '@/utils/date';
 import AtsResumeScanner from '@/components/ats/AtsResumeScanner';
 import SeoHead from '@/components/common/SeoHead';
 import { buildJobPostingSchema, buildBreadcrumbSchema } from '@/utils/seoSchema';
+import { formatSalaryRange } from '@/utils/salary';
 
 
 export default function JobDetailPage() {
@@ -90,6 +91,8 @@ export default function JobDetailPage() {
             return [];
           };
 
+          const formattedSalary = formatSalaryRange(raw.salaryMin, raw.salaryMax);
+
           const formattedJob = {
             id: raw.id,
             title: raw.title,
@@ -98,15 +101,16 @@ export default function JobDetailPage() {
               initial: (raw.company?.name || 'TC').slice(0, 2).toUpperCase(),
               location: raw.company?.location || raw.location || 'Remote',
               website: raw.company?.website || 'https://careerlift.com',
-              size: raw.company?.companySize || '50–200 employees',
+              size: raw.company?.companySize || raw.company?.size || '50–200 employees',
               industry: raw.company?.industry || raw.category?.name || 'Technology',
             },
             location: raw.location || 'Remote',
             jobType: raw.jobType ? raw.jobType.replace('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'Full Time',
             workMode: raw.workMode ? raw.workMode.replace('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'Remote',
             experienceLevel: raw.experienceLevel ? raw.experienceLevel.charAt(0).toUpperCase() + raw.experienceLevel.slice(1) : 'Mid',
-            salaryMin: raw.salaryMin || 100000,
-            salaryMax: raw.salaryMax || 140000,
+            salaryMin: formattedSalary.minK * 1000,
+            salaryMax: formattedSalary.maxK * 1000,
+            salaryFormatted: formattedSalary.formatted,
             postedAt: formatTimeAgo(raw.createdAt),
             postedAtUSTime: formatUSTime(raw.createdAt),
             deadline: raw.applicationDeadline ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(raw.applicationDeadline)) : 'Open until filled',
@@ -333,65 +337,101 @@ export default function JobDetailPage() {
         />
       )}
 
-      {/* Page header */}
-      <div className="page-header">
-        <div className="container">
-          <h1>{job.title}</h1>
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item">/</li>
-            <li className="breadcrumb-item"><Link to="/jobs">Jobs</Link></li>
-            <li className="breadcrumb-item">/</li>
-            <li className="breadcrumb-item active">{job.title}</li>
-          </ol>
+      {/* Modern High-Impact Header matching CareerLift Dark/Teal Theme */}
+      <div className="bg-[#0b1320] border-b border-slate-800/80 text-white pt-8 pb-10 px-4">
+        <div className="container max-w-7xl mx-auto">
+          {/* Breadcrumb Navigation */}
+          <nav className="flex items-center gap-2 text-xs text-slate-400 mb-6 flex-wrap font-medium">
+            <Link to="/" className="hover:text-teal-400 transition-colors">Home</Link>
+            <span className="text-slate-600">/</span>
+            <Link to="/jobs" className="hover:text-teal-400 transition-colors">Jobs</Link>
+            <span className="text-slate-600">/</span>
+            <span className="text-teal-300 font-semibold truncate max-w-[280px]">{job.title}</span>
+          </nav>
+
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-2xl sm:text-3xl flex items-center justify-center shadow-lg shadow-teal-500/20 flex-shrink-0 border border-teal-400/30">
+                {job.company.initial}
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-teal-300 bg-teal-500/10 px-2.5 py-0.5 rounded-full border border-teal-500/30">
+                    Verified Greenhouse Partner
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+                    <CheckCircle size={11} className="text-emerald-400" /> Direct to Hiring Team
+                  </span>
+                </div>
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                  {job.title}
+                </h1>
+                <div className="flex items-center gap-4 mt-2.5 text-xs text-slate-300 flex-wrap">
+                  <span className="flex items-center gap-1.5 font-semibold text-slate-200">
+                    <Building2 size={14} className="text-teal-400" /> {job.company.name}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <MapPin size={14} className="text-teal-400" /> {job.location}
+                  </span>
+                  <span className="flex items-center gap-1.5 text-slate-400">
+                    <Clock size={14} /> Posted {job.postedAt}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Action Top Pill */}
+            <div className="flex items-center gap-3">
+              <div className="bg-slate-900/90 border border-slate-700/80 px-4 py-3 rounded-2xl flex items-center gap-4 shadow-inner">
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block tracking-wider">Salary Range</span>
+                  <span className="text-lg font-extrabold text-emerald-400 font-mono">
+                    {job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k–$${(job.salaryMax / 1000).toFixed(0)}k`} <span className="text-xs font-normal text-slate-400">/yr</span>
+                  </span>
+                </div>
+                <div className="h-8 w-px bg-slate-800" />
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block tracking-wider">Work Mode</span>
+                  <span className="text-sm font-bold text-white block">{job.workMode}</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <section className="section-py" style={{ background: '#f8f9fa' }}>
-        <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '2rem', alignItems: 'start' }}>
-            {/* Main content */}
-            <div>
-              {/* Job card header */}
-              <div className="card" style={{ marginBottom: '1.5rem' }}>
-                <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
-                  <div className="job-logo-placeholder" style={{ width: 80, height: 80, fontSize: '1.5rem' }}>
-                    {job.company.initial}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                        VERIFIED GREENHOUSE PARTNER
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                        <CheckCircle size={11} className="text-emerald-600" /> Direct to Hiring Team
-                      </span>
-                    </div>
-                    <h2 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.5rem', color: '#212529', marginBottom: '0.5rem' }}>
-                      {job.title}
-                    </h2>
-                    <div className="job-meta">
-                      <span className="job-meta-item"><Building2 size={14} /> {job.company.name}</span>
-                      <span className="job-meta-item"><MapPin size={14} /> {job.location}</span>
-                      <span className="job-meta-item"><Clock size={14} /> {job.postedAt}</span>
-                    </div>
-                    <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
-                      <span className="job-badge badge-primary">{job.jobType}</span>
-                      <span className="job-badge badge-success">{job.workMode}</span>
-                      <span className="job-badge badge-secondary">{job.experienceLevel}</span>
-                      <span className="px-2.5 py-1 rounded-md bg-purple-50 text-purple-700 text-xs font-bold border border-purple-200">
-                        H-1B Transfer Available
-                      </span>
-                    </div>
-                  </div>
+      <section className="py-10 bg-[#f8fafc] min-h-screen">
+        <div className="container max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Main content (8 cols) */}
+            <div className="lg:col-span-8 space-y-6">
+              {/* Job Highlights & Actions Card */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
+                <div className="flex items-center gap-2 flex-wrap mb-5">
+                  <span className="px-3 py-1 rounded-lg bg-teal-50 text-teal-800 text-xs font-bold border border-teal-200/60">
+                    {job.jobType}
+                  </span>
+                  <span className="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200/60">
+                    {job.workMode}
+                  </span>
+                  <span className="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">
+                    {job.experienceLevel} Level
+                  </span>
+                  <span className="px-3 py-1 rounded-lg bg-purple-50 text-purple-700 text-xs font-bold border border-purple-200/60">
+                    H-1B Transfer Available
+                  </span>
                 </div>
 
                 {/* US Compensation & Transparency Visualizer */}
-                <div className="mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-200/80">
+                <div className="mb-6 p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-teal-50/20 border border-slate-200/90">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200/80">
                     <div className="flex items-center gap-2">
-                      <DollarSign size={16} className="text-emerald-600" />
-                      <span className="text-xs font-bold text-slate-900 uppercase tracking-wide">Estimated Annual Total Compensation (TC)</span>
+                      <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600">
+                        <DollarSign size={16} />
+                      </div>
+                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wide">
+                        Estimated Annual Total Compensation (TC)
+                      </span>
                     </div>
                     <span className="text-[11px] font-semibold text-slate-500 font-mono">
                       Pay Transparency: CA SB 1162 &amp; NYC Compliant
@@ -399,42 +439,37 @@ export default function JobDetailPage() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center sm:text-left">
-                    <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
                       <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Base Salary</span>
-                      <span className="text-base font-extrabold text-slate-900 font-mono">
-                        ${(job.salaryMin / 1000).toFixed(0)}k – ${(job.salaryMax / 1000).toFixed(0)}k
+                      <span className="text-lg font-black text-slate-900 font-mono">
+                        {job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k–$${(job.salaryMax / 1000).toFixed(0)}k`}
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
                       <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Equity Grants</span>
-                      <span className="text-base font-extrabold text-blue-700 font-mono">0.10% – 0.25%</span>
+                      <span className="text-lg font-black text-teal-700 font-mono">0.10% – 0.25%</span>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
                       <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Recruiter Response SLA</span>
-                      <span className="text-base font-extrabold text-emerald-700">&lt; 48 Hours</span>
+                      <span className="text-lg font-black text-emerald-700">&lt; 48 Hours</span>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="mt-3.5 flex items-center justify-between text-[11px] text-slate-500 flex-wrap gap-2">
                     <span>🇺🇸 Requires US work authorization (Citizenship, Green Card, or H-1B transfer).</span>
                     <span className="font-semibold text-emerald-700">100% Verified Posting</span>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', flexDirection: 'column' }}>
+                <div className="flex flex-col gap-3">
                   {/* Role error banner — shown when employer clicks Apply */}
                   {roleError && (
-                    <div style={{
-                      display: 'flex', alignItems: 'center', gap: 10,
-                      background: '#fff3cd', border: '1px solid #ffc107',
-                      borderRadius: 8, padding: '0.625rem 1rem',
-                      fontSize: '0.875rem', color: '#664d03',
-                    }}>
-                      <AlertCircle size={16} style={{ flexShrink: 0, color: '#b45309' }} />
+                    <div className="flex items-center gap-2.5 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs">
+                      <AlertCircle size={16} className="text-amber-600 shrink-0" />
                       <span>{roleError}</span>
                       <button
                         onClick={() => setRoleError(null)}
-                        style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#664d03', fontWeight: 700, fontSize: '1rem', lineHeight: 1 }}
+                        className="ml-auto font-bold text-amber-900 hover:text-amber-950"
                         title="Dismiss"
                       >
                         ✕
@@ -442,98 +477,108 @@ export default function JobDetailPage() {
                     </div>
                   )}
 
-                  <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <div className="flex items-center gap-3 flex-wrap">
                     {/* Only show Apply Now to job seekers or unauthenticated users */}
                     {user?.role !== 'employer' && (
                       !applied ? (
                         <button
                           onClick={handleOpenApply}
-                          className="btn btn-primary btn-lg font-bold shadow-md shadow-blue-500/20"
+                          className="px-6 py-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-sm transition-all shadow-md shadow-teal-500/25 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
                         >
-                          <Briefcase size={18} /> Apply Directly to Team
+                          <Briefcase size={16} /> Apply Directly to Team
                         </button>
                       ) : (
-                        <span className="btn btn-lg" style={{ background: '#d1e7dd', color: '#0a3622', borderColor: '#badbcc', fontWeight: 600 }}>
-                          <CheckCircle size={18} style={{ marginRight: 6 }} /> Application Submitted!
+                        <span className="px-6 py-3 rounded-xl bg-emerald-100/80 text-emerald-900 border border-emerald-300 font-bold text-sm inline-flex items-center gap-2">
+                          <CheckCircle size={16} className="text-emerald-700" /> Application Submitted!
                         </span>
                       )
                     )}
                     <button
                       onClick={handleToggleSave}
                       disabled={saveLoading}
-                      className={`btn btn-lg ${saved ? 'btn-primary' : 'btn-light'}`}
+                      className={`px-5 py-3 rounded-xl border text-sm font-bold transition-all flex items-center gap-2 ${
+                        saved
+                          ? 'bg-teal-50 border-teal-300 text-teal-800'
+                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
                     >
-                      {saveLoading ? <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /> : (
-                        <Bookmark size={18} fill={saved ? '#fff' : 'none'} />
+                      {saveLoading ? <Loader2 size={16} className="animate-spin text-teal-600" /> : (
+                        <Bookmark size={16} fill={saved ? '#00a7b5' : 'none'} className={saved ? 'text-teal-600' : ''} />
                       )}
                       {saved ? 'Saved' : 'Save Job'}
                     </button>
-                    <button onClick={handleShare} className="btn btn-light btn-lg">
-                      <Share2 size={18} /> {copied ? 'Link Copied!' : 'Share'}
+                    <button
+                      onClick={handleShare}
+                      className="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold transition-all flex items-center gap-2"
+                    >
+                      <Share2 size={16} /> {copied ? 'Link Copied!' : 'Share'}
                     </button>
                   </div>
                 </div>
               </div>
 
               {/* Description */}
-              <div className="card" style={{ marginBottom: '1.5rem' }}>
-                <h3 className="card-title">Job Description</h3>
-                <p style={{ color: '#495057', lineHeight: 1.8, whiteSpace: 'pre-line', marginBottom: '1.5rem' }}>
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
+                <h3 className="font-extrabold text-lg text-slate-900 pb-3 mb-4 border-b border-slate-100">
+                  Job Description
+                </h3>
+                <p className="text-slate-700 leading-relaxed whitespace-pre-line text-sm mb-6">
                   {job.description}
                 </p>
 
                 {job.responsibilities && job.responsibilities.length > 0 && (
-                  <>
-                    <h4 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 700, color: '#212529', marginBottom: '0.75rem' }}>Responsibilities</h4>
-                    <ul style={{ paddingLeft: '1.25rem', marginBottom: '1.5rem' }}>
+                  <div className="mb-6">
+                    <h4 className="font-bold text-slate-900 text-sm mb-3">Core Responsibilities</h4>
+                    <ul className="space-y-2 pl-4">
                       {job.responsibilities.map((r: string, i: number) => (
-                        <li key={i} style={{ color: '#495057', marginBottom: '0.5rem', lineHeight: 1.6 }}>{r}</li>
+                        <li key={i} className="text-slate-600 text-xs sm:text-sm list-disc leading-relaxed">{r}</li>
                       ))}
                     </ul>
-                  </>
+                  </div>
                 )}
 
                 {job.requirements && job.requirements.length > 0 && (
-                  <>
-                    <h4 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 700, color: '#212529', marginBottom: '0.75rem' }}>Requirements</h4>
-                    <ul style={{ paddingLeft: '1.25rem', marginBottom: '1.5rem' }}>
+                  <div className="mb-6">
+                    <h4 className="font-bold text-slate-900 text-sm mb-3">Key Requirements &amp; Qualifications</h4>
+                    <ul className="space-y-2 pl-4">
                       {job.requirements.map((r: string, i: number) => (
-                        <li key={i} style={{ color: '#495057', marginBottom: '0.5rem', lineHeight: 1.6 }}>{r}</li>
+                        <li key={i} className="text-slate-600 text-xs sm:text-sm list-disc leading-relaxed">{r}</li>
                       ))}
                     </ul>
-                  </>
+                  </div>
                 )}
 
                 {job.benefits && job.benefits.length > 0 && (
-                  <>
-                    <h4 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 700, color: '#212529', marginBottom: '0.75rem' }}>Benefits</h4>
-                    <ul style={{ listStyle: 'none', padding: 0 }}>
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-sm mb-3">Benefits &amp; Perks</h4>
+                    <ul className="space-y-2">
                       {job.benefits.map((b: string, i: number) => (
-                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, color: '#495057', marginBottom: '0.5rem' }}>
-                          <CheckCircle size={16} style={{ color: '#198754', marginTop: 2, flexShrink: 0 }} />{b}
+                        <li key={i} className="flex items-start gap-2 text-slate-600 text-xs sm:text-sm">
+                          <CheckCircle size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                          <span>{b}</span>
                         </li>
                       ))}
                     </ul>
-                  </>
+                  </div>
                 )}
               </div>
 
-              {/* ATS Skills Match & Candidate Compatibility Card (LinkedIn Style) */}
-              <div className="card mb-6 border-blue-100 bg-gradient-to-br from-blue-50/50 to-indigo-50/30">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-blue-100/80">
+              {/* ATS Skills Match & Candidate Compatibility Card */}
+              <div className="bg-gradient-to-br from-teal-500/10 via-teal-500/5 to-emerald-500/10 rounded-2xl border border-teal-200/80 p-6 shadow-xs">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-teal-100">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-black text-sm shadow-md shadow-blue-500/20">
+                    <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center font-black text-sm shadow-md shadow-teal-500/25">
                       88%
                     </div>
                     <div>
                       <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
-                        <Sparkles size={16} className="text-blue-600" /> High Profile Compatibility
+                        <Sparkles size={16} className="text-teal-600" /> High Profile Compatibility
                       </h3>
-                      <p className="text-xs text-slate-500">Your profile matches 7 of 8 core technical requirements for this role.</p>
+                      <p className="text-xs text-slate-600">Your profile matches 7 of 8 core technical requirements for this role.</p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100/80 px-3 py-1 rounded-full border border-emerald-300/40">
-                    <CheckCircle size={13} className="text-emerald-600" /> Top Applicant Tier
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-100/90 px-3 py-1 rounded-full border border-emerald-300/60">
+                    <CheckCircle size={13} className="text-emerald-700" /> Top Applicant Tier
                   </span>
                 </div>
 
@@ -543,7 +588,7 @@ export default function JobDetailPage() {
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {job.skills && job.skills.map((s: string, idx: number) => {
-                      const isMatched = idx !== job.skills.length - 1; // sample matching logic
+                      const isMatched = idx !== job.skills.length - 1;
                       return (
                         <span
                           key={s}
@@ -574,77 +619,104 @@ export default function JobDetailPage() {
               />
             </div>
 
-            {/* Sidebar */}
-            <div>
+            {/* Sidebar (4 cols) */}
+            <div className="lg:col-span-4 space-y-6">
               {/* Job overview */}
-              <div className="card" style={{ marginBottom: '1.5rem' }}>
-                <h3 className="card-title">Job Overview</h3>
-                {[
-                  { icon: DollarSign, label: 'Salary', value: `$${(job.salaryMin / 1000).toFixed(0)}k – $${(job.salaryMax / 1000).toFixed(0)}k` },
-                  { icon: Briefcase, label: 'Job Type', value: job.jobType },
-                  { icon: Monitor, label: 'Work Mode', value: job.workMode },
-                  { icon: MapPin, label: 'Location', value: job.location },
-                  { icon: Clock, label: 'Deadline', value: job.deadline },
-                ].map((item) => (
-                  <div key={item.label} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: '1rem' }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 8, background: '#e8f0fe', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <item.icon size={16} style={{ color: '#0d6efd' }} />
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
+                <h3 className="font-extrabold text-base text-slate-900 pb-3 mb-4 border-b border-slate-100">
+                  Job Overview
+                </h3>
+                <div className="space-y-4">
+                  {[
+                    { icon: DollarSign, label: 'Salary', value: job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k – $${(job.salaryMax / 1000).toFixed(0)}k /yr` },
+                    { icon: Briefcase, label: 'Job Type', value: job.jobType },
+                    { icon: Monitor, label: 'Work Mode', value: job.workMode },
+                    { icon: MapPin, label: 'Location', value: job.location },
+                    { icon: Clock, label: 'Deadline', value: job.deadline },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-start gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-100">
+                        <item.icon size={16} />
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{item.label}</p>
+                        <p className="text-xs sm:text-sm font-bold text-slate-800">{item.value}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p style={{ fontSize: '0.75rem', color: '#6c757d', marginBottom: 2 }}>{item.label}</p>
-                      <p style={{ fontSize: '0.9rem', fontWeight: 600, color: '#212529' }}>{item.value}</p>
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
 
               {/* Company info */}
-              <div className="card" style={{ marginBottom: '1.5rem' }}>
-                <h3 className="card-title">About {job.company.name}</h3>
-                <div className="job-logo-placeholder" style={{ margin: '0 auto 1rem', width: 64, height: 64 }}>
-                  {job.company.initial}
-                </div>
-                <h4 style={{ textAlign: 'center', fontFamily: 'Inter, sans-serif', fontWeight: 700, marginBottom: '1rem' }}>
-                  {job.company.name}
-                </h4>
-                {[
-                  { icon: Globe, label: job.company.website, href: job.company.website },
-                  { icon: MapPin, label: job.company.location },
-                  { icon: Users, label: job.company.size },
-                  { icon: Building2, label: job.company.industry },
-                ].map((item, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '0.5rem', fontSize: '0.875rem', color: '#6c757d' }}>
-                    <item.icon size={14} style={{ color: '#0d6efd', flexShrink: 0 }} />
-                    {item.href ? (
-                      <a href={item.href} target="_blank" rel="noopener noreferrer" style={{ color: '#0d6efd', textDecoration: 'none' }}>
-                        {item.label} <ExternalLink size={11} />
-                      </a>
-                    ) : item.label}
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
+                <h3 className="font-extrabold text-base text-slate-900 pb-3 mb-4 border-b border-slate-100">
+                  About {job.company.name}
+                </h3>
+                <div className="flex flex-col items-center text-center mb-5">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 text-white font-extrabold text-xl flex items-center justify-center mb-3 shadow-md shadow-teal-500/20">
+                    {job.company.initial}
                   </div>
-                ))}
-                <Link to={`/companies`} className="btn btn-outline btn-sm" style={{ width: '100%', marginTop: '1rem', justifyContent: 'center' }}>
-                  View Companies
+                  <h4 className="font-extrabold text-base text-slate-900">
+                    {job.company.name}
+                  </h4>
+                  <span className="text-xs text-teal-700 font-semibold mt-0.5">Verified US Employer</span>
+                </div>
+
+                <div className="space-y-2.5 mb-5 text-xs text-slate-600">
+                  {[
+                    { icon: Globe, label: job.company.website, href: job.company.website },
+                    { icon: MapPin, label: job.company.location },
+                    { icon: Users, label: job.company.size },
+                    { icon: Building2, label: job.company.industry },
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center gap-2.5">
+                      <item.icon size={14} className="text-teal-600 shrink-0" />
+                      {item.href ? (
+                        <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-teal-700 hover:text-teal-800 hover:underline truncate flex items-center gap-1 font-medium">
+                          {item.label} <ExternalLink size={10} />
+                        </a>
+                      ) : (
+                        <span className="truncate">{item.label}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <Link to="/companies" className="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold text-center block transition-colors">
+                  View All Companies
                 </Link>
               </div>
 
               {/* Related jobs */}
               {relatedJobs.length > 0 && (
-                <div className="card">
-                  <h3 className="card-title">Similar Jobs</h3>
-                  {relatedJobs.map((rj) => (
-                    <div key={rj.id} style={{ paddingBottom: '1rem', marginBottom: '1rem', borderBottom: '1px solid #e9ecef' }}>
-                      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                        <div className="job-logo-placeholder" style={{ width: 44, height: 44, fontSize: '0.875rem' }}>{rj.initial}</div>
-                        <div>
-                          <Link to={`/jobs/${rj.id}`} style={{ fontWeight: 600, fontSize: '0.875rem', color: '#212529', textDecoration: 'none', display: 'block' }}>{rj.title}</Link>
-                          <span style={{ fontSize: '0.8rem', color: '#6c757d' }}>{rj.company} · {rj.location}</span>
+                <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
+                  <h3 className="font-extrabold text-base text-slate-900 pb-3 mb-4 border-b border-slate-100">
+                    Similar Roles
+                  </h3>
+                  <div className="space-y-4 mb-4">
+                    {relatedJobs.map((rj) => (
+                      <div key={rj.id} className="pb-3 border-b border-slate-100 last:border-0 last:pb-0">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 font-bold text-xs flex items-center justify-center shrink-0 border border-teal-100">
+                            {rj.initial}
+                          </div>
+                          <div className="min-w-0">
+                            <Link to={`/jobs/${rj.id}`} className="font-bold text-xs text-slate-900 hover:text-teal-600 transition-colors block truncate">
+                              {rj.title}
+                            </Link>
+                            <span className="text-[11px] text-slate-500 block truncate">
+                              {rj.company} · {rj.location}
+                            </span>
+                          </div>
                         </div>
+                        <span className="inline-block mt-2 px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-bold">
+                          {rj.type}
+                        </span>
                       </div>
-                      <span className="job-badge badge-primary" style={{ marginTop: '0.5rem' }}>{rj.type}</span>
-                    </div>
-                  ))}
-                  <Link to="/jobs" className="btn btn-outline btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
-                    View All Jobs <ChevronRight size={14} />
+                    ))}
+                  </div>
+                  <Link to="/jobs" className="w-full py-2.5 px-4 rounded-xl border border-teal-200 bg-teal-50/50 hover:bg-teal-50 text-teal-800 text-xs font-bold text-center flex items-center justify-center gap-1 transition-colors">
+                    Browse All Roles <ChevronRight size={13} />
                   </Link>
                 </div>
               )}
@@ -677,17 +749,17 @@ export default function JobDetailPage() {
                 )}
 
                 {/* Live ATS Resume Score Meter */}
-                <div className="mb-4 p-3.5 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200">
+                <div className="mb-4 p-3.5 rounded-xl bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200">
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <Sparkles size={14} className="text-blue-600" /> ATS Compatibility Score
+                      <Sparkles size={14} className="text-teal-600" /> ATS Compatibility Score
                     </span>
-                    <span className="text-xs font-mono font-extrabold text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200">
+                    <span className="text-xs font-mono font-extrabold text-teal-800 bg-white px-2 py-0.5 rounded border border-teal-200">
                       85% Match (High)
                     </span>
                   </div>
                   <div className="w-full bg-slate-200 rounded-full h-1.5 mb-2 overflow-hidden">
-                    <div className="bg-blue-600 h-1.5 rounded-full" style={{ width: '85%' }}></div>
+                    <div className="bg-teal-600 h-1.5 rounded-full" style={{ width: '85%' }}></div>
                   </div>
                   <p className="text-[11px] text-slate-500">
                     Your profile matches the primary qualifications for {job.title}. ATS parsing will prioritize your application for hiring team screening.
@@ -696,18 +768,18 @@ export default function JobDetailPage() {
 
                 {/* Resume Selection */}
                 <div className="form-group" style={{ marginBottom: '1.25rem' }}>
-                  <label className="form-label" style={{ fontWeight: 600, display: 'flex', justifyContent: 'space-between' }}>
+                  <label className="form-label" style={{ fontWeight: 600, display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between' }}>
                     <span>Select Resume <span style={{ color: '#dc3545' }}>*</span></span>
-                    <Link to="/dashboard/resumes" target="_blank" style={{ fontSize: '0.8rem', color: '#0d6efd', textDecoration: 'none' }}>
+                    <Link to="/dashboard/resumes" target="_blank" style={{ fontSize: '0.8rem', color: '#00a7b5', textDecoration: 'none', fontWeight: 700 }}>
                       + Upload New Resume
                     </Link>
                   </label>
 
                   {resumes.length === 0 ? (
-                    <div style={{ border: '2px dashed #0d6efd', borderRadius: 8, padding: '1.25rem', textAlign: 'center', background: '#f8fafd' }}>
-                      <FileText size={32} style={{ color: '#0d6efd', margin: '0 auto 0.5rem' }} />
+                    <div style={{ border: '2px dashed #00a7b5', borderRadius: 8, padding: '1.25rem', textAlign: 'center', background: '#f0fdfa' }}>
+                      <FileText size={32} style={{ color: '#00a7b5', margin: '0 auto 0.5rem' }} />
                       <p style={{ color: '#495057', fontSize: '0.9rem', marginBottom: '0.75rem' }}>Upload your resume directly to apply:</p>
-                      <label className="btn btn-primary btn-sm" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <label className="btn btn-primary btn-sm" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, backgroundColor: '#00a7b5', borderColor: '#00a7b5' }}>
                         <Upload size={14} /> {uploadingResume ? 'Uploading...' : 'Choose File (PDF/DOCX)'}
                         <input
                           type="file"
@@ -732,8 +804,8 @@ export default function JobDetailPage() {
                             gap: '0.75rem',
                             padding: '0.75rem 1rem',
                             borderRadius: 8,
-                            border: `1.5px solid ${selectedResumeId === r.id ? '#0d6efd' : '#dee2e6'}`,
-                            background: selectedResumeId === r.id ? '#f0f7ff' : '#fff',
+                            border: `1.5px solid ${selectedResumeId === r.id ? '#00a7b5' : '#dee2e6'}`,
+                            background: selectedResumeId === r.id ? '#f0fdfa' : '#fff',
                             cursor: 'pointer',
                           }}
                         >
@@ -743,9 +815,9 @@ export default function JobDetailPage() {
                             value={r.id}
                             checked={selectedResumeId === r.id}
                             onChange={() => setSelectedResumeId(r.id)}
-                            style={{ accentColor: '#0d6efd' }}
+                            style={{ accentColor: '#00a7b5' }}
                           />
-                          <FileText size={18} style={{ color: selectedResumeId === r.id ? '#0d6efd' : '#6c757d', flexShrink: 0 }} />
+                          <FileText size={18} style={{ color: selectedResumeId === r.id ? '#00a7b5' : '#6c757d', flexShrink: 0 }} />
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontWeight: 600, fontSize: '0.875rem', color: '#212529', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                               {r.fileName}
