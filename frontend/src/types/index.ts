@@ -165,6 +165,8 @@ export interface Job {
   skills: Skill[];
   createdAt: string;
   updatedAt: string;
+  // Admin / Super Admin
+  posterEmail?: string;
   // frontend-only: whether current user has saved this job
   isSaved?: boolean;
 }

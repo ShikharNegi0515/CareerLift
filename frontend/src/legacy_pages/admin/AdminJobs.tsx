@@ -3,12 +3,15 @@
 import { formatDate } from '@/utils/date';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Building2, Trash2, Loader2, ExternalLink, MapPin, Clock } from 'lucide-react';
+import { Search, Building2, Trash2, Loader2, ExternalLink, MapPin, Clock, Mail, ShieldAlert } from 'lucide-react';
+import { useAuth } from '@/store/auth';
 import api from '@/api/client';
 import type { Job } from '@/types';
 import DeleteConfirmModal from '@/components/common/DeleteConfirmModal';
 
 export default function AdminJobs() {
+  const { user } = useAuth();
+  const isSuperAdmin = user?.role === 'super_admin';
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -62,7 +65,8 @@ export default function AdminJobs() {
     if (filter !== 'All' && j.status !== filter) return false;
     const title = (j.title || '').toLowerCase();
     const company = (j.company?.name || '').toLowerCase();
-    if (search && !title.includes(search.toLowerCase()) && !company.includes(search.toLowerCase())) return false;
+    const poster = (j.posterEmail || '').toLowerCase();
+    if (search && !title.includes(search.toLowerCase()) && !company.includes(search.toLowerCase()) && !poster.includes(search.toLowerCase())) return false;
     return true;
   });
 
@@ -78,11 +82,11 @@ export default function AdminJobs() {
 
   const jobMeta = deleteTarget
     ? [
-        deleteTarget.company?.name,
-        (deleteTarget as any).location,
-        formatDate(deleteTarget.createdAt),
-        deleteTarget.status,
-      ].filter(Boolean).join('  ·  ')
+      deleteTarget.company?.name,
+      (deleteTarget as any).location,
+      formatDate(deleteTarget.createdAt),
+      deleteTarget.status,
+    ].filter(Boolean).join('  ·  ')
     : '';
 
   return (
@@ -142,7 +146,10 @@ export default function AdminJobs() {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
             <thead>
               <tr style={{ borderBottom: '2px solid #e9ecef' }}>
-                {['Job Title', 'Company', 'Views', 'Status', 'Posted', 'Actions'].map((h) => (
+                {(isSuperAdmin
+                  ? ['Job Title', 'Company', 'Posted By (Email)', 'Views', 'Status', 'Posted', 'Actions']
+                  : ['Job Title', 'Company', 'Views', 'Status', 'Posted', 'Actions']
+                ).map((h) => (
                   <th key={h} style={{ textAlign: 'left', padding: '0.75rem 0.5rem', fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: '0.75rem', color: '#6c757d', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
                 ))}
               </tr>
@@ -165,6 +172,26 @@ export default function AdminJobs() {
                       <Building2 size={13} /> {j.company?.name || 'Company'}
                     </span>
                   </td>
+                  {isSuperAdmin && (
+                    <td style={{ padding: '0.875rem 0.5rem' }}>
+                      {j.posterEmail ? (
+                        <span style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 5,
+                          padding: '3px 8px', borderRadius: 6,
+                          background: '#f1f5f9', color: '#0f172a',
+                          fontSize: '0.785rem', fontWeight: 500,
+                          border: '1px solid #e2e8f0',
+                        }}>
+                          <Mail size={12} style={{ color: '#64748b' }} />
+                          {j.posterEmail}
+                        </span>
+                      ) : (
+                        <span style={{ color: '#94a3b8', fontSize: '0.785rem', fontStyle: 'italic' }}>
+                          Not available
+                        </span>
+                      )}
+                    </td>
+                  )}
                   <td style={{ padding: '0.875rem 0.5rem', color: '#6c757d' }}>
                     {j.viewCount || (j as any).viewsCount || 0}
                   </td>

@@ -5,6 +5,7 @@ import { User, UserRole } from '../auth/user.entity.js';
 import { Job } from '../jobs/job.entity.js';
 import { Company } from '../companies/company.entity.js';
 import { Application } from '../applications/application.entity.js';
+import { EmployerProfile } from '../users/employer-profile.entity.js';
 import { RecruiterInvite, RecruiterInviteStatus } from './recruiter-invite.entity.js';
 import { EmailService } from '../email/email.service.js';
 import crypto from 'crypto';
@@ -20,6 +21,8 @@ export class AdminService {
     private companiesRepo: Repository<Company>,
     @InjectRepository(Application)
     private applicationsRepo: Repository<Application>,
+    @InjectRepository(EmployerProfile)
+    private employerProfilesRepo: Repository<EmployerProfile>,
     @InjectRepository(RecruiterInvite)
     private recruiterInvitesRepo: Repository<RecruiterInvite>,
     private emailService: EmailService,
@@ -86,10 +89,40 @@ export class AdminService {
     return this.usersRepo.save(user);
   }
 
-  async getAllJobs() {
-    return this.jobsRepo.find({
+  async getAllJobs(includePosterEmail = false) {
+    const jobs = await this.jobsRepo.find({
       relations: { company: true },
       order: { createdAt: 'DESC' },
+    });
+
+    if (!includePosterEmail) {
+      return jobs;
+    }
+
+    // Lookup poster user emails via employerProfiles for Super Admins
+    const companyIds = Array.from(new Set(jobs.map((j) => j.company?.id).filter(Boolean)));
+    if (companyIds.length === 0) {
+      return jobs;
+    }
+
+    const profiles = await this.employerProfilesRepo.find({
+      where: companyIds.map((cid) => ({ company: { id: cid } })),
+      relations: { company: true, user: true },
+    }).catch(() => []);
+
+    const companyToEmail = new Map<string, string>();
+    for (const p of profiles) {
+      if (p.company?.id && p.user?.email && !companyToEmail.has(p.company.id)) {
+        companyToEmail.set(p.company.id, p.user.email);
+      }
+    }
+
+    return jobs.map((job) => {
+      const posterEmail = job.company?.id ? companyToEmail.get(job.company.id) : undefined;
+      return {
+        ...job,
+        posterEmail: posterEmail || (job.company?.email || null),
+      };
     });
   }
 

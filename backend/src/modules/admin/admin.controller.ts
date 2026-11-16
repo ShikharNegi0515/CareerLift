@@ -40,7 +40,8 @@ export class AdminController {
   @Get('jobs')
   async getJobs(@Req() req: any) {
     this.checkAdmin(req);
-    return this.adminService.getAllJobs();
+    const isSuperAdmin = req.user?.role === 'super_admin';
+    return this.adminService.getAllJobs(isSuperAdmin);
   }
 
   @Put('jobs/:id/status')
