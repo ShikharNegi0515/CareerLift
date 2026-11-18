@@ -88,6 +88,57 @@
    BASE RESET
    ================================ */
 
+.job-detail-markdown h1 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 0.5rem;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.02em;
+}
+
+.job-detail-markdown h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 1.5rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.job-detail-markdown h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-top: 1.15rem;
+  margin-bottom: 0.45rem;
+}
+
+.job-detail-markdown p {
+  color: #334155;
+  font-size: 0.925rem;
+  line-height: 1.7;
+  margin-bottom: 0.85rem;
+}
+
+.job-detail-markdown strong {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.job-detail-markdown ul, .job-detail-markdown ol {
+  padding-left: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.job-detail-markdown li {
+  color: #334155;
+  font-size: 0.925rem;
+  line-height: 1.6;
+  margin-bottom: 0.4rem;
+}
+
 *,
 *::before,
 *::after {

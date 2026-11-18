@@ -5,8 +5,10 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   MapPin, Briefcase, Clock, DollarSign, Building2, Globe, Users,
   Share2, Bookmark, CheckCircle, ChevronRight, Monitor, ExternalLink,
-  AlertCircle, Loader2, FileText, Upload, Sparkles
+  AlertCircle, Loader2, FileText, Upload, Sparkles, Check, ArrowRight
 } from 'lucide-react';
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 import api from '@/api/client';
 import { useAuth } from '@/store/auth';
 import type { Resume } from '@/types';
@@ -69,11 +71,21 @@ export default function JobDetailPage() {
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
+    setJobNotFound(false);
 
     const fetchJob = async () => {
       try {
-        if (!slug) { setJobNotFound(true); return; }
-        const res = await api.get(`/jobs/${slug}`);
+        if (!slug) {
+          // Fallback to reading slug directly from pathname in case router hydration is delayed
+          const pathParts = window.location.pathname.split('/').filter(Boolean);
+          const lastPart = pathParts[pathParts.length - 1];
+          if (!lastPart || lastPart === 'jobs') {
+            setJobNotFound(true);
+            return;
+          }
+        }
+        const activeSlug = slug || window.location.pathname.split('/').filter(Boolean).pop();
+        const res = await api.get(`/jobs/${activeSlug}`);
         if (res.data && isMounted) {
           const raw = res.data;
           // Parse helper lists
@@ -337,62 +349,65 @@ export default function JobDetailPage() {
         />
       )}
 
-      {/* Modern High-Impact Header matching CareerLift Dark/Teal Theme */}
-      <div className="bg-[#0b1320] border-b border-slate-800/80 text-white pt-8 pb-10 px-4">
+      {/* Modern High-Impact Header — Clean, Crisp, Bright Light Aesthetic */}
+      <div className="bg-white border-b border-slate-200/80 pt-8 pb-10 px-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
         <div className="container max-w-7xl mx-auto">
           {/* Breadcrumb Navigation */}
-          <nav className="flex items-center gap-2 text-xs text-slate-400 mb-6 flex-wrap font-medium">
-            <Link to="/" className="hover:text-teal-400 transition-colors">Home</Link>
-            <span className="text-slate-600">/</span>
-            <Link to="/jobs" className="hover:text-teal-400 transition-colors">Jobs</Link>
-            <span className="text-slate-600">/</span>
-            <span className="text-teal-300 font-semibold truncate max-w-[280px]">{job.title}</span>
+          <nav className="flex items-center gap-2 text-xs text-slate-500 mb-6 flex-wrap font-medium">
+            <Link to="/" className="hover:text-teal-600 transition-colors">Home</Link>
+            <span className="text-slate-300">/</span>
+            <Link to="/jobs" className="hover:text-teal-600 transition-colors">Jobs</Link>
+            <span className="text-slate-300">/</span>
+            <span className="text-slate-900 font-semibold truncate max-w-[280px]">{job.title}</span>
           </nav>
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="flex items-start gap-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-2xl sm:text-3xl flex items-center justify-center shadow-lg shadow-teal-500/20 flex-shrink-0 border border-teal-400/30">
+            <div className="flex items-start gap-5">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-teal-500 via-[#00a7b5] to-[#008b97] text-white font-black text-2xl sm:text-3xl flex items-center justify-center shadow-lg shadow-teal-500/20 flex-shrink-0 border-2 border-white ring-4 ring-teal-50">
                 {job.company.initial}
               </div>
               <div>
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-teal-300 bg-teal-500/10 px-2.5 py-0.5 rounded-full border border-teal-500/30">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200/80">
                     Verified Greenhouse Partner
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
-                    <CheckCircle size={11} className="text-emerald-400" /> Direct to Hiring Team
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/80">
+                    <CheckCircle size={12} className="text-emerald-600" /> Direct to Hiring Team
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200 font-medium">
+                    Fast Response
                   </span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
                   {job.title}
                 </h1>
-                <div className="flex items-center gap-4 mt-2.5 text-xs text-slate-300 flex-wrap">
-                  <span className="flex items-center gap-1.5 font-semibold text-slate-200">
-                    <Building2 size={14} className="text-teal-400" /> {job.company.name}
+                <div className="flex items-center gap-4 sm:gap-6 mt-3 text-xs sm:text-sm text-slate-600 flex-wrap">
+                  <span className="flex items-center gap-1.5 font-bold text-slate-900">
+                    <Building2 size={16} className="text-teal-600" /> {job.company.name}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <MapPin size={14} className="text-teal-400" /> {job.location}
+                    <MapPin size={16} className="text-teal-600" /> {job.location}
                   </span>
-                  <span className="flex items-center gap-1.5 text-slate-400">
-                    <Clock size={14} /> Posted {job.postedAt}
+                  <span className="flex items-center gap-1.5 text-slate-500">
+                    <Clock size={16} /> Posted {job.postedAt}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Quick Action Top Pill */}
+            {/* Quick Action Top Pill — Crisp Light Design */}
             <div className="flex items-center gap-3">
-              <div className="bg-slate-900/90 border border-slate-700/80 px-4 py-3 rounded-2xl flex items-center gap-4 shadow-inner">
+              <div className="bg-slate-50/80 border border-slate-200/90 px-5 py-3.5 rounded-2xl flex items-center gap-5 shadow-xs">
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 block tracking-wider">Salary Range</span>
-                  <span className="text-lg font-extrabold text-emerald-400 font-mono">
-                    {job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k–$${(job.salaryMax / 1000).toFixed(0)}k`} <span className="text-xs font-normal text-slate-400">/yr</span>
+                  <span className="text-[10px] font-bold uppercase text-slate-500 block tracking-wider mb-0.5">Salary Range</span>
+                  <span className="text-lg sm:text-xl font-extrabold text-emerald-600 font-mono tracking-tight">
+                    {job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k–$${(job.salaryMax / 1000).toFixed(0)}k`} <span className="text-xs font-normal text-slate-500">/yr</span>
                   </span>
                 </div>
-                <div className="h-8 w-px bg-slate-800" />
+                <div className="h-9 w-px bg-slate-200" />
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 block tracking-wider">Work Mode</span>
-                  <span className="text-sm font-bold text-white block">{job.workMode}</span>
+                  <span className="text-[10px] font-bold uppercase text-slate-500 block tracking-wider mb-0.5">Work Mode</span>
+                  <span className="text-xs font-bold text-slate-800 block bg-white px-3 py-1 rounded-lg border border-slate-200 shadow-2xs text-center">{job.workMode}</span>
                 </div>
               </div>
             </div>
@@ -422,42 +437,52 @@ export default function JobDetailPage() {
                   </span>
                 </div>
 
-                {/* US Compensation & Transparency Visualizer */}
-                <div className="mb-6 p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-teal-50/20 border border-slate-200/90">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200/80">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600">
-                        <DollarSign size={16} />
+                {/* US Compensation & Transparency Visualizer — Light Executive Design */}
+                <div className="mb-6 p-6 rounded-2xl bg-gradient-to-br from-teal-50/50 via-white to-emerald-50/40 border border-teal-200/80 shadow-xs relative overflow-hidden">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-teal-100">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs">
+                        <DollarSign size={17} />
                       </div>
-                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wide">
-                        Estimated Annual Total Compensation (TC)
-                      </span>
+                      <div>
+                        <span className="text-xs font-black uppercase tracking-wider text-slate-900 block">
+                          Total Compensation Package (TC)
+                        </span>
+                        <span className="text-[11px] text-slate-500 font-medium">Audited against verified US tech benchmark bands</span>
+                      </div>
                     </div>
-                    <span className="text-[11px] font-semibold text-slate-500 font-mono">
-                      Pay Transparency: CA SB 1162 &amp; NYC Compliant
+                    <span className="text-[11px] font-mono font-bold text-teal-800 bg-white px-3 py-1 rounded-full border border-teal-200/80 shadow-2xs">
+                      Pay Transparency Compliant
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center sm:text-left">
-                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Base Salary</span>
-                      <span className="text-lg font-black text-slate-900 font-mono">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Base Salary</span>
+                      <span className="text-xl font-black text-slate-900 font-mono">
                         {job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k–$${(job.salaryMax / 1000).toFixed(0)}k`}
                       </span>
+                      <span className="text-[11px] text-slate-500 block mt-0.5 font-medium">Annual Guaranteed</span>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Equity Grants</span>
-                      <span className="text-lg font-black text-teal-700 font-mono">0.10% – 0.25%</span>
+                    <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Equity Grants</span>
+                      <span className="text-xl font-black text-teal-700 font-mono">0.10% – 0.25%</span>
+                      <span className="text-[11px] text-slate-500 block mt-0.5 font-medium">4-Year Vesting Schedule</span>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Recruiter Response SLA</span>
-                      <span className="text-lg font-black text-emerald-700">&lt; 48 Hours</span>
+                    <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Response SLA</span>
+                      <span className="text-xl font-black text-emerald-700">&lt; 48 Hours</span>
+                      <span className="text-[11px] text-slate-500 block mt-0.5 font-medium">Direct Hiring Team Feedback</span>
                     </div>
                   </div>
 
-                  <div className="mt-3.5 flex items-center justify-between text-[11px] text-slate-500 flex-wrap gap-2">
-                    <span>🇺🇸 Requires US work authorization (Citizenship, Green Card, or H-1B transfer).</span>
-                    <span className="font-semibold text-emerald-700">100% Verified Posting</span>
+                  <div className="mt-4 pt-3 border-t border-teal-100/70 flex items-center justify-between text-[11px] text-slate-600 flex-wrap gap-2">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      🇺🇸 Standard US Employment Authorization (Citizen, Green Card, or H-1B transfer).
+                    </span>
+                    <span className="font-bold text-emerald-700 flex items-center gap-1 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
+                      <CheckCircle size={12} className="text-emerald-600" /> 100% Verified Posting
+                    </span>
                   </div>
                 </div>
 
@@ -517,48 +542,122 @@ export default function JobDetailPage() {
                 </div>
               </div>
 
-              {/* Description */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
-                <h3 className="font-extrabold text-lg text-slate-900 pb-3 mb-4 border-b border-slate-100">
-                  Job Description
+              {/* Description & Structured Content */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
+                <h3 className="font-extrabold text-xl text-slate-900 pb-3 mb-5 border-b border-slate-100 flex items-center justify-between">
+                  <span>About The Role</span>
+                  <span className="text-xs font-semibold text-slate-400 font-mono uppercase tracking-wider">Verified Specification</span>
                 </h3>
-                <p className="text-slate-700 leading-relaxed whitespace-pre-line text-sm mb-6">
-                  {job.description}
-                </p>
 
+                {/* Rich Markdown / Styled Description */}
+                <div
+                  className="job-detail-markdown mb-6"
+                  dangerouslySetInnerHTML={{
+                    __html: DOMPurify.sanitize(marked.parse(job.description || '') as string)
+                  }}
+                />
+
+                {/* Core Responsibilities */}
                 {job.responsibilities && job.responsibilities.length > 0 && (
-                  <div className="mb-6">
-                    <h4 className="font-bold text-slate-900 text-sm mb-3">Core Responsibilities</h4>
-                    <ul className="space-y-2 pl-4">
-                      {job.responsibilities.map((r: string, i: number) => (
-                        <li key={i} className="text-slate-600 text-xs sm:text-sm list-disc leading-relaxed">{r}</li>
-                      ))}
+                  <div className="mt-10 pt-7 border-t border-slate-100">
+                    <div className="flex items-center gap-2 mb-5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+                      <h4 className="font-extrabold text-slate-900 text-lg">
+                        Core Responsibilities
+                      </h4>
+                    </div>
+                    <ul className="space-y-3">
+                      {job.responsibilities.map((r: string, i: number) => {
+                        const cleanText = r.replace(/^[-*•]\s*/, '').trim();
+                        return (
+                          <li key={i} className="flex items-start gap-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            <span className="w-6 h-6 rounded-lg bg-teal-500/10 text-teal-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 border border-teal-500/20">
+                              {i + 1}
+                            </span>
+                            <span className="pt-0.5">{cleanText}</span>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 )}
 
-                {job.requirements && job.requirements.length > 0 && (
-                  <div className="mb-6">
-                    <h4 className="font-bold text-slate-900 text-sm mb-3">Key Requirements &amp; Qualifications</h4>
-                    <ul className="space-y-2 pl-4">
-                      {job.requirements.map((r: string, i: number) => (
-                        <li key={i} className="text-slate-600 text-xs sm:text-sm list-disc leading-relaxed">{r}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                {/* Structured Requirements grouped by category */}
+                {job.requirements && job.requirements.length > 0 && (() => {
+                  // Organize lines into categories or flat bullet list
+                  type Group = { title?: string; items: string[] };
+                  const groups: Group[] = [];
+                  let currentGroup: Group = { items: [] };
+
+                  job.requirements.forEach((line: string) => {
+                    const clean = line.replace(/^[-*•]\s*/, '').trim();
+                    if (!clean) return;
+                    // Detect category subheaders: short strings with no punctuation or header-like phrasing
+                    const isHeader = (!clean.endsWith('.') && clean.length < 40 && !clean.toLowerCase().startsWith('experience') && !clean.toLowerCase().startsWith('strong') && !clean.toLowerCase().startsWith('familiarity') && !clean.toLowerCase().startsWith('knowledge') && !clean.toLowerCase().startsWith('ability')) || clean.includes('&') && clean.length < 35;
+                    
+                    if (isHeader) {
+                      if (currentGroup.items.length > 0 || currentGroup.title) {
+                        groups.push(currentGroup);
+                      }
+                      currentGroup = { title: clean, items: [] };
+                    } else {
+                      currentGroup.items.push(clean);
+                    }
+                  });
+                  if (currentGroup.items.length > 0 || currentGroup.title) {
+                    groups.push(currentGroup);
+                  }
+
+                  return (
+                    <div className="mt-10 pt-7 border-t border-slate-100">
+                      <div className="flex items-center gap-2 mb-5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <h4 className="font-extrabold text-slate-900 text-lg">
+                          Key Requirements &amp; Qualifications
+                        </h4>
+                      </div>
+
+                      <div className="space-y-6">
+                        {groups.map((grp, gIdx) => (
+                          <div key={gIdx} className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 sm:p-5">
+                            {grp.title && (
+                              <h5 className="font-extrabold text-xs uppercase tracking-wider text-teal-800 mb-3.5 pb-2 border-b border-slate-200/70 flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                                {grp.title}
+                              </h5>
+                            )}
+                            <ul className="space-y-2.5">
+                              {grp.items.map((item, iIdx) => (
+                                <li key={iIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                  <CheckCircle size={15} className="text-teal-600 shrink-0 mt-0.5" />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {job.benefits && job.benefits.length > 0 && (
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-sm mb-3">Benefits &amp; Perks</h4>
-                    <ul className="space-y-2">
-                      {job.benefits.map((b: string, i: number) => (
-                        <li key={i} className="flex items-start gap-2 text-slate-600 text-xs sm:text-sm">
-                          <CheckCircle size={15} className="text-emerald-600 shrink-0 mt-0.5" />
-                          <span>{b}</span>
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="mt-8 pt-6 border-t border-slate-100">
+                    <h4 className="font-extrabold text-slate-900 text-base mb-4 flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+                      Benefits &amp; Perks
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {job.benefits.map((b: string, i: number) => {
+                        const cleanText = b.replace(/^[-*•]\s*/, '').trim();
+                        return (
+                          <div key={i} className="flex items-start gap-2.5 p-3 rounded-xl bg-purple-50/40 border border-purple-100 text-xs sm:text-sm text-slate-700">
+                            <CheckCircle size={15} className="text-purple-600 shrink-0 mt-0.5" />
+                            <span className="font-medium">{cleanText}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>

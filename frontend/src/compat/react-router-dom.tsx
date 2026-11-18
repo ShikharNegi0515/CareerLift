@@ -2,7 +2,7 @@
 
 import React from 'react';
 import NextLink from 'next/link';
-import { useRouter, usePathname, useSearchParams as useNextSearchParams } from 'next/navigation';
+import { useRouter, usePathname, useParams as useNextParams, useSearchParams as useNextSearchParams } from 'next/navigation';
 
 
 interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -60,9 +60,16 @@ export function useLocation() {
 }
 
 export function useParams<T extends Record<string, string>>(): T {
-  // Parse params from pathname segments at runtime.
-  // Next.js App Router passes params via page props; for client components that
-  // haven't received them as props, we parse the URL as a best-effort fallback.
+  // First try Next.js App Router native useParams hook
+  let nextParams: any = {};
+  try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    nextParams = useNextParams() || {};
+  } catch {
+    nextParams = {};
+  }
+
+  // Parse params from pathname segments at runtime as fallback/supplement.
   if (typeof window !== 'undefined') {
     const segments = window.location.pathname.split('/').filter(Boolean);
     const last = segments[segments.length - 1] ?? '';
@@ -78,22 +85,22 @@ export function useParams<T extends Record<string, string>>(): T {
 
     // For URLs like /employer/jobs/:id/applicants -> id is secondLast
     if (last === 'applicants' && secondLast && !knownStaticSegments.has(secondLast)) {
-      return { id: secondLast, slug: secondLast, jobId: secondLast } as unknown as T;
+      return { ...nextParams, id: secondLast, slug: secondLast, jobId: secondLast } as unknown as T;
     }
 
     // For URLs like /jobs/:id/edit -> id is secondLast
     if (last === 'edit' && secondLast && !knownStaticSegments.has(secondLast)) {
-      return { id: secondLast, slug: secondLast, jobId: secondLast } as unknown as T;
+      return { ...nextParams, id: secondLast, slug: secondLast, jobId: secondLast } as unknown as T;
     }
 
     // If the last segment is a known static page name, it is NOT a dynamic id or slug
     if (knownStaticSegments.has(last)) {
-      return {} as T;
+      return nextParams as T;
     }
 
-    return { slug: last, id: last, [secondLast]: last } as unknown as T;
+    return { slug: last, id: last, [secondLast]: last, ...nextParams } as unknown as T;
   }
-  return {} as T;
+  return nextParams as T;
 }
 
 export function useSearchParams(): [URLSearchParams, (params: URLSearchParams | Record<string, string>) => void] {
