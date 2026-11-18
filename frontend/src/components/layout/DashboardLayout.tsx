@@ -51,114 +51,103 @@ function SidebarContent({
   handleLogout: () => void; onNavigate?: () => void;
 }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#fff' }}>
-
-      {/* ── Logo ── */}
-      <div style={{
-        height: 64,
-        padding: '0 20px',
-        display: 'flex', alignItems: 'center', gap: 10,
-        borderBottom: '1px solid #f1f3f5',
-        flexShrink: 0,
-      }}>
-        <div style={{
-          width: 32, height: 32, borderRadius: 9,
-          background: 'linear-gradient(135deg,#00a7b5,#008b97)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          flexShrink: 0, boxShadow: '0 2px 6px rgba(0,167,181,0.3)',
-        }}>
-          <Briefcase size={15} color="#fff" strokeWidth={2.2} />
+    <div className="flex flex-col h-full bg-white select-none">
+      {/* ── Brand Logo Header ── */}
+      <div className="h-16 px-5 flex items-center gap-3 border-b border-slate-100 flex-shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#00a7b5] to-[#008b97] flex items-center justify-center text-white shadow-sm shadow-teal-500/20 ring-4 ring-teal-50 shrink-0">
+          <Briefcase size={17} strokeWidth={2.4} />
         </div>
-        <Link to="/" onClick={onNavigate} style={{ textDecoration: 'none' }}>
-          <span style={{
-            fontWeight: 800, fontSize: '1.075rem',
-            color: '#111827', letterSpacing: '-0.5px',
-          }}>
-            Career<span style={{ color: '#00a7b5' }}>Lift</span>
+        <Link to="/" onClick={onNavigate} className="flex flex-col no-underline">
+          <span className="font-extrabold text-[1.125rem] text-slate-900 tracking-tight leading-tight">
+            Career<span className="text-[#00a7b5]">Lift</span>
+          </span>
+          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-mono">
+            Talent Cloud
           </span>
         </Link>
       </div>
 
-      {/* ── User profile strip ── */}
+      {/* ── User Profile Badge Card ── */}
       {user && (
-        <div style={{
-          padding: '16px 20px',
-          borderBottom: '1px solid #f1f3f5',
-          display: 'flex', alignItems: 'center', gap: 11,
-          flexShrink: 0,
-        }}>
-          <div style={{
-            width: 38, height: 38, borderRadius: '50%',
-            background: 'linear-gradient(135deg,#00a7b5,#008b97)',
-            color: '#fff', fontWeight: 700, fontSize: '0.8125rem',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            flexShrink: 0, letterSpacing: '-0.3px',
-            boxShadow: '0 2px 6px rgba(0,167,181,0.25)',
-          }}>
-            {user.firstName?.[0]}{user.lastName?.[0]}
+        <div className="p-3 mx-3 mt-3.5 mb-1 rounded-2xl bg-gradient-to-b from-slate-50/90 to-slate-100/50 border border-slate-200/70 shadow-2xs flex items-center gap-3 flex-shrink-0">
+          <div className="relative shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00a7b5] via-teal-600 to-[#008b97] text-white font-bold text-xs flex items-center justify-center shadow-xs">
+              {user.firstName?.[0] || 'U'}{user.lastName?.[0] || ''}
+            </div>
+            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
           </div>
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <p style={{
-              margin: 0, fontWeight: 600, fontSize: '0.875rem',
-              color: '#111827', whiteSpace: 'nowrap',
-              overflow: 'hidden', textOverflow: 'ellipsis',
-            }}>
-              {user.firstName} {user.lastName}
+          <div className="min-w-0 flex-1">
+            <p className="m-0 font-bold text-xs text-slate-900 truncate tracking-tight">
+              {user.firstName || 'User'} {user.lastName || ''}
             </p>
-            <p style={{
-              margin: 0, fontSize: '0.72rem', fontWeight: 500,
-              color: roleColor, textTransform: 'uppercase',
-              letterSpacing: '0.06em', marginTop: 2,
-            }}>
-              {roleLabel}
-            </p>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span
+                className="inline-block text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-md border tracking-wider"
+                style={{
+                  color: roleColor,
+                  backgroundColor: `${roleColor}14`,
+                  borderColor: `${roleColor}25`,
+                }}
+              >
+                {roleLabel}
+              </span>
+            </div>
           </div>
         </div>
       )}
 
-      {/* ── Nav ── */}
-      <nav style={{ flex: 1, padding: '10px 10px', overflowY: 'auto' }}>
+      {/* ── Navigation Links ── */}
+      <nav className="flex-1 px-3 py-3 overflow-y-auto space-y-1">
+        <div className="px-3 pb-2 text-[10px] font-extrabold uppercase text-slate-400 tracking-wider font-mono">
+          Menu
+        </div>
         {navItems.map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end} onClick={onNavigate}
-            style={{ textDecoration: 'none', display: 'block' }}>
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            onClick={onNavigate}
+            className="block no-underline"
+          >
             {({ isActive }) => (
               <div
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 11,
-                  padding: '9px 12px', marginBottom: 2, borderRadius: 8,
-                  background: isActive ? '#00a7b5' : 'transparent',
-                  color: isActive ? '#fff' : '#6b7280',
-                  fontSize: '0.855rem', fontWeight: isActive ? 600 : 400,
-                  cursor: 'pointer', transition: 'all 0.12s ease',
-                  userSelect: 'none',
-                }}
-                onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background = '#f8fafc'; e.currentTarget.style.color = '#111827'; }}}
-                onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#6b7280'; }}}
+                className={`group flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all duration-150 cursor-pointer ${
+                  isActive
+                    ? 'bg-gradient-to-r from-teal-500 to-[#00a7b5] text-white font-bold shadow-sm shadow-teal-500/25 ring-1 ring-teal-400/30'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+                }`}
               >
-                <Icon size={16} strokeWidth={isActive ? 2.2 : 1.75}
-                  style={{ flexShrink: 0, color: isActive ? 'rgba(255,255,255,0.85)' : '#9ca3af' }} />
-                <span style={{ letterSpacing: '-0.01em' }}>{label}</span>
+                <div className="flex items-center gap-3 min-w-0">
+                  <Icon
+                    size={17}
+                    strokeWidth={isActive ? 2.4 : 1.8}
+                    className={`shrink-0 transition-colors ${
+                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-teal-600'
+                    }`}
+                  />
+                  <span className="truncate tracking-tight">{label}</span>
+                </div>
+                {isActive && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-white/90 shadow-xs shrink-0"></span>
+                )}
               </div>
             )}
           </NavLink>
         ))}
       </nav>
 
-      {/* ── Logout ── */}
-      <div style={{ padding: '8px 10px 14px', borderTop: '1px solid #f1f3f5', flexShrink: 0 }}>
-        <button onClick={handleLogout}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 11,
-            width: '100%', padding: '9px 12px',
-            background: 'transparent', border: 'none', borderRadius: 8,
-            cursor: 'pointer', fontSize: '0.855rem', fontWeight: 400,
-            color: '#ef4444', fontFamily: 'inherit', transition: 'background 0.12s',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.background = '#fff1f2'; }}
-          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+      {/* ── Logout & Footer ── */}
+      <div className="p-3 border-t border-slate-100 flex-shrink-0">
+        <button
+          onClick={handleLogout}
+          className="group flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50/80 border border-transparent hover:border-rose-200/50 transition-all duration-150 cursor-pointer"
         >
-          <LogOut size={16} strokeWidth={1.75} style={{ flexShrink: 0, color: '#ef4444' }} />
-          Log Out
+          <LogOut
+            size={16}
+            strokeWidth={1.8}
+            className="shrink-0 text-rose-500 group-hover:translate-x-0.5 transition-transform"
+          />
+          <span className="tracking-tight">Sign Out</span>
         </button>
       </div>
     </div>
@@ -203,12 +192,12 @@ export default function DashboardLayout({ role, children }: Props) {
       )}
 
       {/* ═══ Desktop sidebar ═══ */}
-      <aside className="cl-desktop-sidebar" style={{
-        width: 240, flexShrink: 0,
+      <aside className="cl-desktop-sidebar shadow-[1px_0_4px_rgba(0,0,0,0.02)]" style={{
+        width: 256, flexShrink: 0,
         position: 'sticky', top: 0, height: '100vh',
         flexDirection: 'column',
         background: '#fff',
-        borderRight: '1.5px solid #edf0f3',
+        borderRight: '1px solid #eef2f6',
         zIndex: 40, overflowY: 'auto',
       }}>
         <SidebarContent navItems={navItems} user={user} roleLabel={roleLabel}
@@ -273,8 +262,8 @@ export default function DashboardLayout({ role, children }: Props) {
 
       {/* ═══ Mobile sidebar ═══ */}
       <aside className="cl-mobile-sidebar" style={{
-        position:'fixed',top:0,left:0,bottom:0,width:240,zIndex:49,
-        background:'#fff',borderRight:'1.5px solid #edf0f3',
+        position:'fixed',top:0,left:0,bottom:0,width:256,zIndex:49,
+        background:'#fff',borderRight:'1px solid #eef2f6',
         transform: mobileOpen ? 'translateX(0)' : 'translateX(-100%)',
         transition:'transform 0.25s cubic-bezier(0.4,0,0.2,1)',
         overflowY:'auto', display:'flex', flexDirection:'column',
