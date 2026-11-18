@@ -175,6 +175,25 @@ export class ApplicationsService {
       throw new BadRequestException('You do not have permission to update this application or application does not exist');
     }
 
+    // Jira forward-only workflow validation
+    const STAGE_ORDER: Record<ApplicationStatus, number> = {
+      [ApplicationStatus.APPLIED]: 0,
+      [ApplicationStatus.UNDER_REVIEW]: 1,
+      [ApplicationStatus.SHORTLISTED]: 2,
+      [ApplicationStatus.HIRED]: 3,
+      [ApplicationStatus.REJECTED]: 4,
+    };
+
+    const currentStatus = application.status;
+    if (currentStatus !== status) {
+      if (currentStatus === ApplicationStatus.HIRED || currentStatus === ApplicationStatus.REJECTED) {
+        throw new BadRequestException(`Cannot change status: application is already in terminal state "${currentStatus}".`);
+      }
+      if (status !== ApplicationStatus.REJECTED && STAGE_ORDER[status] <= STAGE_ORDER[currentStatus]) {
+        throw new BadRequestException(`Workflow violation: Cannot transition backwards from "${currentStatus}" to "${status}".`);
+      }
+    }
+
     application.status = status;
     const updated = await this.applicationsRepository.save(application);
 

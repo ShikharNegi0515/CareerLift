@@ -283,7 +283,7 @@ export class JobsService implements OnModuleInit {
     const job = this.jobsRepository.create({
       ...dto,
       category: categoryObj || dto.category,
-      slug: dto.title?.toLowerCase().replace(/\s+/g, '-') + '-' + Date.now(),
+      slug: (dto.title?.toLowerCase() ?? '').replace(/[()\[\]{}'",.!@#$%^&*+=|<>?\/~`]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now(),
       status: JobStatus.PUBLISHED,
       company: profile.company,
     });

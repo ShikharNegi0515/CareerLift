@@ -65,9 +65,32 @@ export function useParams<T extends Record<string, string>>(): T {
   // haven't received them as props, we parse the URL as a best-effort fallback.
   if (typeof window !== 'undefined') {
     const segments = window.location.pathname.split('/').filter(Boolean);
-    // Heuristic: last segment is usually the slug/id param
     const last = segments[segments.length - 1] ?? '';
     const secondLast = segments[segments.length - 2] ?? '';
+
+    // If on a static route like /employer/applicants or /jobs, "applicants" / "jobs" is NOT an id or slug
+    const knownStaticSegments = new Set([
+      'applicants', 'company', 'dashboard', 'jobs', 'profile', 'settings',
+      'messages', 'recommendations', 'resumes', 'saved-jobs', 'saved',
+      'applications', 'users', 'categories', 'blog', 'support', 'newsletter',
+      'recruiter-invites', 'onboarding', 'new', 'edit'
+    ]);
+
+    // For URLs like /employer/jobs/:id/applicants -> id is secondLast
+    if (last === 'applicants' && secondLast && !knownStaticSegments.has(secondLast)) {
+      return { id: secondLast, slug: secondLast, jobId: secondLast } as unknown as T;
+    }
+
+    // For URLs like /jobs/:id/edit -> id is secondLast
+    if (last === 'edit' && secondLast && !knownStaticSegments.has(secondLast)) {
+      return { id: secondLast, slug: secondLast, jobId: secondLast } as unknown as T;
+    }
+
+    // If the last segment is a known static page name, it is NOT a dynamic id or slug
+    if (knownStaticSegments.has(last)) {
+      return {} as T;
+    }
+
     return { slug: last, id: last, [secondLast]: last } as unknown as T;
   }
   return {} as T;

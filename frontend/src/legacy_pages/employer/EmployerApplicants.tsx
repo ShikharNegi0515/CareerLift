@@ -52,6 +52,31 @@ const statusColors: Record<string, { bg: string; text: string }> = {
   hired: { bg: '#cff4fc', text: '#055160' },
 };
 
+// Kanban pipeline stages in strict sequential forward order (like Jira workflow)
+// applied (TO DO) -> under_review (IN REVIEW) -> shortlisted (SHORTLISTED) -> hired (OFFER/HIRED)
+// rejected (ARCHIVED) is a terminal/reject state that can be reached from any active stage, but once rejected or hired cannot go backwards.
+const STAGE_ORDER: Record<ApplicationStatus, number> = {
+  [ApplicationStatus.APPLIED]: 0,
+  [ApplicationStatus.UNDER_REVIEW]: 1,
+  [ApplicationStatus.SHORTLISTED]: 2,
+  [ApplicationStatus.HIRED]: 3,
+  [ApplicationStatus.REJECTED]: 4,
+};
+
+const canTransition = (current: ApplicationStatus, next: ApplicationStatus): boolean => {
+  if (current === next) return true;
+  // Terminal states cannot transition to anything
+  if (current === ApplicationStatus.HIRED || current === ApplicationStatus.REJECTED) {
+    return false;
+  }
+  // Any active stage can be rejected/archived
+  if (next === ApplicationStatus.REJECTED) {
+    return true;
+  }
+  // Otherwise, can only advance forward in the workflow, no going backwards
+  return STAGE_ORDER[next] > STAGE_ORDER[current];
+};
+
 export default function EmployerApplicants() {
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
@@ -119,7 +144,19 @@ export default function EmployerApplicants() {
     fetchData();
   }, [id]);
 
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+
   const updateStatus = async (applicationId: string, newStatus: ApplicationStatus) => {
+    const targetApp = applicants.find((a) => a.id === applicationId);
+    if (!targetApp) return;
+
+    if (!canTransition(targetApp.status, newStatus)) {
+      const msg = `Workflow rule: Candidates cannot be moved backwards from "${statusLabels[targetApp.status]}" to "${statusLabels[newStatus]}". In Jira workflow, stages only progress forward.`;
+      setStatusNotice(msg);
+      setTimeout(() => setStatusNotice(null), 5000);
+      return;
+    }
+
     try {
       await api.put(`/applications/${applicationId}/status`, { status: newStatus });
       setApplicants((prev) =>
@@ -151,7 +188,7 @@ export default function EmployerApplicants() {
       `"${a.applicant?.email || ''}"`,
       `"${a.job?.title || job?.title || ''}"`,
       `"${statusLabels[a.status] || a.status}"`,
-      `"${formatDate(a.createdAt)}"`,
+      `"${formatAppDate(a.createdAt)}"`,
       `"${a.applicant?.seekerProfile?.phone || ''}"`,
       `"${a.resume ? 'Yes' : 'No'}"`,
     ]);
@@ -176,13 +213,19 @@ export default function EmployerApplicants() {
     return true;
   });
 
-  const getInitials = (first = '', last = '') => {
-    return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase() || 'U';
+  const getInitials = (first?: string | null, last?: string | null) => {
+    const f = (first || '').trim().charAt(0);
+    const l = (last || '').trim().charAt(0);
+    return (f + l).toUpperCase() || 'U';
   };
 
-  const formatDate = (dateStr: string) => {
+  const formatAppDate = (dateStr: string) => {
     if (!dateStr) return '';
-    return formatDate(dateStr);
+    try {
+      return formatDate(dateStr);
+    } catch {
+      return dateStr;
+    }
   };
 
   if (loading) {
@@ -359,6 +402,22 @@ export default function EmployerApplicants() {
           </div>
         </div>
 
+        {/* Status Notice / Jira Workflow rule toast */}
+        {statusNotice && (
+          <div className="mb-4 p-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl text-xs flex items-center justify-between shadow-sm animate-fadeIn">
+            <div className="flex items-center gap-2">
+              <AlertCircle size={16} className="text-amber-600 shrink-0" />
+              <span>{statusNotice}</span>
+            </div>
+            <button
+              onClick={() => setStatusNotice(null)}
+              className="text-amber-600 hover:text-amber-900 p-1"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
+
         {/* View content: Board or List */}
         {viewMode === 'kanban' ? (
           /* ──────── Jira-Style Kanban Pipeline Board ──────── */
@@ -371,6 +430,8 @@ export default function EmployerApplicants() {
               { key: ApplicationStatus.REJECTED, label: 'ARCHIVED', tag: 'ARC', badgeBg: 'bg-rose-100 text-rose-800', headerBorder: 'border-rose-400' },
             ].map((col) => {
               const colApps = filtered.filter((a) => a.status === col.key);
+              const draggedApp = draggedAppId ? applicants.find((a) => a.id === draggedAppId) : null;
+              const isDropAllowed = !draggedApp || canTransition(draggedApp.status, col.key);
               const isOver = dragOverColumn === col.key;
 
               return (
@@ -378,7 +439,9 @@ export default function EmployerApplicants() {
                   key={col.key}
                   onDragOver={(e) => {
                     e.preventDefault();
-                    if (dragOverColumn !== col.key) setDragOverColumn(col.key);
+                    if (isDropAllowed && dragOverColumn !== col.key) {
+                      setDragOverColumn(col.key);
+                    }
                   }}
                   onDragLeave={() => {
                     if (dragOverColumn === col.key) setDragOverColumn(null);
@@ -391,8 +454,12 @@ export default function EmployerApplicants() {
                       setDraggedAppId(null);
                     }
                   }}
-                  className={`flex flex-col rounded-xl bg-slate-200/50 p-2.5 transition-all border ${
-                    isOver ? 'border-dashed border-blue-500 bg-blue-50/70 shadow-sm' : 'border-slate-300/40'
+                  className={`flex flex-col rounded-xl p-2.5 transition-all border ${
+                    isOver
+                      ? 'border-dashed border-blue-500 bg-blue-50/70 shadow-sm'
+                      : draggedApp && !isDropAllowed
+                      ? 'bg-slate-100/40 border-slate-200/40 opacity-50 cursor-not-allowed'
+                      : 'bg-slate-200/50 border-slate-300/40'
                   }`}
                 >
                   {/* Jira Column header */}
@@ -416,21 +483,25 @@ export default function EmployerApplicants() {
                       </div>
                     ) : (
                       colApps.map((a, idx) => {
-                        const fullName = `${a.applicant?.firstName || ''} ${a.applicant?.lastName || ''}`.trim() || 'Candidate';
+                        const rawName = `${a.applicant?.firstName || ''} ${a.applicant?.lastName || ''}`.trim();
+                        const fullName = rawName || (a.applicant?.email ? a.applicant.email.split('@')[0] : 'Applicant');
                         const isRated = ratedIds.has(a.id);
                         const isBeingDragged = draggedAppId === a.id;
                         const ticketKey = `${col.tag}-${a.id.slice(0, 4).toUpperCase()}`;
+                        const isTerminal = a.status === ApplicationStatus.HIRED || a.status === ApplicationStatus.REJECTED;
 
                         return (
                           <div
                             key={a.id}
-                            draggable
-                            onDragStart={() => setDraggedAppId(a.id)}
+                            draggable={!isTerminal}
+                            onDragStart={() => !isTerminal && setDraggedAppId(a.id)}
                             onDragEnd={() => {
                               setDraggedAppId(null);
                               setDragOverColumn(null);
                             }}
-                            className={`group bg-white rounded-lg p-3 border border-slate-200/80 shadow-[0_1px_2px_rgba(9,30,66,0.1)] hover:border-blue-400 hover:shadow-[0_4px_8px_-2px_rgba(9,30,66,0.15)] transition-all cursor-grab active:cursor-grabbing ${
+                            className={`group bg-white rounded-lg p-3 border border-slate-200/80 shadow-[0_1px_2px_rgba(9,30,66,0.1)] hover:border-blue-400 hover:shadow-[0_4px_8px_-2px_rgba(9,30,66,0.15)] transition-all ${
+                              isTerminal ? 'cursor-default opacity-90' : 'cursor-grab active:cursor-grabbing'
+                            } ${
                               isBeingDragged ? 'opacity-40 scale-95' : 'opacity-100'
                             }`}
                           >
@@ -489,7 +560,7 @@ export default function EmployerApplicants() {
                                 ) : (
                                   <span className="text-[10px] text-slate-400">No CV</span>
                                 )}
-                                <span>{formatDate(a.createdAt)}</span>
+                                <span>{formatAppDate(a.createdAt)}</span>
                               </div>
 
                               <div className="flex items-center gap-1.5">
@@ -527,7 +598,8 @@ export default function EmployerApplicants() {
           /* ──────── Classic List View ──────── */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {filtered.map((a) => {
-              const fullName = `${a.applicant?.firstName || ''} ${a.applicant?.lastName || ''}`.trim() || 'Candidate';
+              const rawName = `${a.applicant?.firstName || ''} ${a.applicant?.lastName || ''}`.trim();
+              const fullName = rawName || (a.applicant?.email ? a.applicant.email.split('@')[0] : 'Applicant');
               const isRated = ratedIds.has(a.id);
               const colorInfo = statusColors[a.status] || { bg: '#e9ecef', text: '#6c757d' };
 
@@ -597,7 +669,7 @@ export default function EmployerApplicants() {
                         <Mail size={13} /> {a.applicant?.email}
                       </span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <Clock size={13} /> Applied {formatDate(a.createdAt)}
+                        <Clock size={13} /> Applied {formatAppDate(a.createdAt)}
                       </span>
                     </div>
                   </div>
@@ -608,13 +680,18 @@ export default function EmployerApplicants() {
                       className="form-control"
                       style={{ width: 140, padding: '0.4rem 0.5rem', fontSize: '0.8125rem' }}
                       value={a.status}
+                      disabled={a.status === ApplicationStatus.HIRED || a.status === ApplicationStatus.REJECTED}
                       onChange={(e) => updateStatus(a.id, e.target.value as ApplicationStatus)}
                     >
-                      {Object.entries(statusLabels).map(([key, label]) => (
-                        <option key={key} value={key}>
-                          {label}
-                        </option>
-                      ))}
+                      {Object.entries(statusLabels).map(([key, label]) => {
+                        const targetStatus = key as ApplicationStatus;
+                        const isAllowed = canTransition(a.status, targetStatus);
+                        return (
+                          <option key={key} value={key} disabled={!isAllowed && a.status !== targetStatus}>
+                            {label} {!isAllowed && a.status !== targetStatus ? '(Locked)' : ''}
+                          </option>
+                        );
+                      })}
                     </select>
 
                     {/* View Details / Cover Letter */}
@@ -708,7 +785,7 @@ export default function EmployerApplicants() {
                 </div>
                 <div>
                   <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                    {selectedApplicant.applicant?.firstName} {selectedApplicant.applicant?.lastName}
+                    {(`${selectedApplicant.applicant?.firstName || ''} ${selectedApplicant.applicant?.lastName || ''}`).trim() || selectedApplicant.applicant?.email || 'Candidate'}
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">{selectedApplicant.applicant?.email}</p>
                 </div>
@@ -720,15 +797,20 @@ export default function EmployerApplicants() {
                   <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status</span>
                   <div className="mt-1">
                     <select
-                      className="w-full text-xs font-bold rounded-lg border border-slate-200 bg-white py-1 px-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full text-xs font-bold rounded-lg border border-slate-200 bg-white py-1 px-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:text-slate-400"
                       value={selectedApplicant.status}
+                      disabled={selectedApplicant.status === ApplicationStatus.HIRED || selectedApplicant.status === ApplicationStatus.REJECTED}
                       onChange={(e) => updateStatus(selectedApplicant.id, e.target.value as ApplicationStatus)}
                     >
-                      {Object.entries(statusLabels).map(([key, label]) => (
-                        <option key={key} value={key}>
-                          {label}
-                        </option>
-                      ))}
+                      {Object.entries(statusLabels).map(([key, label]) => {
+                        const targetStatus = key as ApplicationStatus;
+                        const isAllowed = canTransition(selectedApplicant.status, targetStatus);
+                        return (
+                          <option key={key} value={key} disabled={!isAllowed && selectedApplicant.status !== targetStatus}>
+                            {label} {!isAllowed && selectedApplicant.status !== targetStatus ? '(Locked)' : ''}
+                          </option>
+                        );
+                      })}
                     </select>
                   </div>
                 </div>
@@ -743,7 +825,7 @@ export default function EmployerApplicants() {
                 <div>
                   <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Submitted</span>
                   <p className="text-xs font-semibold text-slate-900 mt-1.5">
-                    {formatDate(selectedApplicant.createdAt)}
+                    {formatAppDate(selectedApplicant.createdAt)}
                   </p>
                 </div>
 
