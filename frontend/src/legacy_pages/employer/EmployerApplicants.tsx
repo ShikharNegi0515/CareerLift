@@ -97,7 +97,9 @@ export default function EmployerApplicants() {
 
   const getResumeUrl = (url?: string) => {
     if (!url) return '';
-    return url.startsWith('http') ? url : `http://localhost:3000${url}`;
+    if (url.startsWith('http')) return url;
+    const backendOrigin = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/api\/?$/, '');
+    return `${backendOrigin}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
   const openConversation = async (applicationId: string) => {

@@ -347,7 +347,7 @@ export default function AdminNewsletter() {
             </div>
 
             <a
-              href={`http://localhost:3000/api/newsletter/preview?template=${selectedPreview}`}
+              href={`${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/$/, '')}/newsletter/preview?template=${selectedPreview}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors"
@@ -376,7 +376,7 @@ export default function AdminNewsletter() {
               {/* Iframe */}
               <iframe
                 title="Email Preview"
-                src={`http://localhost:3000/api/newsletter/preview?template=${selectedPreview}`}
+                src={`${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/$/, '')}/newsletter/preview?template=${selectedPreview}`}
                 className="w-full h-[780px] border-none bg-[#0b1120]"
               />
             </div>

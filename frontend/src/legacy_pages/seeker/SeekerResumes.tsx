@@ -20,6 +20,13 @@ export default function SeekerResumes() {
   const [uploadSuccess, setUploadSuccess] = useState<{ count: number; skills: string[] } | null>(null);
   const [previewResume, setPreviewResume] = useState<Resume | null>(null);
 
+  const getFullResumeUrl = (url?: string) => {
+    if (!url) return '';
+    if (url.startsWith('http')) return url;
+    const backendOrigin = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/api\/?$/, '');
+    return `${backendOrigin}${url.startsWith('/') ? '' : '/'}${url}`;
+  };
+
   useEffect(() => {
     fetchResumes();
   }, []);
@@ -137,9 +144,7 @@ export default function SeekerResumes() {
       link.download = resume.fileName;
       link.click();
     } else {
-      const fullUrl = resume.fileUrl.startsWith('http')
-        ? resume.fileUrl
-        : `http://localhost:3000${resume.fileUrl}`;
+      const fullUrl = getFullResumeUrl(resume.fileUrl);
       const link = document.createElement('a');
       link.href = fullUrl;
       link.setAttribute('download', resume.fileName);
@@ -353,7 +358,7 @@ export default function SeekerResumes() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <a
-                  href={previewResume.fileUrl.startsWith('http') ? previewResume.fileUrl : `http://localhost:3000${previewResume.fileUrl}`}
+                  href={getFullResumeUrl(previewResume.fileUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-outline-primary btn-sm"
@@ -397,7 +402,7 @@ export default function SeekerResumes() {
             {/* Full Document View */}
             <div style={{ flex: 1, position: 'relative', background: '#525659' }}>
               <iframe
-                src={previewResume.fileUrl.startsWith('http') ? previewResume.fileUrl : `http://localhost:3000${previewResume.fileUrl}`}
+                src={getFullResumeUrl(previewResume.fileUrl)}
                 title={`Preview ${previewResume.fileName}`}
                 style={{ width: '100%', height: '100%', border: 'none' }}
               />
