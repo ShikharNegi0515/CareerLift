@@ -232,7 +232,7 @@ const COMPANIES_ROW_2: CompanyLogo[] = [
 
 export const SocialProofAndStatsSection: React.FC = () => {
   return (
-    <section className="relative bg-white border-y border-slate-200/80 py-16 overflow-hidden">
+    <section className="relative bg-white py-16 overflow-hidden">
       {/* Subtle background ambient mesh */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[350px] bg-gradient-to-r from-teal-500/5 via-cyan-500/5 to-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
 
