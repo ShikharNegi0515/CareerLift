@@ -6,7 +6,7 @@ import {
   Search, MapPin, Briefcase, Building2, ChevronLeft, ChevronRight,
   SlidersHorizontal, Clock, DollarSign, Bookmark, Sparkles, Zap, Flame, X,
   CheckCircle, AlertCircle, Loader2, FileText, Upload, LayoutGrid, List,
-  ShieldCheck, ArrowUpRight
+  ShieldCheck, ArrowUpRight, Star, ArrowRight, Check
 } from 'lucide-react';
 import type { Resume } from '@/types';
 import api from '../../api/client';
@@ -73,6 +73,18 @@ export default function JobsPage() {
   const [uploadingResume, setUploadingResume] = useState(false);
   const [appliedJobIds, setAppliedJobIds] = useState<Set<string>>(new Set());
 
+  // Guest Apply & Nudge Modal states
+  const [showNudgeModal, setShowNudgeModal] = useState(false);
+  const [showGuestModal, setShowGuestModal] = useState(false);
+  const [guestName, setGuestName] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const [guestCoverLetter, setGuestCoverLetter] = useState('');
+  const [guestFile, setGuestFile] = useState<File | null>(null);
+  const [submittingGuest, setSubmittingGuest] = useState(false);
+  const [guestError, setGuestError] = useState<string | null>(null);
+  const [guestSuccess, setGuestSuccess] = useState(false);
+
   // Load user applications
   useEffect(() => {
     if (!isAuthenticated || user?.role !== 'job_seeker') return;
@@ -82,7 +94,7 @@ export default function JobsPage() {
           setAppliedJobIds(new Set(res.data.map((a: any) => a.job?.id).filter(Boolean)));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [isAuthenticated, user]);
 
   const handleOpenApply = async (jobToApply: any) => {
@@ -163,6 +175,50 @@ export default function JobsPage() {
     }
   };
 
+  const handleSubmitGuestApplication = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!selectedJob) return;
+    if (!guestName.trim()) {
+      setGuestError('Please enter your full name.');
+      return;
+    }
+    if (!guestEmail.trim() || !guestEmail.includes('@')) {
+      setGuestError('Please enter a valid email address.');
+      return;
+    }
+    if (!guestFile) {
+      setGuestError('Please attach your resume file (PDF or DOCX).');
+      return;
+    }
+
+    setSubmittingGuest(true);
+    setGuestError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('fullName', guestName.trim());
+      formData.append('email', guestEmail.trim());
+      if (guestPhone.trim()) formData.append('phone', guestPhone.trim());
+      if (guestCoverLetter.trim()) formData.append('coverLetter', guestCoverLetter.trim());
+      formData.append('file', guestFile);
+
+      await api.post(`/applications/guest-apply/${selectedJob.id}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      setAppliedJobIds(prev => new Set(prev).add(selectedJob.id));
+      setGuestSuccess(true);
+      setTimeout(() => {
+        setShowGuestModal(false);
+      }, 2400);
+    } catch (err: any) {
+      const message = err.response?.data?.message || 'Failed to submit application. Please try again.';
+      setGuestError(message);
+    } finally {
+      setSubmittingGuest(false);
+    }
+  };
+
   const fetchJobs = useCallback(() => {
     setLoading(true);
     const params: any = {};
@@ -187,7 +243,7 @@ export default function JobsPage() {
       })
       .catch(console.error)
       .finally(() => setLoading(false));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyword, location, experienceText]);
 
   useEffect(() => {
@@ -203,7 +259,7 @@ export default function JobsPage() {
           setSavedIds(new Set(res.data.map((s: any) => s.job?.id).filter(Boolean)));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [isAuthenticated, user]);
 
   const handleToggleSave = async (e: React.MouseEvent, jobId: string) => {
@@ -372,11 +428,10 @@ export default function JobsPage() {
                     setQuickFilter(isActive ? null : chip.key);
                     setPage(1);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
-                    isActive
-                      ? 'bg-[#00a7b5] text-white shadow-md shadow-teal-500/20'
-                      : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700/60'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${isActive
+                    ? 'bg-[#00a7b5] text-white shadow-md shadow-teal-500/20'
+                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700/60'
+                    }`}
                 >
                   <Icon size={12} className={isActive ? 'text-white' : 'text-slate-400'} />
                   <span>{chip.label}</span>
@@ -392,7 +447,7 @@ export default function JobsPage() {
       <section className="py-8 bg-slate-50 min-h-screen">
         <div className="container max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
+
             {/* Left Filter Sidebar (3 cols) */}
             <aside className="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs sticky top-24">
               <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
@@ -525,27 +580,25 @@ export default function JobsPage() {
                 <span className="text-xs font-bold text-slate-500">
                   Showing <strong className="text-slate-900">{filtered.length}</strong> matching roles
                 </span>
-                
+
                 {/* View Mode Toggle: Split vs. Dense Table */}
                 <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 gap-1 shadow-2xs">
                   <button
                     onClick={() => setViewMode('split')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                      viewMode === 'split'
-                        ? 'bg-teal-50 text-teal-800 shadow-2xs font-extrabold'
-                        : 'text-slate-500 hover:text-slate-900'
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${viewMode === 'split'
+                      ? 'bg-teal-50 text-teal-800 shadow-2xs font-extrabold'
+                      : 'text-slate-500 hover:text-slate-900'
+                      }`}
                   >
                     <LayoutGrid size={13} />
                     <span>Split View</span>
                   </button>
                   <button
                     onClick={() => setViewMode('dense')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                      viewMode === 'dense'
-                        ? 'bg-[#00a7b5] text-white shadow-2xs font-extrabold'
-                        : 'text-slate-500 hover:text-slate-900'
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${viewMode === 'dense'
+                      ? 'bg-[#00a7b5] text-white shadow-2xs font-extrabold'
+                      : 'text-slate-500 hover:text-slate-900'
+                      }`}
                   >
                     <List size={13} />
                     <span>Dense Table (Otta / Levels)</span>
@@ -653,10 +706,17 @@ export default function JobsPage() {
                             </span>
                           ) : (
                             <button
-                              onClick={() => handleOpenApply(job)}
-                              className="px-4 py-2 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-xs transition-all shadow-sm shadow-teal-500/20"
+                              onClick={() => {
+                                if (isAuthenticated) {
+                                  handleOpenApply(job);
+                                } else {
+                                  setSelectedJob(job);
+                                  setShowNudgeModal(true);
+                                }
+                              }}
+                              className="px-4 py-2 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-xs transition-all shadow-sm shadow-teal-500/20 cursor-pointer"
                             >
-                              1-Click Apply
+                              Apply
                             </button>
                           )}
                         </div>
@@ -673,11 +733,10 @@ export default function JobsPage() {
                     <div
                       key={job.id}
                       onClick={() => setSelectedJob(job)}
-                      className={`job-card-lift bg-white rounded-2xl p-4 md:p-5 border cursor-pointer relative transition-all duration-150 ${
-                        isSelected
-                          ? 'border-[#00a7b5] shadow-lg shadow-teal-500/10 ring-2 ring-[#00a7b5]/20 -translate-y-0.5'
-                          : 'border-slate-200/90 hover:border-slate-300 hover:shadow-xs'
-                      }`}
+                      className={`job-card-lift bg-white rounded-2xl p-4 md:p-5 border cursor-pointer relative transition-all duration-150 ${isSelected
+                        ? 'border-[#00a7b5] shadow-lg shadow-teal-500/10 ring-2 ring-[#00a7b5]/20 -translate-y-0.5'
+                        : 'border-slate-200/90 hover:border-slate-300 hover:shadow-xs'
+                        }`}
                     >
                       {job.isFeatured && (
                         <span className="absolute top-4 right-4 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -759,11 +818,10 @@ export default function JobsPage() {
                     <button
                       key={p}
                       onClick={() => setPage(p)}
-                      className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
-                        p === page
-                          ? 'bg-[#00a7b5] text-white shadow-sm shadow-teal-500/20'
-                          : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-                      }`}
+                      className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${p === page
+                        ? 'bg-[#00a7b5] text-white shadow-sm shadow-teal-500/20'
+                        : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
                     >
                       {p}
                     </button>
@@ -782,112 +840,154 @@ export default function JobsPage() {
             {/* Right: Sticky LinkedIn-Style Live Detail Pane (4 cols) - visible in split viewMode */}
             {viewMode === 'split' && (
               <div className="hidden lg:block lg:col-span-4 sticky top-24">
-              {selectedJob ? (
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm max-h-[82vh] overflow-y-auto">
-                  {/* Top company & job header */}
-                  <div className="flex items-start justify-between gap-3 pb-5 border-b border-slate-100">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-base flex items-center justify-center shadow-md shadow-teal-500/20 flex-shrink-0">
-                        {selectedJob.companyInitial}
+                {selectedJob ? (
+                  <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm max-h-[82vh] overflow-y-auto">
+                    {/* Top company & job header */}
+                    <div className="flex items-start justify-between gap-3 pb-5 border-b border-slate-100">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-base flex items-center justify-center shadow-md shadow-teal-500/20 flex-shrink-0">
+                          {selectedJob.companyInitial}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">{selectedJob.companyName}</p>
+                          <h2 className="text-base font-extrabold text-slate-900 leading-tight mt-0.5">{selectedJob.title}</h2>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">{selectedJob.companyName}</p>
-                        <h2 className="text-base font-extrabold text-slate-900 leading-tight mt-0.5">{selectedJob.title}</h2>
+                    </div>
+
+                    {/* Metadata Chips */}
+                    <div className="grid grid-cols-2 gap-2 my-4">
+                      <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Compensation</span>
+                        <span className="text-xs font-bold text-slate-800 font-mono mt-0.5 block">
+                          {selectedJob.salaryFormatted || (selectedJob.salaryMin > 0 ? `$${(selectedJob.salaryMin / 1000).toFixed(0)}k–$${(selectedJob.salaryMax / 1000).toFixed(0)}k /yr` : 'Competitive')}
+                        </span>
+                      </div>
+                      <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Workplace</span>
+                        <span className="text-xs font-bold text-slate-800 mt-0.5 block">
+                          {selectedJob.workModeLabel} ({selectedJob.location})
+                        </span>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Metadata Chips */}
-                  <div className="grid grid-cols-2 gap-2 my-4">
-                    <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Compensation</span>
-                      <span className="text-xs font-bold text-slate-800 font-mono mt-0.5 block">
-                        {selectedJob.salaryFormatted || (selectedJob.salaryMin > 0 ? `$${(selectedJob.salaryMin / 1000).toFixed(0)}k–$${(selectedJob.salaryMax / 1000).toFixed(0)}k /yr` : 'Competitive')}
-                      </span>
-                    </div>
-                    <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Workplace</span>
-                      <span className="text-xs font-bold text-slate-800 mt-0.5 block">
-                        {selectedJob.workModeLabel} ({selectedJob.location})
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* CTA Buttons */}
-                  <div className="flex items-center gap-2 mb-5">
-                    {appliedJobIds.has(selectedJob.id) ? (
-                      <span className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-xs font-bold flex items-center justify-center gap-1.5">
-                        <CheckCircle size={15} className="text-emerald-600" /> Applied!
-                      </span>
-                    ) : (
-                      <button
-                        onClick={() => handleOpenApply(selectedJob)}
-                        className="flex-1 py-2.5 px-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-extrabold shadow-md shadow-teal-500/20 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.98]"
-                      >
-                        <Zap size={14} /> Easy Apply
-                      </button>
-                    )}
-                    <Link
-                      to={`/jobs/${selectedJob.id}`}
-                      className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors"
-                      title="View Full Spec Page"
-                    >
-                      <ChevronRight size={16} />
-                    </Link>
-                    {isAuthenticated && user?.role === 'job_seeker' && (
-                      <button
-                        onClick={(e) => handleToggleSave(e, selectedJob.id)}
-                        className={`p-2.5 rounded-xl border transition-colors ${
-                          savedIds.has(selectedJob.id)
-                            ? 'bg-teal-50 border-teal-300 text-teal-800'
-                            : 'border-slate-200 text-slate-500 hover:bg-slate-50'
-                        }`}
-                        title={savedIds.has(selectedJob.id) ? 'Unsave' : 'Save for later'}
-                      >
-                        <Bookmark size={16} fill={savedIds.has(selectedJob.id) ? '#00a7b5' : 'none'} className={savedIds.has(selectedJob.id) ? 'text-teal-600' : ''} />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Skills Snapshot */}
-                  {Array.isArray(selectedJob.skills) && selectedJob.skills.length > 0 && (
+                    {/* CTA Buttons */}
                     <div className="mb-5">
-                      <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Required Skills</h4>
-                      <div className="flex flex-wrap gap-1.5">
-                        {selectedJob.skills.slice(0, 6).map((sk: string) => (
-                          <span key={sk} className="px-2.5 py-1 rounded-lg bg-teal-50/70 text-teal-900 text-[11px] font-semibold border border-teal-200/50">
-                            {sk}
+                      {appliedJobIds.has(selectedJob.id) ? (
+                        <div className="flex items-center gap-2">
+                          <span className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-xs font-bold flex items-center justify-center gap-1.5">
+                            <CheckCircle size={15} className="text-emerald-600" /> Applied!
                           </span>
-                        ))}
-                      </div>
+                          <Link
+                            to={`/jobs/${selectedJob.id}`}
+                            className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors"
+                            title="View Full Spec Page"
+                          >
+                            <ChevronRight size={16} />
+                          </Link>
+                        </div>
+                      ) : isAuthenticated ? (
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => handleOpenApply(selectedJob)}
+                            className="flex-1 py-2.5 px-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-extrabold shadow-md shadow-teal-500/20 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
+                          >
+                            <Zap size={14} /> 1-Click Profile Apply
+                          </button>
+                          <Link
+                            to={`/jobs/${selectedJob.id}`}
+                            className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors"
+                            title="View Full Spec Page"
+                          >
+                            <ChevronRight size={16} />
+                          </Link>
+                          {user?.role === 'job_seeker' && (
+                            <button
+                              onClick={(e) => handleToggleSave(e, selectedJob.id)}
+                              className={`p-2.5 rounded-xl border transition-colors ${savedIds.has(selectedJob.id)
+                                ? 'bg-teal-50 border-teal-300 text-teal-800'
+                                : 'border-slate-200 text-slate-500 hover:bg-slate-50'
+                                }`}
+                              title={savedIds.has(selectedJob.id) ? 'Unsave' : 'Save for later'}
+                            >
+                              <Bookmark size={16} fill={savedIds.has(selectedJob.id) ? '#00a7b5' : 'none'} className={savedIds.has(selectedJob.id) ? 'text-teal-600' : ''} />
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {/* Option 1: Apply without Login */}
+                          <button
+                            onClick={() => {
+                              setSelectedJob(selectedJob);
+                              setShowNudgeModal(true);
+                            }}
+                            className="w-full py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer border border-slate-700/80"
+                          >
+                            <Zap size={14} className="text-amber-400 fill-amber-400" />
+                            <span>Apply without Login</span>
+                          </button>
+
+                          {/* Option 2: Login & Apply */}
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
+                              className="flex-1 py-2.5 px-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-extrabold shadow-md shadow-teal-500/20 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
+                            >
+                              <ShieldCheck size={14} />
+                              <span>Login & Apply</span>
+                            </button>
+                            <Link
+                              to={`/jobs/${selectedJob.id}`}
+                              className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors"
+                              title="View Full Spec Page"
+                            >
+                              <ChevronRight size={16} />
+                            </Link>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  )}
 
-                  {/* Job Overview Excerpt */}
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Role Overview</h4>
-                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-6 whitespace-pre-line">
-                      {selectedJob.description || 'Join our high performing team to drive impactful digital solutions. We offer competitive packages, flexible work environments, and career advancement.'}
-                    </p>
-                  </div>
+                    {/* Skills Snapshot */}
+                    {Array.isArray(selectedJob.skills) && selectedJob.skills.length > 0 && (
+                      <div className="mb-5">
+                        <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Required Skills</h4>
+                        <div className="flex flex-wrap gap-1.5">
+                          {selectedJob.skills.slice(0, 6).map((sk: string) => (
+                            <span key={sk} className="px-2.5 py-1 rounded-lg bg-teal-50/70 text-teal-900 text-[11px] font-semibold border border-teal-200/50">
+                              {sk}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-                  {/* View Full Page Link */}
-                  <div className="mt-5 pt-4 border-t border-slate-100 text-center">
-                    <Link
-                      to={`/jobs/${selectedJob.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#00a7b5] hover:text-[#008b97] transition-colors"
-                    >
-                      Open comprehensive job page <ChevronRight size={13} />
-                    </Link>
+                    {/* Job Overview Excerpt */}
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Role Overview</h4>
+                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-6 whitespace-pre-line">
+                        {selectedJob.description || 'Join our high performing team to drive impactful digital solutions. We offer competitive packages, flexible work environments, and career advancement.'}
+                      </p>
+                    </div>
+
+                    {/* View Full Page Link */}
+                    <div className="mt-5 pt-4 border-t border-slate-100 text-center">
+                      <Link
+                        to={`/jobs/${selectedJob.id}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#00a7b5] hover:text-[#008b97] transition-colors"
+                      >
+                        Open comprehensive job page <ChevronRight size={13} />
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-400">
-                  <Briefcase size={36} className="mx-auto mb-2 text-slate-300" />
-                  <p className="text-xs font-medium">Select a job from the list to preview details here.</p>
-                </div>
-              )}
-            </div>
+                ) : (
+                  <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-400">
+                    <Briefcase size={36} className="mx-auto mb-2 text-slate-300" />
+                    <p className="text-xs font-medium">Select a job from the list to preview details here.</p>
+                  </div>
+                )}
+              </div>
             )}
 
           </div>
@@ -960,11 +1060,10 @@ export default function JobsPage() {
                       {resumes.map((r) => (
                         <label
                           key={r.id}
-                          className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer text-xs transition-all ${
-                            selectedResumeId === r.id
-                              ? 'border-[#00a7b5] bg-teal-50/50 text-teal-900 font-bold'
-                              : 'border-slate-200 hover:bg-slate-50 text-slate-700'
-                          }`}
+                          className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer text-xs transition-all ${selectedResumeId === r.id
+                            ? 'border-[#00a7b5] bg-teal-50/50 text-teal-900 font-bold'
+                            : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                            }`}
                         >
                           <div className="flex items-center gap-2.5">
                             <input
@@ -1028,6 +1127,286 @@ export default function JobsPage() {
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Nudge Interstitial Modal */}
+      {showNudgeModal && selectedJob && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden">
+            {/* Top Accent Gradient Header */}
+            <div className="bg-gradient-to-r from-teal-700 via-teal-800 to-slate-900 p-6 text-white relative">
+              <button
+                type="button"
+                onClick={() => setShowNudgeModal(false)}
+                className="absolute top-4 right-4 text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+              >
+                <X size={18} />
+              </button>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider mb-2.5 backdrop-blur-xs border border-white/20">
+                <Star size={12} className="fill-amber-300 text-amber-300" />
+                Hiring Preference Tip
+              </div>
+              <h3 className="text-lg font-black text-white leading-tight">
+                Stand Out to the Hiring Team
+              </h3>
+              <p className="text-xs text-teal-100/90 mt-1 leading-relaxed">
+                Verified applicants receive up to <span className="font-extrabold text-white underline decoration-amber-400">3x more recruiter responses</span> compared to guest submissions.
+              </p>
+            </div>
+
+            {/* Benefits Body */}
+            <div className="p-6">
+              <div className="space-y-3 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                <div className="flex items-start gap-2.5">
+                  <div className="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <Check size={12} strokeWidth={3} />
+                  </div>
+                  <div className="text-xs text-slate-700">
+                    <span className="font-bold text-slate-900">Verified Candidate Badge:</span> Your profile is prioritized at the top of the recruiter's review pipeline.
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <div className="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <Check size={12} strokeWidth={3} />
+                  </div>
+                  <div className="text-xs text-slate-700">
+                    <span className="font-bold text-slate-900">Real-Time Application Tracking:</span> Get alerted the instant your resume is opened, shortlisted, or reviewed.
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <div className="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <Check size={12} strokeWidth={3} />
+                  </div>
+                  <div className="text-xs text-slate-700">
+                    <span className="font-bold text-slate-900">1-Click Easy Apply:</span> Re-use your profile & resume across all verified tech jobs without re-entering details.
+                  </div>
+                </div>
+              </div>
+
+              {/* Primary Action: Sign In & Apply */}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowNudgeModal(false);
+                  navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
+                }}
+                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white font-extrabold text-sm shadow-md shadow-teal-600/25 transition-all flex items-center justify-center gap-2 group cursor-pointer hover:scale-[1.01] active:scale-[0.99]"
+              >
+                <ShieldCheck size={18} />
+                <span>Sign In & Apply with Priority (Recommended)</span>
+                <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+              </button>
+
+              <div className="relative my-4 text-center">
+                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
+                <span className="relative bg-white px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">or</span>
+              </div>
+
+              {/* Secondary Action: Continue as Guest */}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowNudgeModal(false);
+                  setShowGuestModal(true);
+                }}
+                className="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Zap size={14} className="text-amber-500" />
+                <span>Continue as Guest Applicant</span>
+                <ChevronRight size={13} />
+              </button>
+              <p className="text-[10px] text-center text-slate-400 mt-2">
+                Basic contact details & resume upload without an account
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Guest Apply Modal */}
+      {showGuestModal && selectedJob && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden">
+            {/* Modal Header */}
+            <div className="px-6 py-5 border-b border-slate-100 flex items-start justify-between bg-slate-50/60">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wide inline-flex items-center gap-1">
+                    <Zap size={11} className="fill-amber-600 text-amber-600" /> Quick Apply
+                  </span>
+                  <span className="text-xs text-slate-500">· {selectedJob.companyName}</span>
+                </div>
+                <h3 className="font-extrabold text-base text-slate-900 leading-tight">
+                  Apply for {selectedJob.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGuestModal(false)}
+                disabled={submittingGuest}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="p-6">
+              {guestSuccess ? (
+                <div className="text-center py-8">
+                  <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-200">
+                    <CheckCircle size={36} />
+                  </div>
+                  <h4 className="text-lg font-black text-slate-900 mb-1">Application Submitted!</h4>
+                  <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed mb-4">
+                    Your application and resume have been forwarded directly to the hiring team at <span className="font-bold text-slate-800">{selectedJob.companyName}</span>. A confirmation has been sent to your email.
+                  </p>
+                  <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl text-teal-900 text-xs text-left max-w-sm mx-auto">
+                    <div className="font-bold mb-0.5">Want to track this application?</div>
+                    <div className="text-[11px] text-teal-800">
+                      You can create a free password anytime using <span className="font-semibold">{guestEmail}</span> to view your application status.
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmitGuestApplication} className="space-y-4">
+                  {guestError && (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+                      <AlertCircle size={16} className="text-rose-600 shrink-0" />
+                      <span>{guestError}</span>
+                    </div>
+                  )}
+
+                  {/* Full Name */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Full Name <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={guestName}
+                      onChange={(e) => setGuestName(e.target.value)}
+                      placeholder="e.g. Alex Rivera"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all"
+                    />
+                  </div>
+
+                  {/* Email & Phone Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Email Address <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={guestEmail}
+                        onChange={(e) => setGuestEmail(e.target.value)}
+                        placeholder="alex@example.com"
+                        className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Phone Number <span className="text-slate-400 font-normal">(Optional)</span>
+                      </label>
+                      <input
+                        type="tel"
+                        value={guestPhone}
+                        onChange={(e) => setGuestPhone(e.target.value)}
+                        placeholder="+1 (555) 000-0000"
+                        className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Resume File Upload */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Resume / CV (PDF or DOCX) <span className="text-rose-500">*</span>
+                    </label>
+                    <label
+                      className={`w-full p-4 rounded-xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${guestFile
+                        ? 'bg-teal-50/70 border-teal-400 text-teal-900'
+                        : 'bg-slate-50 border-slate-200 hover:border-teal-400 hover:bg-slate-100/60'
+                        }`}
+                    >
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        className="hidden"
+                        onChange={(e) => {
+                          if (e.target.files?.[0]) {
+                            setGuestFile(e.target.files[0]);
+                            setGuestError(null);
+                          }
+                        }}
+                      />
+                      {guestFile ? (
+                        <div className="flex items-center gap-2.5">
+                          <FileText size={20} className="text-teal-600 shrink-0" />
+                          <div className="text-left min-w-0">
+                            <div className="font-bold text-xs text-slate-900 truncate max-w-[260px]">{guestFile.name}</div>
+                            <div className="text-[11px] text-teal-700">{(guestFile.size / 1024).toFixed(0)} KB · Ready to submit (click to replace)</div>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <Upload size={22} className="text-slate-400 mb-1.5" />
+                          <span className="text-xs font-bold text-slate-700">Click to upload your resume</span>
+                          <span className="text-[10px] text-slate-400 mt-0.5">PDF or DOCX up to 10MB</span>
+                        </>
+                      )}
+                    </label>
+                  </div>
+
+                  {/* Short Note / Cover Letter */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Note to Hiring Manager <span className="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={guestCoverLetter}
+                      onChange={(e) => setGuestCoverLetter(e.target.value)}
+                      placeholder="Highlight your key achievements or why you're a great fit..."
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all resize-y"
+                    />
+                  </div>
+
+                  {/* Modal Footer Buttons */}
+                  <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => setShowGuestModal(false)}
+                      disabled={submittingGuest}
+                      className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submittingGuest}
+                      className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                    >
+                      {submittingGuest ? (
+                        <>
+                          <Loader2 size={14} className="animate-spin" /> Submitting Application...
+                        </>
+                      ) : (
+                        <>
+                          <Zap size={14} className="fill-amber-400 text-amber-400" />
+                          <span>Submit Guest Application</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       )}

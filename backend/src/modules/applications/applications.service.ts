@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
 import { Application, ApplicationStatus } from './application.entity.js';
 import { Job } from '../jobs/job.entity.js';
-import { User } from '../auth/user.entity.js';
+import { User, UserRole } from '../auth/user.entity.js';
 import { Resume } from '../resumes/resume.entity.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { NotificationType } from '../notifications/notification.entity.js';
@@ -94,6 +94,118 @@ export class ApplicationsService {
       }
     } catch (e) {
       console.warn('Failed to dispatch applicant notifications/emails', e);
+    }
+
+    return savedApp;
+  }
+
+  async applyAsGuest(
+    jobId: string,
+    guestData: {
+      fullName: string;
+      email: string;
+      phone?: string;
+      coverLetter?: string;
+      resumeFileName: string;
+      resumeFileUrl: string;
+      resumeFileSize: number;
+    },
+  ): Promise<Application> {
+    const job = await this.jobsRepository.findOne({ 
+      where: { id: jobId },
+      relations: {
+        company: {
+          employerProfiles: {
+            user: true,
+          },
+        },
+      },
+    });
+    if (!job) {
+      throw new NotFoundException('Job not found');
+    }
+
+    const email = guestData.email.toLowerCase().trim();
+    if (!email || !guestData.fullName?.trim()) {
+      throw new BadRequestException('Full name and email are required');
+    }
+
+    // Check if user exists or create guest candidate account
+    let user = await this.usersRepository.findOne({ where: { email } });
+    if (!user) {
+      const parts = guestData.fullName.trim().split(' ');
+      const firstName = parts[0] || 'Guest';
+      const lastName = parts.length > 1 ? `${parts.slice(1).join(' ')} (Guest)` : '(Guest)';
+      user = this.usersRepository.create({
+        email,
+        firstName,
+        lastName,
+        role: UserRole.JOB_SEEKER,
+        isEmailVerified: false,
+      });
+      user = await this.usersRepository.save(user);
+    }
+
+    // Check if already applied
+    const existingApplication = await this.applicationsRepository.findOne({
+      where: { applicant: { id: user.id }, job: { id: jobId } },
+    });
+
+    if (existingApplication) {
+      throw new BadRequestException('An application with this email has already been submitted for this job');
+    }
+
+    // Create Resume record for user
+    const resume = this.resumesRepository.create({
+      fileName: guestData.resumeFileName || 'Resume.pdf',
+      fileUrl: guestData.resumeFileUrl || '',
+      fileSize: guestData.resumeFileSize || 0,
+      user: user,
+      isDefault: true,
+    });
+    const savedResume = await this.resumesRepository.save(resume);
+
+    // Create Application
+    const application = this.applicationsRepository.create({
+      applicant: user,
+      job,
+      coverLetter: guestData.phone ? `[Contact Phone: ${guestData.phone}]\n\n${guestData.coverLetter || ''}` : guestData.coverLetter,
+      resumeId: savedResume.id,
+      status: ApplicationStatus.APPLIED,
+    });
+
+    const savedApp = await this.applicationsRepository.save(application);
+
+    // Dispatch notifications & emails
+    try {
+      const candidateName = [user.firstName, user.lastName].filter(Boolean).join(' ') || guestData.fullName || 'Candidate';
+      const companyName = job.company?.name || 'Company';
+
+      this.emailService.sendApplicationReceivedEmail(user.email, candidateName, job.title, companyName).catch(err => {
+        console.warn('Failed to send application confirmation email:', err);
+      });
+
+      const employerProfiles = job.company?.employerProfiles || [];
+      for (const ep of employerProfiles) {
+        if (ep.user?.id) {
+          await this.notificationsService.create({
+            userId: ep.user.id,
+            type: NotificationType.APPLICATION_RECEIVED,
+            title: 'New Applicant Received (Guest)',
+            message: `${candidateName} just submitted a quick application for "${job.title}".`,
+            link: `/employer/applicants`,
+          });
+
+          if (ep.user?.email) {
+            const employerName = [ep.user.firstName, ep.user.lastName].filter(Boolean).join(' ') || 'Hiring Manager';
+            this.emailService.sendNewApplicantEmployerEmail(ep.user.email, employerName, candidateName, job.title).catch(err => {
+              console.warn('Failed to send employer email:', err);
+            });
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to dispatch guest notifications', e);
     }
 
     return savedApp;

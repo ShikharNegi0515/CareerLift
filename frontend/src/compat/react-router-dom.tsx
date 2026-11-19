@@ -103,12 +103,17 @@ export function useParams<T extends Record<string, string>>(): T {
   return nextParams as T;
 }
 
-export function useSearchParams(): [URLSearchParams, (params: URLSearchParams | Record<string, string>) => void] {
+export function useSearchParams(): [URLSearchParams, (params: URLSearchParams | Record<string, string>, options?: { replace?: boolean }) => void] {
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
-    const setParams = (newParams: URLSearchParams | Record<string, string>) => {
+    const setParams = (newParams: URLSearchParams | Record<string, string>, options?: { replace?: boolean }) => {
       const q = new URLSearchParams(newParams as Record<string, string>).toString();
-      window.history.pushState(null, '', `${window.location.pathname}?${q}`);
+      const targetUrl = q ? `${window.location.pathname}?${q}` : window.location.pathname;
+      if (options?.replace) {
+        window.history.replaceState(null, '', targetUrl);
+      } else {
+        window.history.pushState(null, '', targetUrl);
+      }
     };
     return [params, setParams];
   }

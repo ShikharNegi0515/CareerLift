@@ -5,7 +5,8 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   MapPin, Briefcase, Clock, DollarSign, Building2, Globe, Users,
   Share2, Bookmark, CheckCircle, ChevronRight, Monitor, ExternalLink,
-  AlertCircle, Loader2, FileText, Upload, Sparkles, Check, ArrowRight
+  AlertCircle, Loader2, FileText, Upload, Sparkles, Check, ArrowRight,
+  Zap, ShieldCheck, Star, X, Lock
 } from 'lucide-react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -45,6 +46,18 @@ export default function JobDetailPage() {
   const [applySuccess, setApplySuccess] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
   const [roleError, setRoleError] = useState<string | null>(null);
+
+  // Guest Apply & Nudge Modal states
+  const [showNudgeModal, setShowNudgeModal] = useState(false);
+  const [showGuestModal, setShowGuestModal] = useState(false);
+  const [guestName, setGuestName] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const [guestCoverLetter, setGuestCoverLetter] = useState('');
+  const [guestFile, setGuestFile] = useState<File | null>(null);
+  const [submittingGuest, setSubmittingGuest] = useState(false);
+  const [guestError, setGuestError] = useState<string | null>(null);
+  const [guestSuccess, setGuestSuccess] = useState(false);
 
   const handleQuickUpload = async (file: File) => {
     setUploadingResume(true);
@@ -256,6 +269,50 @@ export default function JobDetailPage() {
       setApplyError(message);
     } finally {
       setSubmittingApply(false);
+    }
+  };
+
+  // Submit Guest Application
+  const handleSubmitGuestApplication = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!guestName.trim()) {
+      setGuestError('Please enter your full name.');
+      return;
+    }
+    if (!guestEmail.trim() || !guestEmail.includes('@')) {
+      setGuestError('Please enter a valid email address.');
+      return;
+    }
+    if (!guestFile) {
+      setGuestError('Please attach your resume file (PDF or DOCX).');
+      return;
+    }
+
+    setSubmittingGuest(true);
+    setGuestError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('fullName', guestName.trim());
+      formData.append('email', guestEmail.trim());
+      if (guestPhone.trim()) formData.append('phone', guestPhone.trim());
+      if (guestCoverLetter.trim()) formData.append('coverLetter', guestCoverLetter.trim());
+      formData.append('file', guestFile);
+
+      await api.post(`/applications/guest-apply/${job.id}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      setApplied(true);
+      setGuestSuccess(true);
+      setTimeout(() => {
+        setShowGuestModal(false);
+      }, 2500);
+    } catch (err: any) {
+      const message = err.response?.data?.message || 'Failed to submit application. Please try again.';
+      setGuestError(message);
+    } finally {
+      setSubmittingGuest(false);
     }
   };
 
@@ -505,17 +562,35 @@ export default function JobDetailPage() {
                   <div className="flex items-center gap-3 flex-wrap">
                     {/* Only show Apply Now to job seekers or unauthenticated users */}
                     {user?.role !== 'employer' && (
-                      !applied ? (
-                        <button
-                          onClick={handleOpenApply}
-                          className="px-6 py-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-sm transition-all shadow-md shadow-teal-500/25 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
-                        >
-                          <Briefcase size={16} /> Apply Directly to Team
-                        </button>
-                      ) : (
+                      applied ? (
                         <span className="px-6 py-3 rounded-xl bg-emerald-100/80 text-emerald-900 border border-emerald-300 font-bold text-sm inline-flex items-center gap-2">
                           <CheckCircle size={16} className="text-emerald-700" /> Application Submitted!
                         </span>
+                      ) : isAuthenticated ? (
+                        <button
+                          onClick={handleOpenApply}
+                          className="px-6 py-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-sm transition-all shadow-md shadow-teal-500/25 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                        >
+                          <Briefcase size={16} /> 1-Click Profile Apply
+                        </button>
+                      ) : (
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <button
+                            onClick={() => {
+                              setRoleError(null);
+                              setShowNudgeModal(true);
+                            }}
+                            className="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition-all shadow-md shadow-slate-900/20 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] cursor-pointer border border-slate-700"
+                          >
+                            <Zap size={16} className="text-amber-400 fill-amber-400" /> Apply without Login
+                          </button>
+                          <button
+                            onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
+                            className="px-5 py-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-sm transition-all shadow-md shadow-teal-500/25 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                          >
+                            <ShieldCheck size={16} /> Login & Apply
+                          </button>
+                        </div>
                       )
                     )}
                     <button
@@ -720,6 +795,86 @@ export default function JobDetailPage() {
 
             {/* Sidebar (4 cols) */}
             <div className="lg:col-span-4 space-y-6">
+              {/* Quick Apply Card (Matches Wokab-style action options) */}
+              {user?.role !== 'employer' && (
+                <div className="bg-slate-900 text-white rounded-2xl p-5 shadow-lg border border-slate-800 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-36 h-36 bg-teal-500/10 rounded-full blur-2xl pointer-events-none" />
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] font-extrabold tracking-widest uppercase bg-teal-500/20 text-teal-300 px-2.5 py-0.5 rounded-full border border-teal-500/30">
+                        QUICK APPLY
+                      </span>
+                      <span className="text-[11px] text-slate-400 font-medium">Direct to hiring team</span>
+                    </div>
+
+                    <h3 className="font-extrabold text-base text-white mb-0.5">Apply for this Role</h3>
+                    <p className="text-[11px] text-slate-400 mb-4">No account required · Direct to team</p>
+
+                    {applied ? (
+                      <div className="p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs font-bold flex items-center gap-2">
+                        <CheckCircle size={18} className="text-emerald-400 shrink-0" />
+                        <span>Application submitted! Check your email for confirmation.</span>
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                          How would you like to apply?
+                        </p>
+
+                        {/* Option 1: Apply without Login */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRoleError(null);
+                            setShowNudgeModal(true);
+                          }}
+                          className="w-full text-left p-3.5 rounded-xl bg-slate-800 hover:bg-slate-750 border border-slate-700/90 hover:border-amber-400/50 transition-all flex items-center gap-3 group cursor-pointer shadow-sm active:scale-[0.99]"
+                        >
+                          <div className="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30 group-hover:scale-105 transition-transform">
+                            <Zap size={18} className="fill-amber-400/30 text-amber-400" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="font-bold text-xs text-white group-hover:text-amber-300 transition-colors flex items-center justify-between">
+                              <span>Apply without Login</span>
+                              <ChevronRight size={14} className="text-slate-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all" />
+                            </div>
+                            <div className="text-[11px] text-slate-400 truncate">
+                              Quick apply · No account needed
+                            </div>
+                          </div>
+                        </button>
+
+                        {/* Option 2: Login & Apply */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isAuthenticated) {
+                              handleOpenApply();
+                            } else {
+                              navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
+                            }
+                          }}
+                          className="w-full text-left p-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 transition-all flex items-center gap-3 group cursor-pointer shadow-sm active:scale-[0.99]"
+                        >
+                          <div className="w-9 h-9 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-200 group-hover:scale-105 transition-transform">
+                            <ShieldCheck size={18} className="text-teal-600" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="font-bold text-xs text-slate-900 group-hover:text-teal-700 transition-colors flex items-center justify-between">
+                              <span>{isAuthenticated ? '1-Click Profile Apply' : 'Login & Apply'}</span>
+                              <ChevronRight size={14} className="text-slate-400 group-hover:text-teal-700 group-hover:translate-x-0.5 transition-all" />
+                            </div>
+                            <div className="text-[11px] text-slate-500 truncate">
+                              {isAuthenticated ? 'Use saved verified resume' : 'Save profile & track applications'}
+                            </div>
+                          </div>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Job overview */}
               <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
                 <h3 className="font-extrabold text-base text-slate-900 pb-3 mb-4 border-b border-slate-100">
@@ -984,6 +1139,287 @@ export default function JobDetailPage() {
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Nudge Interstitial Modal */}
+      {showNudgeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden">
+            {/* Top Accent Gradient Header */}
+            <div className="bg-gradient-to-r from-teal-700 via-teal-800 to-slate-900 p-6 text-white relative">
+              <button
+                type="button"
+                onClick={() => setShowNudgeModal(false)}
+                className="absolute top-4 right-4 text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+              >
+                <X size={18} />
+              </button>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider mb-2.5 backdrop-blur-xs border border-white/20">
+                <Star size={12} className="fill-amber-300 text-amber-300" />
+                Hiring Preference Tip
+              </div>
+              <h3 className="text-lg font-black text-white leading-tight">
+                Stand Out to the Hiring Team
+              </h3>
+              <p className="text-xs text-teal-100/90 mt-1 leading-relaxed">
+                Verified applicants receive up to <span className="font-extrabold text-white underline decoration-amber-400">3x more recruiter responses</span> compared to guest submissions.
+              </p>
+            </div>
+
+            {/* Benefits Body */}
+            <div className="p-6">
+              <div className="space-y-3 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                <div className="flex items-start gap-2.5">
+                  <div className="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <Check size={12} strokeWidth={3} />
+                  </div>
+                  <div className="text-xs text-slate-700">
+                    <span className="font-bold text-slate-900">Verified Candidate Badge:</span> Your profile is prioritized at the top of the recruiter's review pipeline.
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <div className="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <Check size={12} strokeWidth={3} />
+                  </div>
+                  <div className="text-xs text-slate-700">
+                    <span className="font-bold text-slate-900">Real-Time Application Tracking:</span> Get alerted the instant your resume is opened, shortlisted, or reviewed.
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <div className="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <Check size={12} strokeWidth={3} />
+                  </div>
+                  <div className="text-xs text-slate-700">
+                    <span className="font-bold text-slate-900">1-Click Easy Apply:</span> Re-use your profile & resume across all verified tech jobs without re-entering details.
+                  </div>
+                </div>
+              </div>
+
+              {/* Primary Action: Sign In & Apply */}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowNudgeModal(false);
+                  navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
+                }}
+                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white font-extrabold text-sm shadow-md shadow-teal-600/25 transition-all flex items-center justify-center gap-2 group cursor-pointer hover:scale-[1.01] active:scale-[0.99]"
+              >
+                <ShieldCheck size={18} />
+                <span>Sign In & Apply with Priority (Recommended)</span>
+                <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+              </button>
+
+              <div className="relative my-4 text-center">
+                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
+                <span className="relative bg-white px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">or</span>
+              </div>
+
+              {/* Secondary Action: Continue as Guest */}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowNudgeModal(false);
+                  setShowGuestModal(true);
+                }}
+                className="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Zap size={14} className="text-amber-500" />
+                <span>Continue as Guest Applicant</span>
+                <ChevronRight size={13} />
+              </button>
+              <p className="text-[10px] text-center text-slate-400 mt-2">
+                Basic contact details & resume upload without an account
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Guest Apply Modal */}
+      {showGuestModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden">
+            {/* Modal Header */}
+            <div className="px-6 py-5 border-b border-slate-100 flex items-start justify-between bg-slate-50/60">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wide inline-flex items-center gap-1">
+                    <Zap size={11} className="fill-amber-600 text-amber-600" /> Quick Apply
+                  </span>
+                  <span className="text-xs text-slate-500">· {job.company.name}</span>
+                </div>
+                <h3 className="font-extrabold text-base text-slate-900 leading-tight">
+                  Apply for {job.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGuestModal(false)}
+                disabled={submittingGuest}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="p-6">
+              {guestSuccess ? (
+                <div className="text-center py-8">
+                  <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-200">
+                    <CheckCircle size={36} />
+                  </div>
+                  <h4 className="text-lg font-black text-slate-900 mb-1">Application Submitted!</h4>
+                  <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed mb-4">
+                    Your application and resume have been forwarded directly to the hiring team at <span className="font-bold text-slate-800">{job.company.name}</span>. A confirmation has been sent to your email.
+                  </p>
+                  <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl text-teal-900 text-xs text-left max-w-sm mx-auto">
+                    <div className="font-bold mb-0.5">Want to track this application?</div>
+                    <div className="text-[11px] text-teal-800">
+                      You can create a free password anytime using <span className="font-semibold">{guestEmail}</span> to view your application status.
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmitGuestApplication} className="space-y-4">
+                  {guestError && (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+                      <AlertCircle size={16} className="text-rose-600 shrink-0" />
+                      <span>{guestError}</span>
+                    </div>
+                  )}
+
+                  {/* Full Name */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Full Name <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={guestName}
+                      onChange={(e) => setGuestName(e.target.value)}
+                      placeholder="e.g. Alex Rivera"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all"
+                    />
+                  </div>
+
+                  {/* Email & Phone Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Email Address <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={guestEmail}
+                        onChange={(e) => setGuestEmail(e.target.value)}
+                        placeholder="alex@example.com"
+                        className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Phone Number <span className="text-slate-400 font-normal">(Optional)</span>
+                      </label>
+                      <input
+                        type="tel"
+                        value={guestPhone}
+                        onChange={(e) => setGuestPhone(e.target.value)}
+                        placeholder="+1 (555) 000-0000"
+                        className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Resume File Upload */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Resume / CV (PDF or DOCX) <span className="text-rose-500">*</span>
+                    </label>
+                    <label
+                      className={`w-full p-4 rounded-xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${
+                        guestFile
+                          ? 'bg-teal-50/70 border-teal-400 text-teal-900'
+                          : 'bg-slate-50 border-slate-200 hover:border-teal-400 hover:bg-slate-100/60'
+                      }`}
+                    >
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        className="hidden"
+                        onChange={(e) => {
+                          if (e.target.files?.[0]) {
+                            setGuestFile(e.target.files[0]);
+                            setGuestError(null);
+                          }
+                        }}
+                      />
+                      {guestFile ? (
+                        <div className="flex items-center gap-2.5">
+                          <FileText size={20} className="text-teal-600 shrink-0" />
+                          <div className="text-left min-w-0">
+                            <div className="font-bold text-xs text-slate-900 truncate max-w-[260px]">{guestFile.name}</div>
+                            <div className="text-[11px] text-teal-700">{(guestFile.size / 1024).toFixed(0)} KB · Ready to submit (click to replace)</div>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <Upload size={22} className="text-slate-400 mb-1.5" />
+                          <span className="text-xs font-bold text-slate-700">Click to upload your resume</span>
+                          <span className="text-[10px] text-slate-400 mt-0.5">PDF or DOCX up to 10MB</span>
+                        </>
+                      )}
+                    </label>
+                  </div>
+
+                  {/* Short Note / Cover Letter */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Note to Hiring Manager <span className="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={guestCoverLetter}
+                      onChange={(e) => setGuestCoverLetter(e.target.value)}
+                      placeholder="Highlight your key achievements or why you're a great fit..."
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all resize-y"
+                    />
+                  </div>
+
+                  {/* Modal Footer Buttons */}
+                  <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => setShowGuestModal(false)}
+                      disabled={submittingGuest}
+                      className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submittingGuest}
+                      className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                    >
+                      {submittingGuest ? (
+                        <>
+                          <Loader2 size={14} className="animate-spin" /> Submitting Application...
+                        </>
+                      ) : (
+                        <>
+                          <Zap size={14} className="fill-amber-400 text-amber-400" />
+                          <span>Submit Guest Application</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       )}
