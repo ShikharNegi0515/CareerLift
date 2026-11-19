@@ -50,6 +50,11 @@ export const ClientSalaryCalculatorPage = dynamic(
   { ssr: false, loading: () => <Loader text="Loading salary benchmarks..." /> }
 );
 
+export const ClientResumeAnalyzerPage = dynamic(
+  () => import('@/legacy_pages/public/ResumeAnalyzerPage'),
+  { ssr: false, loading: () => <Loader text="Loading ATS resume auditor..." /> }
+);
+
 export const ClientAboutPage = dynamic(
   () => import('@/legacy_pages/public/AboutPage'),
   { ssr: false, loading: () => <Loader text="Loading..." /> }

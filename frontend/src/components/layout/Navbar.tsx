@@ -6,7 +6,7 @@ import { useAuth } from '@/store/auth';
 import { UserRole } from '@/types';
 import {
   Briefcase, Menu, X, ChevronDown, User, LogOut,
-  LayoutDashboard, Building2, UserPlus
+  LayoutDashboard, Building2, UserPlus, Sparkles, FileText, DollarSign
 } from 'lucide-react';
 
 import NotificationBell from './NotificationBell';
@@ -16,6 +16,7 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [jobsOpen, setJobsOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
@@ -182,14 +183,72 @@ export default function Navbar() {
             )}
           </div>
 
+          {/* Career Tools Dropdown (Clean & Uncluttered) */}
+          <div
+            className="relative"
+            onMouseEnter={() => setToolsOpen(true)}
+            onMouseLeave={() => setToolsOpen(false)}
+          >
+            <button
+              className="nav-link flex items-center gap-1 font-semibold"
+              aria-haspopup="true"
+              aria-expanded={toolsOpen}
+            >
+              <span>Career Tools</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <ChevronDown
+                className="w-3.5 h-3.5 text-slate-400 transition-transform duration-200"
+                style={{ transform: toolsOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+              />
+            </button>
+
+            {/* Invisible bridge */}
+            <div className="absolute top-full left-0 w-full h-3" />
+
+            {toolsOpen && (
+              <div
+                className="absolute left-0 w-72 bg-white border border-slate-200/90 rounded-2xl p-2 z-[9999] shadow-2xl shadow-slate-900/10 animate-fadeIn"
+                style={{ top: 'calc(100% + 8px)' }}
+              >
+                <Link
+                  to="/resume-analyzer"
+                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-teal-50/70 transition-colors group"
+                  onClick={() => setToolsOpen(false)}
+                >
+                  <div className="w-9 h-9 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-slate-900 group-hover:text-teal-700">ATS Resume Checker</span>
+                      <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-teal-100 text-teal-800">Free</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-tight">Instant AI resume score & keyword audit</p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/salaries"
+                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-teal-50/70 transition-colors group"
+                  onClick={() => setToolsOpen(false)}
+                >
+                  <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <DollarSign className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-slate-900 group-hover:text-emerald-700">Salary Benchmarks</span>
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-tight">SB 1162 pay transparency & market tiers</p>
+                  </div>
+                </Link>
+              </div>
+            )}
+          </div>
+
           {(user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN) && (
             <NavLink to="/companies" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               Companies
             </NavLink>
           )}
-          <NavLink to="/salaries" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Salaries
-          </NavLink>
           <NavLink to="/blog" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Insights
           </NavLink>
@@ -357,6 +416,10 @@ export default function Navbar() {
               <Link to="/companies" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Companies</Link>
             )}
             <Link to="/salaries" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Salaries</Link>
+            <Link to="/resume-analyzer" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-teal-700 bg-teal-50 hover:bg-teal-100 flex items-center justify-between" onClick={() => setMobileOpen(false)}>
+              <span>ATS Resume Checker</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-200 text-teal-900">Free</span>
+            </Link>
             <Link to="/blog" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Blog & Advice</Link>
             <Link to="/about" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>About Us</Link>
             <Link to="/contact" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Contact</Link>

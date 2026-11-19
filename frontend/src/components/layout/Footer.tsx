@@ -9,6 +9,7 @@ const footerLinks = {
   quickLinks: [
     { label: 'About Us', to: '/about' },
     { label: 'Browse Jobs', to: '/jobs' },
+    { label: 'ATS Resume Checker', to: '/resume-analyzer' },
     { label: 'Salary Benchmarks', to: '/salaries' },
     { label: 'Blog & Advice', to: '/blog' },
     { label: 'Contact Us', to: '/contact' },
@@ -17,6 +18,7 @@ const footerLinks = {
   forJobSeekers: [
     { label: 'Create Account', to: '/register' },
     { label: 'Browse Jobs', to: '/jobs' },
+    { label: 'ATS Resume Optimizer (Free)', to: '/resume-analyzer' },
     { label: 'Job Categories', to: '/jobs' },
     { label: 'Career Advice', to: '/blog' },
     { label: 'Resume Builder', to: '/dashboard/resumes' },
