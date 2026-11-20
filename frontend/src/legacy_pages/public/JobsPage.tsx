@@ -13,6 +13,7 @@ import api from '../../api/client';
 import { useAuth } from '@/store/auth';
 import { formatTimeAgo, formatUSTime } from '@/utils/date';
 import SeoHead from '@/components/common/SeoHead';
+import JobAlertBanner from '@/components/common/JobAlertBanner';
 import { buildBreadcrumbSchema } from '@/utils/seoSchema';
 import { formatSalaryRange } from '@/utils/salary';
 
@@ -576,6 +577,8 @@ export default function JobsPage() {
 
             {/* Middle & Right Results Area */}
             <div className={viewMode === 'dense' ? 'lg:col-span-9 space-y-4' : 'lg:col-span-5 space-y-3'}>
+              {/* Job Alert Strip */}
+              <JobAlertBanner variant="strip" dismissible />
               <div className="flex items-center justify-between px-1 mb-2 flex-wrap gap-2">
                 <span className="text-xs font-bold text-slate-500">
                   Showing <strong className="text-slate-900">{filtered.length}</strong> matching roles

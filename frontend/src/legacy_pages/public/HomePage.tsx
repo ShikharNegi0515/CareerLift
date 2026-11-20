@@ -18,6 +18,7 @@ import JobSeekerShowcaseSection from '@/components/home/JobSeekerShowcaseSection
 import EmployerShowcaseSection from '@/components/home/EmployerShowcaseSection';
 import SocialProofAndStatsSection from '@/components/home/SocialProofAndStatsSection';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
+import JobAlertBanner from '@/components/common/JobAlertBanner';
 import ParticleBackground from '@/components/common/ParticleBackground';
 import SeoHead from '@/components/common/SeoHead';
 import { buildWebsiteAndOrgSchema, buildFaqSchema } from '@/utils/seoSchema';
@@ -425,6 +426,13 @@ export default function HomePage() {
 
       {/* ── Section 6: Testimonials (Modernized Glassmorphism & Proof Metrics) ─── */}
       <TestimonialsSection />
+
+      {/* ── Section 6.5: Daily Job Alerts CTA ─────────────────────────────────── */}
+      <div className="px-4 py-10 bg-slate-50">
+        <div className="container max-w-4xl mx-auto">
+          <JobAlertBanner variant="inline" />
+        </div>
+      </div>
 
       {/* ── Section 7: MediaNV Teal Gradient CTA Banner ────────────────────────────── */}
       <section className="py-16 px-4" style={{ background: '#f4fafb' }}>

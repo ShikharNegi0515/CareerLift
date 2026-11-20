@@ -6,7 +6,8 @@ import {
   UploadCloud, FileText, CheckCircle2, AlertTriangle, ArrowRight,
   Sparkles, ShieldCheck, Target, Zap, Download, RefreshCw, Star,
   TrendingUp, Award, HelpCircle, Check, X, Lock, CheckCircle,
-  FileCheck, Flame, BarChart3, ChevronRight, Layers, ArrowUpRight
+  FileCheck, Flame, BarChart3, ChevronRight, Layers, ArrowUpRight,
+  SlidersHorizontal, CheckCheck, Lightbulb, Compass, ThumbsUp
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -111,35 +112,69 @@ export default function ResumeAnalyzerPage() {
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return { text: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-300', ring: '#059669', badgeBg: 'bg-emerald-100 text-emerald-800' };
-    if (score >= 65) return { text: 'text-teal-700', bg: 'bg-teal-50', border: 'border-teal-300', ring: '#0d9488', badgeBg: 'bg-teal-100 text-teal-800' };
-    if (score >= 50) return { text: 'text-amber-700', bg: 'bg-amber-50', border: 'border-amber-300', ring: '#d97706', badgeBg: 'bg-amber-100 text-amber-800' };
-    return { text: 'text-rose-700', bg: 'bg-rose-50', border: 'border-rose-300', ring: '#e11d48', badgeBg: 'bg-rose-100 text-rose-800' };
+    if (score >= 80) {
+      return {
+        text: 'text-emerald-700',
+        bg: 'bg-emerald-50/80',
+        border: 'border-emerald-200',
+        gradient: 'from-emerald-500 to-teal-600',
+        badgeBg: 'bg-emerald-100/80 text-emerald-800 border-emerald-200',
+        progress: 'bg-emerald-500',
+      };
+    }
+    if (score >= 65) {
+      return {
+        text: 'text-teal-700',
+        bg: 'bg-teal-50/80',
+        border: 'border-teal-200',
+        gradient: 'from-teal-500 to-cyan-600',
+        badgeBg: 'bg-teal-100/80 text-teal-800 border-teal-200',
+        progress: 'bg-teal-500',
+      };
+    }
+    if (score >= 50) {
+      return {
+        text: 'text-amber-700',
+        bg: 'bg-amber-50/80',
+        border: 'border-amber-200',
+        gradient: 'from-amber-500 to-yellow-600',
+        badgeBg: 'bg-amber-100/80 text-amber-800 border-amber-200',
+        progress: 'bg-amber-500',
+      };
+    }
+    return {
+      text: 'text-rose-700',
+      bg: 'bg-rose-50/80',
+      border: 'border-rose-200',
+      gradient: 'from-rose-500 to-red-600',
+      badgeBg: 'bg-rose-100/80 text-rose-800 border-rose-200',
+      progress: 'bg-rose-500',
+    };
   };
 
   return (
     <div className="min-h-screen bg-[#fafbfc] text-slate-900 pb-28">
       {/* Hero Header with safe top padding for floating sticky navbar */}
-      <section className="relative pt-28 sm:pt-36 pb-16 px-4 sm:px-8 border-b border-slate-200/80 bg-gradient-to-b from-[#e6f7f8]/50 via-white to-[#fafbfc] overflow-hidden">
+      <section className="relative pt-28 sm:pt-36 pb-14 px-4 sm:px-8 border-b border-slate-200/80 bg-gradient-to-b from-[#e6f7f8]/50 via-white to-[#fafbfc] overflow-hidden">
         {/* Decorative background glows */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[300px] bg-gradient-to-tr from-teal-200/40 via-cyan-100/30 to-blue-200/20 blur-3xl rounded-full pointer-events-none" />
 
         <div className="max-w-4xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white/90 backdrop-blur-md border border-[#00a7b5]/30 text-[#008b97] text-xs font-bold rounded-full shadow-xs mb-5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white/90 backdrop-blur-md border border-[#00a7b5]/30 text-[#008b97] text-xs font-bold rounded-full shadow-2xs mb-4">
             <Sparkles className="w-3.5 h-3.5 text-[#00a7b5]" />
             <span>AI ATS Algorithm Audit • Free & Instant</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.12]">
+          <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.12]">
             ATS Resume Checker & Score Optimizer
           </h1>
 
-          <p className="mt-4 sm:mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-3.5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Scan your resume against modern Applicant Tracking Systems (Ashby, Greenhouse, Lever). Find missing keywords, uncover formatting traps, and 3x your interview callback rate.
           </p>
 
           {/* Trust Chips */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-600">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-slate-600">
             <span className="flex items-center gap-1.5 bg-white/80 border border-slate-200 px-3 py-1.5 rounded-full shadow-2xs">
               <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
               100% Free • No Sign-up Required
@@ -157,7 +192,7 @@ export default function ResumeAnalyzerPage() {
       </section>
 
       {/* Main Analyzer Interface */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-8 -mt-6 relative z-20">
+      <main className="max-w-5xl mx-auto px-4 sm:px-8 -mt-6 relative z-20">
         {!result ? (
           <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-xl shadow-slate-900/5 space-y-7">
             {/* Step 1: Upload Zone */}
@@ -303,10 +338,10 @@ export default function ResumeAnalyzerPage() {
             </button>
           </div>
         ) : (
-          /* Results View with Clean Premium Hierarchy */
+          /* Redesigned High-Impact Results Dashboard */
           <div className="space-y-6">
             {/* Top Toolbar */}
-            <div className="flex items-center justify-between bg-white border border-slate-200/80 rounded-2xl px-5 py-3 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200/90 rounded-2xl px-5 py-3.5 shadow-2xs">
               <button
                 onClick={() => setResult(null)}
                 className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-teal-600 transition"
@@ -314,38 +349,87 @@ export default function ResumeAnalyzerPage() {
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Upload Another Resume</span>
               </button>
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>Target: <strong>{targetRole}</strong></span>
+              <div className="flex items-center gap-3 text-xs text-slate-500">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>Target Role: <strong className="text-slate-800">{targetRole}</strong></span>
+                </div>
+                <span>•</span>
+                <span>{new Date(result.analyzedAt).toLocaleTimeString()}</span>
               </div>
             </div>
 
-            {/* Score Hero Card */}
+            {/* Score Hero Card (Clean Modern Card with Circular Score Gauge) */}
             {(() => {
               const theme = getScoreColor(result.overallScore);
+              const circumference = 2 * Math.PI * 40; // r=40
+              const strokeDashoffset = circumference - (result.overallScore / 100) * circumference;
+
               return (
-                <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div className="flex items-center gap-5">
-                      <div className={`w-24 h-24 sm:w-28 sm:h-28 rounded-2xl flex flex-col items-center justify-center border-2 shrink-0 ${theme.bg} ${theme.border} ${theme.text}`}>
-                        <span className="text-3xl sm:text-4xl font-black">{result.overallScore}</span>
-                        <span className="text-[10px] font-black uppercase tracking-wider">/ 100</span>
+                <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    {/* Left: Circular Animated Score Meter */}
+                    <div className="lg:col-span-4 flex items-center gap-5 sm:border-r sm:border-slate-100 sm:pr-6">
+                      <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                        <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                          {/* Background Circle */}
+                          <circle
+                            cx="50"
+                            cy="50"
+                            r="40"
+                            className="stroke-slate-100"
+                            strokeWidth="9"
+                            fill="transparent"
+                          />
+                          {/* Progress Circle */}
+                          <circle
+                            cx="50"
+                            cy="50"
+                            r="40"
+                            stroke="currentColor"
+                            className={`${theme.text} transition-all duration-1000 ease-out`}
+                            strokeWidth="9"
+                            strokeDasharray={circumference}
+                            strokeDashoffset={strokeDashoffset}
+                            strokeLinecap="round"
+                            fill="transparent"
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center">
+                          <span className="text-3xl font-black text-slate-900 tracking-tight">{result.overallScore}</span>
+                          <span className="text-[10px] font-black uppercase text-slate-400">/ 100</span>
+                        </div>
                       </div>
+
                       <div>
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2 ${theme.badgeBg}`}>
-                          Rating: {result.rating}
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider border mb-1.5 ${theme.badgeBg}`}>
+                          {result.rating} Score
                         </span>
-                        <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-                          {result.overallScore >= 80 ? 'ATS Ready & Strong Match' : result.overallScore >= 60 ? 'Competitive with Easy Improvements' : 'Needs ATS Keyword Optimization'}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                          Parsed <strong>{result.wordCount}</strong> words • <strong>{result.detectedSkills.length}</strong> technical skills verified
+                        <h3 className="text-base font-bold text-slate-900 leading-tight">
+                          {result.overallScore >= 80 ? 'ATS Ready & Strong Match' : result.overallScore >= 60 ? 'Competitive Match' : 'Optimization Required'}
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-1">
+                          {result.wordCount} words • {result.detectedSkills.length} skills found
                         </p>
                       </div>
                     </div>
 
-                    {/* Dual Action Conversion Box */}
-                    <div className="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
+                    {/* Middle: Key Summary Metrics */}
+                    <div className="lg:col-span-4 grid grid-cols-2 gap-3">
+                      <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                        <span className="text-[11px] font-semibold text-slate-500 block">Keywords Identified</span>
+                        <span className="text-xl font-black text-slate-900 mt-0.5 block">{result.detectedSkills.length}</span>
+                        <span className="text-[10px] text-emerald-600 font-bold">Tech Stack Terms</span>
+                      </div>
+                      <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                        <span className="text-[11px] font-semibold text-slate-500 block">Missing Critical Terms</span>
+                        <span className="text-xl font-black text-slate-900 mt-0.5 block">{result.missingKeywords.length}</span>
+                        <span className="text-[10px] text-teal-600 font-bold">Recommended to Add</span>
+                      </div>
+                    </div>
+
+                    {/* Right: Conversion Action Buttons */}
+                    <div className="lg:col-span-4 flex flex-col gap-2.5 lg:pl-4">
                       <Link
                         href={`/jobs?keyword=${encodeURIComponent(targetRole)}`}
                         className="px-5 py-3 bg-[#00a7b5] hover:bg-[#00919e] text-white font-bold rounded-xl text-center text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 group"
@@ -357,7 +441,7 @@ export default function ResumeAnalyzerPage() {
                         href="/register?role=job_seeker"
                         className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-center text-xs transition"
                       >
-                        Create Verified Profile
+                        Create Verified Profile & Apply
                       </Link>
                     </div>
                   </div>
@@ -365,32 +449,51 @@ export default function ResumeAnalyzerPage() {
               );
             })()}
 
-            {/* Checkpoints Breakdown Grid */}
+            {/* Checkpoints Breakdown Grid (Card by Card with Badge Headers) */}
             <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm">
-              <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-teal-600" />
-                <span>ATS Checkpoint Breakdown</span>
-              </h3>
+              <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                <h3 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5 text-teal-600" />
+                  <span>ATS Checkpoint Diagnostic</span>
+                </h3>
+                <span className="text-xs text-slate-500">Based on Ashby & Greenhouse filters</span>
+              </div>
 
               <div className="space-y-3">
                 {result.checks.map((chk, idx) => (
                   <div
                     key={idx}
-                    className="p-4 rounded-2xl border border-slate-100 bg-[#fafbfc] flex items-start gap-3.5 hover:bg-slate-50 transition"
+                    className={`p-4 rounded-2xl border transition-all ${
+                      chk.passed
+                        ? 'bg-slate-50/60 border-slate-200 hover:border-emerald-300'
+                        : 'bg-amber-50/40 border-amber-200 hover:border-amber-300'
+                    }`}
                   >
-                    <div className="mt-0.5">
-                      {chk.passed ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                      ) : (
-                        <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-bold text-slate-900">{chk.name}</h4>
-                        <span className="text-xs font-bold text-slate-600">+{chk.score} pts</span>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-3">
+                        <div className="mt-0.5 shrink-0">
+                          {chk.passed ? (
+                            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                          ) : (
+                            <AlertTriangle className="w-5 h-5 text-amber-500" />
+                          )}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h4 className="text-sm font-bold text-slate-900">{chk.name}</h4>
+                            <span className={`text-[10px] font-bold px-2 py-0.2 rounded-md ${
+                              chk.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                            }`}>
+                              {chk.passed ? 'PASSED' : 'ACTION RECOMMENDED'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 mt-1 leading-relaxed">{chk.tip}</p>
+                        </div>
                       </div>
-                      <p className="text-xs text-slate-600 mt-1 leading-relaxed">{chk.tip}</p>
+
+                      <div className="text-right shrink-0">
+                        <span className="text-xs font-black text-slate-900">+{chk.score} pts</span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -401,18 +504,22 @@ export default function ResumeAnalyzerPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Detected Skills */}
               <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-sm">
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-600" />
-                  <span>Detected Keywords ({result.detectedSkills.length})</span>
-                </h3>
+                <div className="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-100">
+                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <Check className="w-4 h-4 text-emerald-600" />
+                    <span>Detected Keywords ({result.detectedSkills.length})</span>
+                  </h3>
+                  <span className="text-[11px] text-emerald-700 font-semibold">Indexed</span>
+                </div>
+
                 {result.detectedSkills.length === 0 ? (
-                  <p className="text-xs text-slate-500">No common tech keywords detected in resume text.</p>
+                  <p className="text-xs text-slate-500 py-4 text-center">No common tech keywords detected in resume text.</p>
                 ) : (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {result.detectedSkills.map((sk, idx) => (
                       <span
                         key={idx}
-                        className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-semibold"
+                        className="px-3 py-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200/80 rounded-xl text-xs font-bold shadow-2xs hover:bg-emerald-100 transition"
                       >
                         {sk}
                       </span>
@@ -423,18 +530,24 @@ export default function ResumeAnalyzerPage() {
 
               {/* Recommended Keywords to Add */}
               <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-sm">
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <Target className="w-4 h-4 text-teal-600" />
-                  <span>Recommended Keywords to Add</span>
-                </h3>
+                <div className="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-100">
+                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <Target className="w-4 h-4 text-teal-600" />
+                    <span>Recommended Keywords to Add</span>
+                  </h3>
+                  <span className="text-[11px] text-teal-700 font-semibold">Boost Score</span>
+                </div>
+
                 {result.missingKeywords.length === 0 ? (
-                  <p className="text-xs text-slate-500">Your resume covers the key terminology for your target role.</p>
+                  <p className="text-xs text-emerald-700 font-medium py-4 text-center">
+                    Awesome job! Your resume covers all core terminology for this role.
+                  </p>
                 ) : (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {result.missingKeywords.map((sk, idx) => (
                       <span
                         key={idx}
-                        className="px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-medium"
+                        className="px-3 py-1.5 bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold hover:border-teal-300 hover:text-teal-700 hover:bg-teal-50/50 transition cursor-default"
                       >
                         + {sk}
                       </span>

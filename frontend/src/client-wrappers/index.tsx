@@ -238,3 +238,9 @@ export const ClientMessagesInterviewsPage = dynamic(
   () => import('@/legacy_pages/common/MessagesInterviewsPage'),
   { ssr: false }
 );
+
+// ── Public: Job Alerts ─────────────────────────────────────────────────────
+export const ClientJobAlertsPage = dynamic(
+  () => import('@/legacy_pages/public/JobAlertsPage'),
+  { ssr: false }
+);
