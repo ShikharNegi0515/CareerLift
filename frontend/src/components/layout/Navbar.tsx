@@ -6,7 +6,7 @@ import { useAuth } from '@/store/auth';
 import { UserRole } from '@/types';
 import {
   Briefcase, Menu, X, ChevronDown, User, LogOut,
-  LayoutDashboard, Building2, UserPlus, Sparkles, FileText, DollarSign
+  LayoutDashboard, Building2, UserPlus, Sparkles, FileText, DollarSign, Bell
 } from 'lucide-react';
 
 import NotificationBell from './NotificationBell';
@@ -240,6 +240,23 @@ export default function Navbar() {
                     <p className="text-[11px] text-slate-500 mt-0.5 leading-tight">SB 1162 pay transparency & market tiers</p>
                   </div>
                 </Link>
+
+                <Link
+                  to="/job-alerts"
+                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-orange-50/70 transition-colors group"
+                  onClick={() => setToolsOpen(false)}
+                >
+                  <div className="w-9 h-9 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <Bell className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-slate-900 group-hover:text-orange-700">Daily Job Alerts</span>
+                      <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800">New</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-tight">Personalized matches every 9AM</p>
+                  </div>
+                </Link>
               </div>
             )}
           </div>
@@ -419,6 +436,10 @@ export default function Navbar() {
             <Link to="/resume-analyzer" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-teal-700 bg-teal-50 hover:bg-teal-100 flex items-center justify-between" onClick={() => setMobileOpen(false)}>
               <span>ATS Resume Checker</span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-200 text-teal-900">Free</span>
+            </Link>
+            <Link to="/job-alerts" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-orange-700 bg-orange-50 hover:bg-orange-100 flex items-center justify-between" onClick={() => setMobileOpen(false)}>
+              <span>Daily Job Alerts</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-200 text-orange-900">New</span>
             </Link>
             <Link to="/blog" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Blog & Advice</Link>
             <Link to="/about" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>About Us</Link>
