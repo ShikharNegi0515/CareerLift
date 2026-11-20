@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import crypto from 'crypto';
 
+import { IsEmail, IsEnum, IsOptional, IsString } from 'class-validator';
 import {
   NewsletterSubscriber,
   SubscriberRole,
@@ -21,8 +22,15 @@ import { Application } from '../applications/application.entity.js';
 import { EmailService } from '../email/email.service.js';
 
 export class SubscribeDto {
+  @IsEmail()
   email: string;
+
+  @IsOptional()
+  @IsString()
   name?: string;
+
+  @IsOptional()
+  @IsEnum(SubscriberRole)
   role?: SubscriberRole;
 }
 

@@ -180,7 +180,10 @@ export class AuthService {
     firstName: string;
     lastName: string;
     avatarUrl: string | null;
+    role?: string;
   }) {
+    const assignedRole = googleUser.role === 'employer' ? UserRole.EMPLOYER : UserRole.JOB_SEEKER;
+
     // 1. Try to find by googleId first
     let user = await this.usersRepository.findOne({ where: { googleId: googleUser.googleId } });
 
@@ -207,7 +210,7 @@ export class AuthService {
       return user;
     }
 
-    // 3. Create brand-new user — role will be set later via the complete-profile step
+    // 3. Create brand-new user with the specified role
     const newUser = this.usersRepository.create({
       email: googleUser.email,
       googleId: googleUser.googleId,
@@ -216,14 +219,22 @@ export class AuthService {
       avatarUrl: googleUser.avatarUrl,
       passwordHash: null,
       isEmailVerified: true, // Google verifies emails
-      role: UserRole.JOB_SEEKER, // Default; user can change on role-selection screen
+      role: assignedRole,
     });
 
     const savedUser = await this.usersRepository.save(newUser);
 
-    // Create a default job-seeker profile (can be changed after role selection)
-    const profile = this.seekerProfileRepository.create({ user: savedUser });
-    await this.seekerProfileRepository.save(profile);
+    // Create the appropriate profile based on role
+    if (assignedRole === UserRole.EMPLOYER) {
+      const empProfile = this.employerProfileRepository.create({
+        user: savedUser,
+        title: 'Recruiter',
+      });
+      await this.employerProfileRepository.save(empProfile);
+    } else {
+      const profile = this.seekerProfileRepository.create({ user: savedUser });
+      await this.seekerProfileRepository.save(profile);
+    }
 
     // Send welcome email
     const fullName = [savedUser.firstName, savedUser.lastName].filter(Boolean).join(' ') || savedUser.email;

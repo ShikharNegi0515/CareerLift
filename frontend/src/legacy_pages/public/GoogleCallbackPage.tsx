@@ -33,11 +33,27 @@ export default function GoogleCallbackPage() {
         localStorage.setItem('access_token', token);
         document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
         await refreshUser();
+        
+        // Check user role from stored profile or payload to route to right destination
+        let target = '/';
+        try {
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          if (payload.role === 'employer') {
+            target = '/employer';
+          } else if (payload.role === 'admin' || payload.role === 'super_admin') {
+            target = '/admin';
+          } else {
+            target = '/';
+          }
+        } catch {
+          target = '/';
+        }
+
         // Force direct window location redirect to ensure full session state is loaded
         if (typeof window !== 'undefined') {
-          window.location.href = '/';
+          window.location.href = target;
         } else {
-          navigate('/', { replace: true });
+          navigate(target, { replace: true });
         }
       } catch {
         localStorage.removeItem('access_token');
