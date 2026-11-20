@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike } from 'typeorm';
 import { Job, JobStatus, JobType, WorkMode, ExperienceLevel } from './job.entity.js';
 import { JobView } from './job-view.entity.js';
+import { SocialCrossPostingService } from './social-crossposting.service.js';
 
 @Injectable()
 export class JobsService implements OnModuleInit {
@@ -11,6 +12,7 @@ export class JobsService implements OnModuleInit {
     private jobsRepository: Repository<Job>,
     @InjectRepository(JobView)
     private jobViewsRepository: Repository<JobView>,
+    private readonly socialCrossPostingService: SocialCrossPostingService,
   ) {}
 
   async onModuleInit() {
@@ -287,12 +289,24 @@ export class JobsService implements OnModuleInit {
       status: JobStatus.PUBLISHED,
       company: profile.company,
     });
-    return this.jobsRepository.save(job);
+    const savedJob = await this.jobsRepository.save(job);
+
+    // Asynchronously dispatch social cross-posting notification
+    this.socialCrossPostingService.crossPostNewJob(savedJob).catch(() => {});
+
+    return savedJob;
   }
 
   async create(dto: Partial<Job>): Promise<Job> {
     const job = this.jobsRepository.create(dto);
-    return this.jobsRepository.save(job);
+    const savedJob = await this.jobsRepository.save(job);
+
+    // Asynchronously dispatch social cross-posting notification if published
+    if (savedJob.status === JobStatus.PUBLISHED) {
+      this.socialCrossPostingService.crossPostNewJob(savedJob).catch(() => {});
+    }
+
+    return savedJob;
   }
 
   async update(id: string, dto: Partial<Job>): Promise<Job | null> {
