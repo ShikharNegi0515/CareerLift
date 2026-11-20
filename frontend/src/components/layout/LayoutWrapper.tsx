@@ -5,8 +5,6 @@ import { usePathname } from 'next/navigation';
 import PublicLayout from '@/components/layout/PublicLayout';
 
 const NO_LAYOUT_PREFIXES = [
-  '/login',
-  '/register',
   '/forgot-password',
   '/reset-password',
   '/unsubscribe',

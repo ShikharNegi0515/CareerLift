@@ -146,7 +146,7 @@ export default function AboutPage() {
                 <ArrowRight size={18} />
               </Link>
               <Link
-                to="/register?role=employer"
+                to="/post-job"
                 className="btn btn-ghost btn-lg inline-flex items-center gap-2"
               >
                 <span>Hire Verified Talent</span>
@@ -397,7 +397,7 @@ export default function AboutPage() {
                 Create Free Candidate Account
               </Link>
               <Link
-                to="/register?role=employer"
+                to="/post-job"
                 className="text-white/90 text-xs font-bold hover:text-white underline underline-offset-2 transition-colors"
               >
                 Or Register as Recruiter / Employer &rarr;

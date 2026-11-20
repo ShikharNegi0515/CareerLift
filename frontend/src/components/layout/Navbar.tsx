@@ -399,7 +399,7 @@ export default function Navbar() {
 
               {/* 3. Post Job [FREE badge] (Navy/Dark slate button with glowing neon green FREE badge) */}
               <Link
-                to="/register?role=employer"
+                to="/post-job"
                 className="relative inline-flex items-center gap-1.5 px-4 py-2 sm:px-4.5 sm:py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm transition-all shadow-md shadow-slate-900/15 hover:shadow-lg hover:scale-105 active:scale-95 group"
               >
                 {/* Floating 'FREE' pill badge */}
@@ -478,7 +478,7 @@ export default function Navbar() {
 
                 {/* 3. Post Job FREE */}
                 <Link
-                  to="/register?role=employer"
+                  to="/post-job"
                   className="relative flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm text-white bg-slate-900 hover:bg-slate-800 shadow-md"
                   onClick={() => setMobileOpen(false)}
                 >

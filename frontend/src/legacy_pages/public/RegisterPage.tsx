@@ -1,29 +1,22 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
 import {
-  Briefcase, Mail, Lock, Eye, EyeOff, User, AlertCircle, Loader2,
-  Briefcase as BriefcaseIcon, Building2, Globe,
-  MapPin, CheckCircle2, Phone,
-  UploadCloud, ArrowLeft, Check, Sparkles
+  Mail, Lock, Eye, EyeOff, User, AlertCircle, Loader2,
+  Briefcase as BriefcaseIcon, CheckCircle2, Phone,
+  UploadCloud, ArrowLeft, Check, Sparkles, Compass, ShieldCheck, Zap
 } from 'lucide-react';
 import { UserRole } from '@/types';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const { register } = useAuth();
 
-  const paramRole = searchParams.get('role');
   const paramEmail = searchParams.get('email') || '';
-  const paramCompany = searchParams.get('company') || '';
-  const inviteToken = searchParams.get('inviteToken') || '';
 
-  const [role, setRole] = useState<UserRole.JOB_SEEKER | UserRole.EMPLOYER>(
-    paramRole === 'employer' ? UserRole.EMPLOYER : UserRole.JOB_SEEKER
-  );
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState(paramEmail);
@@ -32,56 +25,9 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // Job Seeker optional resume
-  const [resumeName, setResumeName] = useState<string>('');
-
-  // Job Seeker role field
+  // Job Seeker role & resume
   const [seekerRole, setSeekerRole] = useState('');
-
-  // Employer verification fields
-  const [companyName, setCompanyName] = useState(paramCompany);
-  const [jobTitle, setJobTitle] = useState('');
-  const [companyWebsite, setCompanyWebsite] = useState('');
-  const [industry, setIndustry] = useState('Technology & Software');
-  const [companySize, setCompanySize] = useState('11-50 employees');
-  const [location, setLocation] = useState('');
-
-  useEffect(() => {
-    if (paramRole === 'employer') {
-      setRole(UserRole.EMPLOYER);
-    } else {
-      setRole(UserRole.JOB_SEEKER);
-    }
-    if (paramEmail && !email) {
-      setEmail(paramEmail);
-    }
-    if (paramCompany && !companyName) {
-      setCompanyName(paramCompany);
-    }
-  }, [paramRole, paramEmail, paramCompany]);
-
-  const handleRoleToggle = (newRole: UserRole.JOB_SEEKER | UserRole.EMPLOYER) => {
-    setRole(newRole);
-    setError('');
-    setFieldErrors({});
-    setSearchParams(newRole === UserRole.EMPLOYER ? { role: 'employer' } : {}, { replace: true });
-  };
-
-  const isFreeEmail =
-    role === UserRole.EMPLOYER &&
-    /@(gmail|yahoo|hotmail|outlook|aol|icloud)\.com$/i.test(email.trim());
-
-  const handleResumeSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setResumeName(file.name);
-    }
-  };
-
-  const handleGoogleRegister = () => {
-    const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
-    window.location.href = `${apiBase}/auth/google?role=${role}`;
-  };
+  const [resumeName, setResumeName] = useState<string>('');
 
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -97,22 +43,29 @@ export default function RegisterPage() {
     }
   };
 
+  const handleResumeSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setResumeName(file.name);
+    }
+  };
+
+  const handleGoogleRegister = () => {
+    const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
+    window.location.href = `${apiBase}/auth/google?role=job_seeker`;
+  };
+
   const validate = () => {
     const errs: Record<string, string> = {};
 
-    if (!firstName.trim()) {
-      errs.firstName = 'First name is required.';
-    }
-
-    if (!lastName.trim()) {
-      errs.lastName = 'Last name is required.';
-    }
+    if (!firstName.trim()) errs.firstName = 'First name is required.';
+    if (!lastName.trim()) errs.lastName = 'Last name is required.';
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
       errs.email = 'Email address is required.';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      errs.email = 'Please enter a valid email address with an "@" symbol and domain.';
+      errs.email = 'Please enter a valid email address.';
     }
 
     const cleanPhone = phone.trim();
@@ -122,27 +75,8 @@ export default function RegisterPage() {
       errs.phone = 'Phone number must contain only numbers and valid symbols (+, -, ()). Minimum 7 digits.';
     }
 
-    if (role === UserRole.JOB_SEEKER) {
-      if (!seekerRole.trim()) {
-        errs.seekerRole = 'Please enter your current role or desired job title.';
-      }
-    }
-
-    if (role === UserRole.EMPLOYER) {
-      if (!companyName.trim()) {
-        errs.companyName = 'Company name is required.';
-      }
-      if (!jobTitle.trim()) {
-        errs.jobTitle = 'Your designation / job title is required.';
-      }
-      if (!companyWebsite.trim()) {
-        errs.companyWebsite = 'Official company website URL is required.';
-      } else if (!/^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/i.test(companyWebsite.trim())) {
-        errs.companyWebsite = 'Please enter a valid website URL (e.g., https://example.com).';
-      }
-      if (!location.trim()) {
-        errs.location = 'Headquarters location is required.';
-      }
+    if (!seekerRole.trim()) {
+      errs.seekerRole = 'Please enter your current role or target job title.';
     }
 
     if (!password) {
@@ -173,18 +107,9 @@ export default function RegisterPage() {
         password,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        role,
-        ...(role === UserRole.EMPLOYER && {
-          companyName: companyName.trim(),
-          jobTitle: jobTitle.trim(),
-          companyWebsite: companyWebsite.trim(),
-          industry,
-          companySize,
-          location: location.trim(),
-          inviteToken: inviteToken || undefined,
-        }),
+        role: UserRole.JOB_SEEKER,
       });
-      navigate(role === UserRole.EMPLOYER ? '/employer' : '/dashboard');
+      navigate('/dashboard');
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Registration failed. Please try again.');
     } finally {
@@ -194,30 +119,18 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 font-sans text-slate-900">
-      {/* ── Left Hero Side (Steve Jobs Pop-Art Hero) ── */}
+      {/* ── Left Hero Side (Pop-Art Tech Seeker Aesthetic) ── */}
       <div className="hidden lg:flex lg:w-5/12 flex-col justify-between text-white relative overflow-hidden" style={{ background: '#0a0a0a' }}>
-        {/* Full-bleed Steve Jobs artwork */}
         <img
           src="/images/jobs_art_hero.jpg"
-          alt="Steve Jobs pop-art"
+          alt="Steve Jobs Pop Art"
           className="absolute inset-0 w-full h-full object-cover object-center"
-          style={{ opacity: 0.80 }}
+          style={{ opacity: 0.82 }}
         />
-
-        {/* Layered gradients */}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-transparent pointer-events-none" />
 
-        {/* Dot-grid texture */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-
-        {/* Back to Home Link */}
+        {/* Back Link */}
         <div className="z-10 p-8">
           <Link
             to="/"
@@ -227,82 +140,71 @@ export default function RegisterPage() {
           </Link>
         </div>
 
-        {/* Bottom content */}
+        {/* Bottom Hero Description */}
         <div className="z-10 p-8 space-y-5">
           <div className="space-y-1">
-            <p className="text-[10px] font-black uppercase tracking-[0.35em] text-cyan-400 font-mono">CareerLift Presents</p>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-mono font-bold uppercase tracking-wider border border-cyan-400/30">
+              <Compass size={12} /> Tech Talent Community
+            </div>
             <h1
               className="font-black leading-none tracking-tighter"
               style={{
-                fontSize: 'clamp(3.5rem, 7vw, 5.5rem)',
+                fontSize: 'clamp(3.5rem, 7vw, 5.2rem)',
                 background: 'linear-gradient(135deg, #ffffff 30%, #00d4e8 70%, #00a7b5 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
               }}
             >
-              JOBS
+              CANDIDATES
             </h1>
-            <p key={`reg-sub-${role}`} className="text-white/60 text-xs font-mono font-semibold tracking-widest uppercase auth-tab-content-enter">
-              {role === UserRole.EMPLOYER ? '— Recruiter Portal' : '— Your Career, Elevated'}
+            <p className="text-white/70 text-xs font-mono font-semibold tracking-widest uppercase">
+              — Your Career, Elevated
             </p>
           </div>
 
-          <div key={`reg-tag-${role}`} className="auth-tab-content-enter min-h-[40px]">
-            <p className="text-white/75 text-sm leading-relaxed max-w-xs font-medium">
-              {role === UserRole.EMPLOYER
-                ? 'Post verified roles, access pre-vetted engineers, and manage hiring — all fully SB 1162 compliant.'
-                : 'Verified US tech salaries. Direct hiring manager access. Zero recruiter spam.'}
-            </p>
-          </div>
+          <p className="text-white/80 text-sm leading-relaxed max-w-sm font-medium">
+            Join 50,000+ developers, AI researchers, and tech engineers finding high-paying roles with verified salaries and direct hiring access.
+          </p>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 pt-1">
             <div className="flex items-center gap-2.5">
               <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
                 <CheckCircle2 size={11} className="text-emerald-400" />
               </div>
-              <span className="text-xs font-bold text-white/80">100% Free Job Postings &amp; Applications</span>
+              <span className="text-xs font-bold text-white/90">100% Free Forever for Job Seekers</span>
             </div>
             <div className="flex items-center gap-2.5">
               <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
                 <CheckCircle2 size={11} className="text-emerald-400" />
               </div>
-              <span className="text-xs font-bold text-white/80">Direct HR &amp; Engineering Manager Contact</span>
+              <span className="text-xs font-bold text-white/90">Direct Contact with Engineering Managers</span>
             </div>
             <div className="flex items-center gap-2.5">
               <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
                 <CheckCircle2 size={11} className="text-emerald-400" />
               </div>
-              <span className="text-xs font-bold text-white/80">Built-in ATS Scanner &amp; Resume Optimizer</span>
+              <span className="text-xs font-bold text-white/90">Free AI ATS Resume Auditor & Optimizer</span>
             </div>
           </div>
 
-          <p className="text-[10px] text-white/30 font-mono pt-2">
-            © 2026 CareerLift Inc. · Trusted by 500+ US Tech Teams
+          <p className="text-[10px] text-white/30 font-mono pt-1">
+            © 2026 CareerLift Inc. · Zero Recruiter Fluff
           </p>
         </div>
       </div>
 
-      {/* ── Right Form Side ── */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="w-full max-w-2xl mx-auto px-6 sm:px-10 py-12 space-y-6">
-          {/* Mobile Back & Brand */}
-          <div className="flex items-center justify-between lg:hidden pb-2">
-            <Link to="/" className="inline-flex items-center gap-2 text-slate-900 font-black text-xl">
-              <div className="w-8 h-8 rounded-lg bg-[#00a7b5] flex items-center justify-center text-white">
-                <Briefcase size={16} />
-              </div>
-              <span>CareerLift</span>
-            </Link>
-            <Link to="/" className="text-xs font-bold text-slate-500 hover:text-slate-800">
-              Back to Home
-            </Link>
-          </div>
-
-          {/* Title Header */}
-          <div className="space-y-1">
+      {/* ── Right Form Side (Candidate Register) ── */}
+      <div className="flex-1 overflow-y-auto flex items-center justify-center py-10 px-4 sm:px-6">
+        <div className="w-full max-w-2xl mx-auto px-6 sm:px-12 py-10 space-y-6 bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-900/5">
+          {/* Header */}
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-bold">
+              <User size={13} />
+              <span>Job Seeker Sign Up</span>
+            </div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {role === UserRole.EMPLOYER ? 'Create your Recruiter Profile' : 'Create your account'}
+              Create your candidate profile
             </h2>
             <p className="text-xs sm:text-sm text-slate-500">
               Already have an account?{' '}
@@ -312,46 +214,15 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          {/* Role Switcher Pill Bar (Fluid Sliding Indicator) */}
-          <div className="relative p-1.5 bg-slate-200/80 rounded-2xl border border-slate-300/50 select-none">
-            {/* Sliding highlight indicator */}
-            <div
-              className="absolute top-1.5 bottom-1.5 rounded-xl bg-white shadow-xs transition-all duration-300 ease-out pointer-events-none"
-              style={{
-                left: role === UserRole.JOB_SEEKER ? '6px' : 'calc(50% + 2px)',
-                width: 'calc(50% - 8px)',
-              }}
-            />
-
-            <div className="relative z-10 grid grid-cols-2 gap-1 text-xs font-extrabold">
-              <button
-                type="button"
-                onClick={() => handleRoleToggle(UserRole.JOB_SEEKER)}
-                className={`py-2.5 px-3 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
-                  role === UserRole.JOB_SEEKER
-                    ? 'text-slate-900 font-black'
-                    : 'text-slate-600 hover:text-slate-900 font-bold'
-                }`}
-              >
-                <User size={15} className={`transition-colors duration-200 ${role === UserRole.JOB_SEEKER ? 'text-[#00a7b5]' : 'text-slate-400'}`} />
-                <span>Job Seeker</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRoleToggle(UserRole.EMPLOYER)}
-                className={`py-2.5 px-3 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
-                  role === UserRole.EMPLOYER
-                    ? 'text-slate-900 font-black'
-                    : 'text-slate-600 hover:text-slate-900 font-bold'
-                }`}
-              >
-                <Briefcase size={15} className={`transition-colors duration-200 ${role === UserRole.EMPLOYER ? 'text-[#00a7b5]' : 'text-slate-400'}`} />
-                <span>Recruiter / Employer</span>
-              </button>
-            </div>
+          {/* Quick Switch Callout for Employers */}
+          <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-2xl flex items-center justify-between text-xs">
+            <span className="text-amber-900 font-semibold">Are you hiring talent instead?</span>
+            <Link to="/post-job" className="font-extrabold text-amber-700 hover:text-amber-800 hover:underline flex items-center gap-1">
+              <span>Go to Employer Portal →</span>
+            </Link>
           </div>
 
-          {/* Google Fast Track Button (Pagaar India UI) */}
+          {/* Google Fast Track */}
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               <span>Fast Track Registration</span>
@@ -370,19 +241,17 @@ export default function RegisterPage() {
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
               </svg>
-              <span>{role === UserRole.EMPLOYER ? 'Sign up as Recruiter with Google' : 'Sign up with Google'}</span>
+              <span>Sign up as Job Seeker with Google</span>
             </button>
           </div>
 
-          {/* Divider */}
           <div className="relative flex items-center justify-center">
             <div className="border-t border-slate-200 w-full" />
             <span className="bg-slate-50 px-3 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 shrink-0">
-              OR REGISTER WITH MANUAL FORM
+              OR REGISTER WITH EMAIL
             </span>
           </div>
 
-          {/* Error Message */}
           {error && (
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2.5">
               <AlertCircle size={16} className="text-rose-600 shrink-0 mt-0.5" />
@@ -390,14 +259,12 @@ export default function RegisterPage() {
             </div>
           )}
 
-          {/* ── Form Section ── */}
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-
-            {/* Section 1: Personal Contact Details */}
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {/* Personal Details */}
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
                 <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">1</span>
-                <span>Personal Details</span>
+                <span>Personal Information</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -457,7 +324,7 @@ export default function RegisterPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
                   <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                    {role === UserRole.EMPLOYER ? 'Work / Business Email *' : 'Email Address *'}
+                    Email Address *
                   </label>
                   <div className="relative">
                     <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -469,21 +336,16 @@ export default function RegisterPage() {
                         setEmail(e.target.value);
                         clearFieldError('email');
                       }}
-                      placeholder={role === UserRole.EMPLOYER ? 'recruiter@company.com' : 'you@example.com'}
+                      placeholder="you@example.com"
                       className={`w-full bg-slate-50/70 border ${fieldErrors.email ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
                     />
                   </div>
-                  {fieldErrors.email ? (
+                  {fieldErrors.email && (
                     <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
                       <AlertCircle size={12} className="shrink-0" />
                       <span>{fieldErrors.email}</span>
                     </p>
-                  ) : isFreeEmail ? (
-                    <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
-                      <AlertCircle size={12} />
-                      Tip: Official business domains (@yourcompany.com) are approved instantly.
-                    </p>
-                  ) : null}
+                  )}
                 </div>
 
                 <div>
@@ -497,7 +359,6 @@ export default function RegisterPage() {
                       required
                       value={phone}
                       onChange={(e) => {
-                        // Allow only phone-friendly numeric and symbol characters
                         const val = e.target.value.replace(/[^0-9+\s()\-]/g, '');
                         setPhone(val);
                         clearFieldError('phone');
@@ -516,232 +377,72 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Section 2 (Seeker Only): Role & Resume */}
-            {role === UserRole.JOB_SEEKER && (
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3 auth-tab-content-enter">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 text-xs">
-                  <div className="flex items-center gap-2 font-black text-slate-900 uppercase tracking-wider">
-                    <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">2</span>
-                    <span>Role & Resume</span>
-                  </div>
-                  <span className="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full text-[10px] flex items-center gap-1">
-                    ⚡ 80% higher chance of HR callbacks
-                  </span>
-                </div>
-
-                {/* Seeker Role field */}
-                <div className="text-xs">
-                  <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                    Your Current Role / Job Title *
-                  </label>
-                  <div className="relative">
-                    <BriefcaseIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      required
-                      value={seekerRole}
-                      onChange={(e) => {
-                        setSeekerRole(e.target.value);
-                        clearFieldError('seekerRole');
-                      }}
-                      placeholder="e.g. Frontend Engineer, Product Manager"
-                      className={`w-full bg-slate-50/70 border ${fieldErrors.seekerRole ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
-                    />
-                  </div>
-                  {fieldErrors.seekerRole && (
-                    <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
-                      <AlertCircle size={12} className="shrink-0" />
-                      <span>{fieldErrors.seekerRole}</span>
-                    </p>
-                  )}
-                </div>
-
-                <div className="relative border-2 border-dashed border-slate-200 hover:border-[#00a7b5] rounded-xl p-4 text-center bg-slate-50/50 transition-colors cursor-pointer group">
-                  <input
-                    type="file"
-                    accept=".pdf,.doc,.docx"
-                    onChange={handleResumeSelect}
-                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                  />
-                  <div className="flex flex-col items-center justify-center space-y-1">
-                    <UploadCloud size={24} className="text-slate-400 group-hover:text-[#00a7b5] transition-colors" />
-                    <span className="text-xs font-bold text-slate-800">
-                      {resumeName ? (
-                        <span className="text-emerald-700 flex items-center gap-1">
-                          <Check size={14} /> {resumeName}
-                        </span>
-                      ) : (
-                        'Click to browse or drag & drop your resume'
-                      )}
-                    </span>
-                    <span className="text-[10px] text-slate-400">Accepted: PDF, Word (Max 5MB)</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Section 2 (Employer Only): Professional Details & Company (Pagaar India Recruiter Dossier) */}
-            {role === UserRole.EMPLOYER && (
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4 auth-tab-content-enter">
-                <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
+            {/* Target Role & Resume */}
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-100 text-xs">
+                <div className="flex items-center gap-2 font-black text-slate-900 uppercase tracking-wider">
                   <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">2</span>
-                  <span>Professional Details &amp; Company</span>
+                  <span>Target Role & Resume</span>
                 </div>
+                <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full text-[10px] flex items-center gap-1">
+                  <Zap size={10} /> Fast-track callbacks
+                </span>
+              </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                      Current Company Name *
-                    </label>
-                    <div className="relative">
-                      <Building2 size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="text"
-                        required
-                        value={companyName}
-                        onChange={(e) => {
-                          setCompanyName(e.target.value);
-                          clearFieldError('companyName');
-                        }}
-                        placeholder="e.g. Stripe, Acme Corp"
-                        className={`w-full bg-slate-50/70 border ${fieldErrors.companyName ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
-                      />
-                    </div>
-                    {fieldErrors.companyName && (
-                      <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
-                        <AlertCircle size={12} className="shrink-0" />
-                        <span>{fieldErrors.companyName}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                      Current Designation / Job Title *
-                    </label>
-                    <div className="relative">
-                      <BriefcaseIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="text"
-                        required
-                        value={jobTitle}
-                        onChange={(e) => {
-                          setJobTitle(e.target.value);
-                          clearFieldError('jobTitle');
-                        }}
-                        placeholder="e.g. Lead Tech Recruiter, VP Engineering"
-                        className={`w-full bg-slate-50/70 border ${fieldErrors.jobTitle ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
-                      />
-                    </div>
-                    {fieldErrors.jobTitle && (
-                      <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
-                        <AlertCircle size={12} className="shrink-0" />
-                        <span>{fieldErrors.jobTitle}</span>
-                      </p>
-                    )}
-                  </div>
+              <div className="text-xs">
+                <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
+                  Desired Role / Technical Specialty *
+                </label>
+                <div className="relative">
+                  <BriefcaseIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    required
+                    value={seekerRole}
+                    onChange={(e) => {
+                      setSeekerRole(e.target.value);
+                      clearFieldError('seekerRole');
+                    }}
+                    placeholder="e.g. Senior Full Stack Engineer, AI Researcher, DevOps"
+                    className={`w-full bg-slate-50/70 border ${fieldErrors.seekerRole ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
+                  />
                 </div>
+                {fieldErrors.seekerRole && (
+                  <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                    <AlertCircle size={12} className="shrink-0" />
+                    <span>{fieldErrors.seekerRole}</span>
+                  </p>
+                )}
+              </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                      Official Company Website *
-                    </label>
-                    <div className="relative">
-                      <Globe size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="url"
-                        required
-                        value={companyWebsite}
-                        onChange={(e) => {
-                          setCompanyWebsite(e.target.value);
-                          clearFieldError('companyWebsite');
-                        }}
-                        placeholder="https://company.com"
-                        className={`w-full bg-slate-50/70 border ${fieldErrors.companyWebsite ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
-                      />
-                    </div>
-                    {fieldErrors.companyWebsite && (
-                      <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
-                        <AlertCircle size={12} className="shrink-0" />
-                        <span>{fieldErrors.companyWebsite}</span>
-                      </p>
+              <div className="relative border-2 border-dashed border-slate-200 hover:border-[#00a7b5] rounded-xl p-4 text-center bg-slate-50/50 transition-colors cursor-pointer group">
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  onChange={handleResumeSelect}
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                />
+                <div className="flex flex-col items-center justify-center space-y-1">
+                  <UploadCloud size={24} className="text-slate-400 group-hover:text-[#00a7b5] transition-colors" />
+                  <span className="text-xs font-bold text-slate-800">
+                    {resumeName ? (
+                      <span className="text-emerald-700 flex items-center gap-1">
+                        <Check size={14} /> {resumeName}
+                      </span>
+                    ) : (
+                      'Click to attach resume (Optional - can be uploaded later)'
                     )}
-                  </div>
-
-                  <div>
-                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                      Headquarters Location *
-                    </label>
-                    <div className="relative">
-                      <MapPin size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="text"
-                        required
-                        value={location}
-                        onChange={(e) => {
-                          setLocation(e.target.value);
-                          clearFieldError('location');
-                        }}
-                        placeholder="e.g. San Francisco, CA / New York, NY"
-                        className={`w-full bg-slate-50/70 border ${fieldErrors.location ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-[#00a7b5]'} rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white`}
-                      />
-                    </div>
-                    {fieldErrors.location && (
-                      <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
-                        <AlertCircle size={12} className="shrink-0" />
-                        <span>{fieldErrors.location}</span>
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                      Industry Sector
-                    </label>
-                    <select
-                      value={industry}
-                      onChange={(e) => setIndustry(e.target.value)}
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
-                    >
-                      <option value="Technology & Software">Technology &amp; Software</option>
-                      <option value="AI & Machine Learning">AI &amp; Machine Learning</option>
-                      <option value="Financial Services & Fintech">Financial Services &amp; Fintech</option>
-                      <option value="Healthcare & Life Sciences">Healthcare &amp; Life Sciences</option>
-                      <option value="E-Commerce & Retail">E-Commerce &amp; Retail</option>
-                      <option value="Cloud Infrastructure & DevOps">Cloud Infrastructure &amp; DevOps</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="font-extrabold uppercase tracking-wider text-slate-600 block mb-1">
-                      Company Headcount
-                    </label>
-                    <select
-                      value={companySize}
-                      onChange={(e) => setCompanySize(e.target.value)}
-                      className="w-full bg-slate-50/70 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-[#00a7b5]"
-                    >
-                      <option value="1-10 employees">1-10 employees (Seed / Early)</option>
-                      <option value="11-50 employees">11-50 employees (Series A/B)</option>
-                      <option value="51-200 employees">51-200 employees (Mid-Market)</option>
-                      <option value="201-500 employees">201-500 employees (Growth Tech)</option>
-                      <option value="500+ employees">500+ employees (Public Enterprise)</option>
-                    </select>
-                  </div>
+                  </span>
+                  <span className="text-[10px] text-slate-400">PDF or DOCX (Auto-parsed by CareerLift ATS)</span>
                 </div>
               </div>
-            )}
+            </div>
 
-
-
-            {/* Section: Password Security */}
+            {/* Password Security */}
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-xs font-black text-slate-900 uppercase tracking-wider">
                 <span className="w-5 h-5 rounded-full bg-[#00a7b5] text-white flex items-center justify-center text-[10px]">3</span>
-                <span>Security &amp; Password</span>
+                <span>Security & Password</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -815,17 +516,15 @@ export default function RegisterPage() {
               {loading ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  <span>{role === UserRole.EMPLOYER ? 'Verifying Recruiter Dossier...' : 'Creating CareerLift Account...'}</span>
+                  <span>Creating Candidate Account...</span>
                 </>
-              ) : role === UserRole.EMPLOYER ? (
-                <span>Complete Recruiter Setup &amp; Post Free</span>
               ) : (
                 <span>Create Free Job Seeker Account</span>
               )}
             </button>
 
             <p className="text-center text-[11px] text-slate-400">
-              By registering, you agree to CareerLift's{' '}
+              By creating an account, you agree to CareerLift's{' '}
               <Link to="/about" className="text-slate-600 underline">Terms of Service</Link> and{' '}
               <Link to="/about" className="text-slate-600 underline">Privacy Policy</Link>.
             </p>

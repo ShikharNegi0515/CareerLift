@@ -219,7 +219,7 @@ export default function HomePage() {
             <div className="mt-7 flex items-center gap-3 text-sm">
               <span className="text-slate-300">Hiring in the US?</span>
               <Link
-                to="/register?role=employer"
+                to="/post-job"
                 className="font-bold text-cyan-300 hover:text-white flex items-center gap-1 transition-colors"
               >
                 Post a job free with Pay Transparency <ChevronRight size={14} />

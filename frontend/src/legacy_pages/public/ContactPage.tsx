@@ -383,7 +383,7 @@ export default function ContactPage() {
                   Create your recruiter dossier in less than 2 minutes. Post jobs free with zero upfront commitments.
                 </p>
                 <Link
-                  to="/register?role=employer"
+                  to="/post-job"
                   className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-black text-xs uppercase tracking-wider transition-all shadow-md hover:scale-[1.01]"
                 >
                   <span>Register as Employer Free</span>

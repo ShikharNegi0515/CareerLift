@@ -75,6 +75,11 @@ export const ClientRegisterPage = dynamic(
   { ssr: false, loading: () => <Loader text="Loading..." /> }
 );
 
+export const ClientEmployerRegisterPage = dynamic(
+  () => import('@/legacy_pages/public/EmployerRegisterPage'),
+  { ssr: false, loading: () => <Loader text="Loading..." /> }
+);
+
 // ─── Seeker Portal ───────────────────────────────────────────
 export const ClientSeekerDashboard = dynamic(
   () => import('@/legacy_pages/seeker/SeekerDashboard'),

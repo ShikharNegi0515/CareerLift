@@ -149,8 +149,8 @@ export default function LoginPage() {
       </div>
 
       {/* ── Right Form Side ── */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="w-full max-w-md mx-auto px-6 sm:px-12 py-14 space-y-7">
+      <div className="flex-1 overflow-y-auto flex items-center justify-center py-10 px-4 sm:px-6">
+        <div className="w-full max-w-xl mx-auto px-6 sm:px-12 py-10 space-y-7 bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-900/5">
           {/* Mobile Back & Logo */}
           <div className="flex items-center justify-between lg:hidden pb-2">
             <Link to="/" className="inline-flex items-center gap-2 text-slate-900 font-black text-xl">
@@ -331,7 +331,7 @@ export default function LoginPage() {
               <div className="min-w-[100px] text-right">
                 {activeTab === 'employer' ? (
                   <Link
-                    to="/register?role=employer"
+                    to="/post-job"
                     className="text-xs font-bold text-emerald-700 hover:underline inline-block auth-tab-content-enter"
                   >
                     Post a Job Free &rarr;
@@ -366,7 +366,7 @@ export default function LoginPage() {
             {activeTab === 'employer' ? (
               <span>
                 Want to hire talent?{' '}
-                <Link to="/register?role=employer" className="font-bold text-[#008b97] underline">
+                <Link to="/post-job" className="font-bold text-[#008b97] underline">
                   Register as an Employer &amp; Post Free
                 </Link>
               </span>
