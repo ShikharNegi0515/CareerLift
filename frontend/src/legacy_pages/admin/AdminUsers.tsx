@@ -1,11 +1,16 @@
 'use client';
 
-import { formatDate } from '@/utils/date';
-import { useState, useEffect } from 'react';
-import { Search, Loader2 } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import {
+  Users, UserCheck, Briefcase, ShieldAlert, Clock, Search,
+  Download, Eye, Trash2, Edit2, CheckCircle2, AlertCircle,
+  Loader2, Phone, Mail, Building, X, ChevronLeft, ChevronRight,
+  Filter, Sparkles, Shield
+} from 'lucide-react';
 import { UserRole } from '@/types';
 import api from '@/api/client';
 import { useAuth } from '@/store/auth';
+import { formatDate } from '@/utils/date';
 
 interface UserItem {
   id: string;
@@ -15,15 +20,46 @@ interface UserItem {
   role: UserRole;
   isEmailVerified: boolean;
   createdAt: string;
+  seekerProfile?: {
+    id?: string;
+    headline?: string;
+    phone?: string;
+    location?: string;
+  };
+  employerProfile?: {
+    id?: string;
+    title?: string;
+    company?: {
+      id?: string;
+      name?: string;
+      location?: string;
+    };
+  };
 }
 
 export default function AdminUsers() {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<UserItem[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Filters
   const [search, setSearch] = useState('');
-  const [roleFilter, setRoleFilter] = useState('All');
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
+  const [roleFilter, setRoleFilter] = useState<string>('all');
+  const [verifiedFilter, setVerifiedFilter] = useState<string>('all');
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Modals / State
+  const [viewingUser, setViewingUser] = useState<UserItem | null>(null);
+  const [editingUser, setEditingUser] = useState<UserItem | null>(null);
+  const [selectedRole, setSelectedRole] = useState<string>('');
+  const [actionLoading, setActionLoading] = useState(false);
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const isSuperAdmin = currentUser?.role === UserRole.SUPER_ADMIN;
 
   useEffect(() => {
     fetchUsers();
@@ -41,139 +77,776 @@ export default function AdminUsers() {
     }
   };
 
-  const isSuperAdmin = currentUser?.role === UserRole.SUPER_ADMIN;
+  // Top Metrics Calculation
+  const stats = useMemo(() => {
+    const totalUsers = users.length;
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 
-  const handleRoleChange = async (id: string, newRole: string) => {
-    if (!isSuperAdmin) {
-      alert('Only the Super Admin has permission to modify user roles.');
-      return;
-    }
+    const joinedToday = users.filter((u) => new Date(u.createdAt).getTime() >= startOfToday).length;
+    const jobSeekers = users.filter((u) => u.role === UserRole.JOB_SEEKER).length;
+    const recruiters = users.filter((u) => u.role === UserRole.EMPLOYER).length;
+    const adminAccounts = users.filter(
+      (u) => u.role === UserRole.ADMIN || u.role === UserRole.SUPER_ADMIN
+    ).length;
 
-    if (currentUser?.id === id) {
-      alert('You cannot change your own role.');
-      return;
-    }
+    return { totalUsers, joinedToday, jobSeekers, recruiters, adminAccounts };
+  }, [users]);
 
+  // Filtered Users
+  const filteredUsers = useMemo(() => {
+    const now = new Date().getTime();
+    const oneDay = 24 * 60 * 60 * 1000;
+
+    return users.filter((u) => {
+      // Role filter
+      if (roleFilter !== 'all' && u.role !== roleFilter) return false;
+
+      // Verification filter
+      if (verifiedFilter === 'verified' && !u.isEmailVerified) return false;
+      if (verifiedFilter === 'pending' && u.isEmailVerified) return false;
+
+      // Date filter
+      if (dateFilter !== 'all') {
+        const userTime = new Date(u.createdAt).getTime();
+        if (dateFilter === 'today' && now - userTime > oneDay) return false;
+        if (dateFilter === 'week' && now - userTime > 7 * oneDay) return false;
+        if (dateFilter === 'month' && now - userTime > 30 * oneDay) return false;
+      }
+
+      // Keyword Search
+      if (search.trim()) {
+        const q = search.toLowerCase();
+        const fullName = `${u.firstName || ''} ${u.lastName || ''}`.toLowerCase();
+        const email = (u.email || '').toLowerCase();
+        const company = (u.employerProfile?.company?.name || '').toLowerCase();
+        const title = (
+          u.seekerProfile?.headline ||
+          u.employerProfile?.title ||
+          ''
+        ).toLowerCase();
+        const phone = (u.seekerProfile?.phone || '').toLowerCase();
+
+        if (
+          !fullName.includes(q) &&
+          !email.includes(q) &&
+          !company.includes(q) &&
+          !title.includes(q) &&
+          !phone.includes(q)
+        ) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [users, roleFilter, verifiedFilter, dateFilter, search]);
+
+  // Paginated Slices
+  const totalPages = Math.ceil(filteredUsers.length / pageSize) || 1;
+  const paginatedUsers = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredUsers.slice(start, start + pageSize);
+  }, [filteredUsers, currentPage, pageSize]);
+
+  // Excel / CSV Export
+  const downloadUsersCsv = () => {
+    const headers = [
+      'ID',
+      'First Name',
+      'Last Name',
+      'Email',
+      'Phone',
+      'Role',
+      'Designation / Headline',
+      'Company Name',
+      'Status',
+      'Joined Date',
+    ];
+
+    const rows = filteredUsers.map((u) => [
+      `"${u.id}"`,
+      `"${u.firstName || ''}"`,
+      `"${u.lastName || ''}"`,
+      `"${u.email || ''}"`,
+      `"${u.seekerProfile?.phone || ''}"`,
+      `"${u.role}"`,
+      `"${u.employerProfile?.title || u.seekerProfile?.headline || ''}"`,
+      `"${u.employerProfile?.company?.name || ''}"`,
+      `"${u.isEmailVerified ? 'Verified' : 'Pending'}"`,
+      `"${new Date(u.createdAt).toISOString()}"`,
+    ]);
+
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `careerlift_users_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Role Update Handler
+  const handleSaveRole = async () => {
+    if (!editingUser || !selectedRole) return;
+    setActionLoading(true);
+    setMessage(null);
     try {
-      setUpdatingId(id);
-      await api.put(`/admin/users/${id}/role`, { role: newRole });
-      setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, role: newRole as UserRole } : u)));
+      await api.put(`/admin/users/${editingUser.id}/role`, { role: selectedRole });
+      setUsers((prev) =>
+        prev.map((u) => (u.id === editingUser.id ? { ...u, role: selectedRole as UserRole } : u))
+      );
+      setMessage({ type: 'success', text: `Role updated to ${selectedRole} successfully.` });
+      setEditingUser(null);
     } catch (err: any) {
-      const message = err.response?.data?.message || 'Failed to update user role';
-      alert(message);
-      console.error('Failed to update user role', err);
+      setMessage({
+        type: 'error',
+        text: err?.response?.data?.message || 'Failed to update user role.',
+      });
     } finally {
-      setUpdatingId(null);
+      setActionLoading(false);
     }
   };
 
-  const filtered = users.filter((u) => {
-    if (roleFilter !== 'All' && u.role !== roleFilter) return false;
-    const fullName = `${u.firstName || ''} ${u.lastName || ''}`.toLowerCase();
-    if (search && !fullName.includes(search.toLowerCase()) && !u.email.toLowerCase().includes(search.toLowerCase())) {
-      return false;
+  // Delete User Handler
+  const handleDeleteUser = async (u: UserItem) => {
+    if (!isSuperAdmin) {
+      alert('Only Super Admin can delete users.');
+      return;
     }
-    return true;
-  });
+    if (u.id === currentUser?.id) {
+      alert('You cannot delete your own account.');
+      return;
+    }
+    const confirm = window.confirm(
+      `Are you sure you want to permanently delete user "${u.firstName} ${u.lastName}" (${u.email})? This action cannot be undone.`
+    );
+    if (!confirm) return;
+
+    try {
+      await api.delete(`/admin/users/${u.id}`);
+      setUsers((prev) => prev.filter((item) => item.id !== u.id));
+      setMessage({ type: 'success', text: 'User deleted successfully.' });
+    } catch (err: any) {
+      setMessage({
+        type: 'error',
+        text: err?.response?.data?.message || 'Failed to delete user.',
+      });
+    }
+  };
+
+  // Helper for Initials Avatar
+  const getInitials = (firstName?: string, lastName?: string, email?: string) => {
+    if (firstName && lastName) return `${firstName[0]}${lastName[0]}`.toUpperCase();
+    if (firstName) return firstName.slice(0, 2).toUpperCase();
+    if (email) return email.slice(0, 2).toUpperCase();
+    return 'U';
+  };
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
-        <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#0d6efd' }} />
+      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
+        <Loader2 className="w-9 h-9 animate-spin text-[#00a7b5]" />
+        <p className="text-sm font-bold text-slate-500">Loading User Directory...</p>
       </div>
     );
   }
 
   return (
-    <div className="animate-fadeIn">
-      <div style={{ marginBottom: '1.75rem' }}>
-        <h1 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.5rem', color: '#212529', marginBottom: '0.25rem' }}>User Management</h1>
-        <p style={{ color: '#6c757d', fontSize: '0.9rem' }}>
-          View, filter, and manage user roles across CareerLift.
-          {!isSuperAdmin && ' (Role changes are reserved for Super Admin)'}
-        </p>
-      </div>
-
-      <div className="card">
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
-            <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
-            <input className="form-control" style={{ paddingLeft: 32 }} placeholder="Search users by name or email..." value={search} onChange={(e) => setSearch(e.target.value)} />
+    <div className="space-y-6 pb-12 animate-fadeIn">
+      {/* ── TOP KPI SUMMARY STRIP (Prominent, High-Impact Cards) ── */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+        {/* 1. Total Users */}
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
+              TOTAL USERS
+            </span>
+            <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              {stats.totalUsers}
+            </div>
+            <span className="text-[11px] font-bold text-slate-400">All Registered Accounts</span>
           </div>
-          <div style={{ display: 'flex', gap: '0.375rem', flexWrap: 'wrap' }}>
-            {['All', UserRole.JOB_SEEKER, UserRole.EMPLOYER, UserRole.ADMIN, UserRole.SUPER_ADMIN].map((r) => (
-              <button key={r} onClick={() => setRoleFilter(r)} style={{ padding: '0.375rem 0.75rem', borderRadius: 9999, border: '1.5px solid', fontSize: '0.8125rem', cursor: 'pointer', fontWeight: 500, borderColor: roleFilter === r ? '#0d6efd' : '#dee2e6', background: roleFilter === r ? '#e8f0fe' : '#fff', color: roleFilter === r ? '#0d6efd' : '#6c757d' }}>
-                {r.replace('_', ' ')}
-              </button>
-            ))}
+          <div className="w-13 h-13 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 shadow-inner">
+            <Users size={24} />
           </div>
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
-            <thead>
-              <tr style={{ borderBottom: '2px solid #e9ecef' }}>
-                {['User', 'Role', 'Email Verified', 'Joined', 'Role Management'].map((h) => (
-                  <th key={h} style={{ textAlign: 'left', padding: '0.75rem 0.5rem', fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: '0.75rem', color: '#6c757d', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((u) => (
-                <tr key={u.id} style={{ borderBottom: '1px solid #f0f0f0' }}>
-                  <td style={{ padding: '0.875rem 0.5rem' }}>
-                    <p style={{ fontWeight: 600, color: '#212529', marginBottom: 2 }}>{u.firstName} {u.lastName}</p>
-                    <p style={{ fontSize: '0.75rem', color: '#6c757d' }}>{u.email}</p>
-                  </td>
-                  <td style={{ padding: '0.875rem 0.5rem' }}>
-                    <span className="job-badge" style={{
-                      background: u.role === UserRole.SUPER_ADMIN ? '#6f42c1' : u.role === UserRole.ADMIN ? '#dc3545' : u.role === UserRole.EMPLOYER ? '#fd7e14' : '#0d6efd',
-                      color: '#fff',
-                    }}>
-                      {u.role === UserRole.SUPER_ADMIN ? 'Super Admin' : u.role.replace('_', ' ')}
-                    </span>
-                  </td>
-                  <td style={{ padding: '0.875rem 0.5rem' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: u.isEmailVerified ? '#198754' : '#6c757d', background: u.isEmailVerified ? '#d1e7dd' : '#e9ecef', padding: '3px 10px', borderRadius: 9999 }}>
-                      {u.isEmailVerified ? 'Verified' : 'Pending'}
-                    </span>
-                  </td>
-                  <td style={{ padding: '0.875rem 0.5rem', color: '#6c757d', fontSize: '0.8125rem' }}>
-                    {formatDate(u.createdAt)}
-                  </td>
-                  <td style={{ padding: '0.875rem 0.5rem' }}>
-                    {u.role === UserRole.SUPER_ADMIN ? (
-                      <span style={{ fontSize: '0.8rem', color: '#6f42c1', fontWeight: 600 }}>
-                        Super Admin (Fixed)
-                      </span>
-                    ) : !isSuperAdmin ? (
-                      <span style={{ fontSize: '0.8rem', color: '#6c757d', fontStyle: 'italic' }}>
-                        Restricted
-                      </span>
-                    ) : currentUser?.id === u.id ? (
-                      <span style={{ fontSize: '0.8rem', color: '#6c757d', fontStyle: 'italic' }}>
-                        Current User
-                      </span>
-                    ) : (
-                      <select
-                        className="form-control"
-                        style={{ fontSize: '0.8rem', padding: '0.25rem 0.5rem', width: 'auto' }}
-                        value={u.role}
-                        disabled={updatingId === u.id}
-                        onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                      >
-                        <option value={UserRole.JOB_SEEKER}>Job Seeker</option>
-                        <option value={UserRole.EMPLOYER}>Employer</option>
-                        <option value={UserRole.ADMIN}>Admin</option>
-                      </select>
-                    )}
-                  </td>
+        {/* 2. Joined Today */}
+        <div className="bg-white p-6 rounded-3xl border border-emerald-200/70 shadow-sm hover:shadow-md transition-all flex items-center justify-between bg-gradient-to-br from-white via-white to-emerald-50/30">
+          <div className="space-y-1">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-xs font-black uppercase tracking-wider text-emerald-700">
+                JOINED TODAY
+              </span>
+            </div>
+            <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight flex items-baseline gap-2">
+              <span>{stats.joinedToday}</span>
+              <span className="text-xs font-mono font-bold text-emerald-600">Live Today</span>
+            </div>
+            <span className="text-[11px] font-bold text-emerald-600/80">New Signups in 24h</span>
+          </div>
+          <div className="w-13 h-13 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 shadow-inner">
+            <Clock size={24} />
+          </div>
+        </div>
+
+        {/* 3. Job Seekers */}
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
+              JOB SEEKERS
+            </span>
+            <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              {stats.jobSeekers}
+            </div>
+            <span className="text-[11px] font-bold text-teal-600">Active Candidates</span>
+          </div>
+          <div className="w-13 h-13 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 shadow-inner">
+            <UserCheck size={24} />
+          </div>
+        </div>
+
+        {/* 4. Recruiters */}
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
+              RECRUITERS
+            </span>
+            <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              {stats.recruiters}
+            </div>
+            <span className="text-[11px] font-bold text-indigo-600">Verified Employers</span>
+          </div>
+          <div className="w-13 h-13 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 shadow-inner">
+            <Briefcase size={24} />
+          </div>
+        </div>
+
+        {/* 5. Admin Accounts */}
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex items-center justify-between col-span-2 sm:col-span-1">
+          <div className="space-y-1">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
+              ADMIN ACCOUNTS
+            </span>
+            <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              {stats.adminAccounts}
+            </div>
+            <span className="text-[11px] font-bold text-rose-600">Console Security</span>
+          </div>
+          <div className="w-13 h-13 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 shadow-inner">
+            <ShieldAlert size={24} />
+          </div>
+        </div>
+      </div>
+
+      {/* ── ALERTS BANNER ── */}
+      {message && (
+        <div
+          className={`p-3.5 rounded-xl border flex items-center justify-between text-xs font-bold ${
+            message.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {message.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+            <span>{message.text}</span>
+          </div>
+          <button onClick={() => setMessage(null)} className="opacity-60 hover:opacity-100">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {/* ── DIRECTORY HEADER & ACTIONS ── */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+              <span>Manage User Directory</span>
+            </h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Select filters to narrow down user segments or download user reports.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {/* Download Users Excel button */}
+            <button
+              onClick={downloadUsersCsv}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition-all hover:shadow-md cursor-pointer"
+            >
+              <Download size={14} />
+              <span>Download Users Excel</span>
+            </button>
+          </div>
+        </div>
+
+        {/* ── MULTI-CRITERIA FILTERS ── */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-1">
+          {/* Universal Search */}
+          <div className="relative lg:col-span-2">
+            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search by name, email, company, title..."
+              className="w-full bg-slate-50/80 border border-slate-200 rounded-xl pl-9 pr-3.5 py-2 text-xs font-semibold text-slate-900 focus:bg-white focus:border-[#00a7b5] outline-none transition"
+            />
+          </div>
+
+          {/* Date Filter */}
+          <div>
+            <select
+              value={dateFilter}
+              onChange={(e) => {
+                setDateFilter(e.target.value as any);
+                setCurrentPage(1);
+              }}
+              className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#00a7b5] outline-none transition"
+            >
+              <option value="all">All Dates</option>
+              <option value="today">Joined Today</option>
+              <option value="week">Past 7 Days</option>
+              <option value="month">Past 30 Days</option>
+            </select>
+          </div>
+
+          {/* Role Filter */}
+          <div>
+            <select
+              value={roleFilter}
+              onChange={(e) => {
+                setRoleFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#00a7b5] outline-none transition"
+            >
+              <option value="all">All Roles</option>
+              <option value={UserRole.JOB_SEEKER}>Job Seeker</option>
+              <option value={UserRole.EMPLOYER}>Recruiter / Employer</option>
+              <option value={UserRole.ADMIN}>Admin</option>
+              <option value={UserRole.SUPER_ADMIN}>Super Admin</option>
+            </select>
+          </div>
+
+          {/* Verification Filter */}
+          <div>
+            <select
+              value={verifiedFilter}
+              onChange={(e) => {
+                setVerifiedFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#00a7b5] outline-none transition"
+            >
+              <option value="all">All Statuses</option>
+              <option value="verified">Verified Only</option>
+              <option value="pending">Pending Verification</option>
+            </select>
+          </div>
+        </div>
+
+        {/* ── USERS TABLE ── */}
+        <div className="border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-black uppercase tracking-wider text-[11px]">
+                  <th className="py-3.5 px-4">USER DETAILS</th>
+                  <th className="py-3.5 px-4">STATUS</th>
+                  <th className="py-3.5 px-4">ROLE</th>
+                  <th className="py-3.5 px-4">JOINED DATE</th>
+                  <th className="py-3.5 px-4 text-right">ACTIONS</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {paginatedUsers.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-12 text-center text-slate-400 font-semibold">
+                      No users match the selected filters.
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedUsers.map((u) => {
+                    const initials = getInitials(u.firstName, u.lastName, u.email);
+                    const isEmployer = u.role === UserRole.EMPLOYER;
+                    const company = u.employerProfile?.company?.name;
+                    const title = isEmployer
+                      ? u.employerProfile?.title || 'Recruiter'
+                      : u.seekerProfile?.headline || 'Tech Candidate';
+                    const phone = u.seekerProfile?.phone;
+
+                    return (
+                      <tr key={u.id} className="hover:bg-slate-50/60 transition-colors">
+                        {/* USER DETAILS */}
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-start gap-3">
+                            {/* Circle Avatar Initials */}
+                            <div
+                              className={`w-9 h-9 rounded-full flex items-center justify-center font-black text-xs shrink-0 ${
+                                isEmployer
+                                  ? 'bg-indigo-100 text-indigo-700'
+                                  : u.role === UserRole.SUPER_ADMIN
+                                  ? 'bg-purple-100 text-purple-700'
+                                  : 'bg-teal-100 text-teal-800'
+                              }`}
+                            >
+                              {initials}
+                            </div>
+
+                            <div className="space-y-0.5">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-bold text-slate-900 text-xs">
+                                  {u.firstName || u.lastName ? `${u.firstName || ''} ${u.lastName || ''}`.trim() : 'Anonymous'}
+                                </span>
+                                {title && (
+                                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                                    {title}
+                                  </span>
+                                )}
+                                {company && (
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                                    {company}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-3 text-[11px] text-slate-500 flex-wrap">
+                                <a
+                                  href={`mailto:${u.email}`}
+                                  className="hover:text-[#00a7b5] flex items-center gap-1"
+                                >
+                                  <Mail size={11} className="text-slate-400" />
+                                  <span>{u.email}</span>
+                                </a>
+
+                                {phone && (
+                                  <span className="flex items-center gap-1 text-slate-500 font-mono">
+                                    <Phone size={11} className="text-slate-400" />
+                                    <span>{phone}</span>
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* STATUS */}
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold text-[10px] ${
+                              u.isEmailVerified
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-slate-100 text-slate-600 border border-slate-200'
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                u.isEmailVerified ? 'bg-emerald-500' : 'bg-slate-400'
+                              }`}
+                            />
+                            {u.isEmailVerified ? 'Verified' : 'Pending'}
+                          </span>
+                        </td>
+
+                        {/* ROLE */}
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-md font-mono font-black text-[10px] uppercase tracking-wider ${
+                              u.role === UserRole.SUPER_ADMIN
+                                ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                                : u.role === UserRole.ADMIN
+                                ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                                : u.role === UserRole.EMPLOYER
+                                ? 'bg-indigo-100 text-indigo-800 border border-indigo-200'
+                                : 'bg-teal-50 text-teal-800 border border-teal-200'
+                            }`}
+                          >
+                            {u.role === UserRole.SUPER_ADMIN ? 'SUPER ADMIN' : u.role.replace('_', ' ')}
+                          </span>
+                        </td>
+
+                        {/* JOINED DATE */}
+                        <td className="py-3.5 px-4 font-mono text-slate-600 font-medium">
+                          {formatDate(u.createdAt)}
+                        </td>
+
+                        {/* ACTIONS (Like Screenshot) */}
+                        <td className="py-3.5 px-4 text-right">
+                          <div className="inline-flex items-center gap-1 justify-end">
+                            {/* View User Dossier */}
+                            <button
+                              onClick={() => setViewingUser(u)}
+                              title="View details"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+                            >
+                              <Eye size={15} />
+                            </button>
+
+                            {/* Edit Role (Super Admin only) */}
+                            {isSuperAdmin && u.role !== UserRole.SUPER_ADMIN && (
+                              <button
+                                onClick={() => {
+                                  setEditingUser(u);
+                                  setSelectedRole(u.role);
+                                }}
+                                title="Edit role"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                              >
+                                <Edit2 size={15} />
+                              </button>
+                            )}
+
+                            {/* Delete User (Super Admin only) */}
+                            {isSuperAdmin && u.role !== UserRole.SUPER_ADMIN && u.id !== currentUser?.id && (
+                              <button
+                                onClick={() => handleDeleteUser(u)}
+                                title="Delete user"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* ── PAGINATION BAR ── */}
+          <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div className="text-slate-500 font-medium">
+              Showing{' '}
+              <strong className="text-slate-900">
+                {filteredUsers.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}
+              </strong>{' '}
+              to{' '}
+              <strong className="text-slate-900">
+                {Math.min(currentPage * pageSize, filteredUsers.length)}
+              </strong>{' '}
+              of <strong className="text-slate-900">{filteredUsers.length}</strong> users
+            </div>
+
+            <div className="flex items-center gap-2">
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setCurrentPage(1);
+                }}
+                className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700 outline-none"
+              >
+                <option value={10}>10 per page</option>
+                <option value={25}>25 per page</option>
+                <option value={50}>50 per page</option>
+              </select>
+
+              <div className="flex items-center gap-1">
+                <button
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <span className="px-2 font-bold text-slate-700 text-xs">
+                  {currentPage} / {totalPages}
+                </span>
+                <button
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                >
+                  <ChevronRight size={14} />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* ── MODAL: VIEW USER DOSSIER ── */}
+      {viewingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fadeIn">
+          <div className="bg-white w-full max-w-lg rounded-3xl border border-slate-200 p-6 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-teal-100 text-teal-800 font-black text-base flex items-center justify-center">
+                  {getInitials(viewingUser.firstName, viewingUser.lastName, viewingUser.email)}
+                </div>
+                <div>
+                  <h3 className="font-black text-slate-900 text-lg">
+                    {viewingUser.firstName} {viewingUser.lastName}
+                  </h3>
+                  <span className="text-xs font-mono font-bold text-slate-400">ID: {viewingUser.id}</span>
+                </div>
+              </div>
+              <button
+                onClick={() => setViewingUser(null)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                <div>
+                  <span className="text-slate-400 font-bold block">Email:</span>
+                  <span className="font-semibold text-slate-800">{viewingUser.email}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 font-bold block">Status:</span>
+                  <span className="font-bold text-emerald-700">
+                    {viewingUser.isEmailVerified ? 'Verified' : 'Pending Verification'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-400 font-bold block">Role:</span>
+                  <span className="font-bold text-slate-800 uppercase">{viewingUser.role}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 font-bold block">Joined Date:</span>
+                  <span className="font-semibold text-slate-800">{formatDate(viewingUser.createdAt)}</span>
+                </div>
+              </div>
+
+              {viewingUser.role === UserRole.EMPLOYER && viewingUser.employerProfile && (
+                <div className="p-3 bg-indigo-50/50 rounded-2xl border border-indigo-100 space-y-1.5">
+                  <span className="text-indigo-900 font-black uppercase text-[10px] tracking-wider block">
+                    Employer Information
+                  </span>
+                  <div>
+                    <span className="text-slate-500 font-bold">Designation: </span>
+                    <span className="font-semibold text-slate-800">
+                      {viewingUser.employerProfile.title || 'Not specified'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 font-bold">Company: </span>
+                    <span className="font-semibold text-slate-800">
+                      {viewingUser.employerProfile.company?.name || 'Unassigned'}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {viewingUser.role === UserRole.JOB_SEEKER && viewingUser.seekerProfile && (
+                <div className="p-3 bg-teal-50/50 rounded-2xl border border-teal-100 space-y-1.5">
+                  <span className="text-teal-900 font-black uppercase text-[10px] tracking-wider block">
+                    Candidate Profile
+                  </span>
+                  <div>
+                    <span className="text-slate-500 font-bold">Headline: </span>
+                    <span className="font-semibold text-slate-800">
+                      {viewingUser.seekerProfile.headline || 'Not specified'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 font-bold">Phone: </span>
+                    <span className="font-semibold text-slate-800">
+                      {viewingUser.seekerProfile.phone || 'Not provided'}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                onClick={() => setViewingUser(null)}
+                className="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODAL: EDIT USER ROLE ── */}
+      {editingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fadeIn">
+          <div className="bg-white w-full max-w-md rounded-3xl border border-slate-200 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h3 className="font-black text-slate-900 text-base">Edit User Role</h3>
+              <button
+                onClick={() => setEditingUser(null)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-500">
+              Change the system access role for{' '}
+              <strong className="text-slate-900">
+                {editingUser.firstName} {editingUser.lastName}
+              </strong>{' '}
+              ({editingUser.email}):
+            </p>
+
+            <div className="space-y-2">
+              {[
+                { role: UserRole.JOB_SEEKER, label: 'Job Seeker (Candidate)' },
+                { role: UserRole.EMPLOYER, label: 'Recruiter / Employer' },
+                { role: UserRole.ADMIN, label: 'Administrator' },
+              ].map((opt) => (
+                <label
+                  key={opt.role}
+                  className={`flex items-center justify-between p-3 rounded-xl border text-xs font-bold cursor-pointer transition ${
+                    selectedRole === opt.role
+                      ? 'border-[#00a7b5] bg-teal-50/60 text-[#007f8a]'
+                      : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  <input
+                    type="radio"
+                    name="role"
+                    value={opt.role}
+                    checked={selectedRole === opt.role}
+                    onChange={(e) => setSelectedRole(e.target.value)}
+                    className="accent-[#00a7b5]"
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                onClick={() => setEditingUser(null)}
+                className="px-4 py-2 rounded-xl text-slate-600 font-bold text-xs hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={actionLoading}
+                onClick={handleSaveRole}
+                className="px-5 py-2 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-bold text-xs flex items-center gap-1.5 disabled:opacity-50"
+              >
+                {actionLoading && <Loader2 size={14} className="animate-spin" />}
+                <span>Save Role</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

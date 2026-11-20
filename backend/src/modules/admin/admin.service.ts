@@ -49,6 +49,12 @@ export class AdminService {
 
   async getAllUsers() {
     return this.usersRepo.find({
+      relations: {
+        seekerProfile: true,
+        employerProfile: {
+          company: true,
+        },
+      },
       select: {
         id: true,
         email: true,
@@ -57,9 +63,40 @@ export class AdminService {
         role: true,
         isEmailVerified: true,
         createdAt: true,
+        seekerProfile: {
+          id: true,
+          headline: true,
+          phone: true,
+          location: true,
+        },
+        employerProfile: {
+          id: true,
+          title: true,
+          company: {
+            id: true,
+            name: true,
+            location: true,
+          },
+        },
       },
       order: { createdAt: 'DESC' },
     });
+  }
+
+  async deleteUser(id: string, currentUserId?: string) {
+    const user = await this.usersRepo.findOne({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+
+    if (user.role === UserRole.SUPER_ADMIN) {
+      throw new BadRequestException('The Super Admin account cannot be deleted.');
+    }
+
+    if (currentUserId && currentUserId === id) {
+      throw new BadRequestException('You cannot delete your own account.');
+    }
+
+    await this.usersRepo.delete(id);
+    return { success: true, message: 'User deleted successfully' };
   }
 
   async updateUserRole(id: string, role: any, currentUserId?: string) {

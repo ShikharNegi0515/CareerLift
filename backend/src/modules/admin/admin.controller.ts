@@ -31,6 +31,12 @@ export class AdminController {
     return this.adminService.getAllUsers();
   }
 
+  @Delete('users/:id')
+  async deleteUser(@Req() req: any, @Param('id') id: string) {
+    this.checkSuperAdmin(req);
+    return this.adminService.deleteUser(id, req.user?.id);
+  }
+
   @Put('users/:id/role')
   async updateUserRole(@Req() req: any, @Param('id') id: string, @Body('role') role: string) {
     this.checkSuperAdmin(req);
