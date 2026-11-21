@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike } from 'typeorm';
 import { Job, JobStatus, JobType, WorkMode, ExperienceLevel } from './job.entity.js';
@@ -309,7 +309,28 @@ export class JobsService implements OnModuleInit {
     return savedJob;
   }
 
-  async update(id: string, dto: Partial<Job>): Promise<Job | null> {
+  async update(id: string, dto: Partial<Job>, userId?: string): Promise<Job | null> {
+    const existing = await this.jobsRepository.findOne({
+      where: { id },
+      relations: { company: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('Job not found');
+    }
+
+    // IDOR Protection: If userId is passed, verify caller owns the job's company
+    if (userId) {
+      const profile = await this.jobsRepository.manager.createQueryBuilder('EmployerProfile', 'profile')
+        .leftJoinAndSelect('profile.company', 'company')
+        .innerJoin('profile.user', 'user')
+        .where('user.id = :userId', { userId })
+        .getOne();
+
+      if (!profile?.company || profile.company.id !== existing.company?.id) {
+        throw new ForbiddenException('You do not have permission to modify this listing');
+      }
+    }
+
     let categoryObj = undefined;
     if (dto.category && typeof dto.category === 'string') {
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(dto.category);
@@ -323,7 +344,25 @@ export class JobsService implements OnModuleInit {
     return this.findOne(id);
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: string, userId?: string): Promise<void> {
+    const existing = await this.jobsRepository.findOne({
+      where: { id },
+      relations: { company: true },
+    });
+    if (!existing) return;
+
+    if (userId) {
+      const profile = await this.jobsRepository.manager.createQueryBuilder('EmployerProfile', 'profile')
+        .leftJoinAndSelect('profile.company', 'company')
+        .innerJoin('profile.user', 'user')
+        .where('user.id = :userId', { userId })
+        .getOne();
+
+      if (!profile?.company || profile.company.id !== existing.company?.id) {
+        throw new ForbiddenException('You do not have permission to delete this listing');
+      }
+    }
+
     await this.jobsRepository.delete(id);
   }
 }

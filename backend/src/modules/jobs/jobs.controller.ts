@@ -39,18 +39,20 @@ export class JobsController {
 
   @Put(':id')
   update(@Req() req: any, @Param('id') id: string, @Body() body: any) {
-    if (req.user.role !== 'employer') {
+    if (req.user.role !== 'employer' && req.user.role !== 'admin' && req.user.role !== 'super_admin') {
       throw new UnauthorizedException('Only employers can update jobs');
     }
-    return this.jobsService.update(id, body);
+    const isStaff = req.user.role === 'admin' || req.user.role === 'super_admin';
+    return this.jobsService.update(id, body, isStaff ? undefined : (req.user.userId || req.user.id));
   }
 
   @Delete(':id')
   @HttpCode(204)
   remove(@Req() req: any, @Param('id') id: string) {
-    if (req.user.role !== 'employer') {
+    if (req.user.role !== 'employer' && req.user.role !== 'admin' && req.user.role !== 'super_admin') {
       throw new UnauthorizedException('Only employers can delete jobs');
     }
-    return this.jobsService.remove(id);
+    const isStaff = req.user.role === 'admin' || req.user.role === 'super_admin';
+    return this.jobsService.remove(id, isStaff ? undefined : (req.user.userId || req.user.id));
   }
 }

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 
 import { AppController } from './app.controller.js';
@@ -52,6 +53,18 @@ import { JobView } from './modules/jobs/job-view.entity.js';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ScheduleModule.forRoot(),
+    ThrottlerModule.forRoot([
+      {
+        name: 'default',
+        ttl: 60000, // 60 seconds
+        limit: 100, // 100 requests per minute general
+      },
+      {
+        name: 'auth',
+        ttl: 60000, // 60 seconds
+        limit: 15,  // 15 requests per minute on auth
+      },
+    ]),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -145,7 +158,11 @@ import { JobView } from './modules/jobs/job-view.entity.js';
     AppService,
     {
       provide: APP_GUARD,
-      useClass: JwtAuthGuard, // Global guard
+      useClass: ThrottlerGuard, // Global rate limiting guard
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard, // Global auth guard
     },
   ],
 })
