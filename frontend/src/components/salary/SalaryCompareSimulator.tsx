@@ -5,7 +5,8 @@ import {
   DollarSign, TrendingUp, Building2, ShieldCheck,
   Award, Layers, Check, Calculator, Scale, ArrowRight,
   PieChart as PieChartIcon, Share2, Sparkles, Send,
-  ChevronRight, AlertCircle, FileCheck2, ArrowLeftRight
+  ChevronRight, AlertCircle, FileCheck2, ArrowLeftRight,
+  BarChart3
 } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip,
@@ -39,6 +40,30 @@ export default function SalaryCompareSimulator() {
 
   const levelA = compA.levels[selectedLevelIdx] || compA.levels[compA.levels.length - 1];
   const levelB = compB.levels[selectedLevelIdx] || compB.levels[compB.levels.length - 1];
+
+  // Head-to-Head Comparison Chart Data (Grouped Bar Chart)
+  const headToHeadChartData = useMemo(() => [
+    {
+      category: 'Base Salary',
+      [compA.name]: levelA.base,
+      [compB.name]: levelB.base,
+    },
+    {
+      category: 'Annual Stock (RSU)',
+      [compA.name]: levelA.equity,
+      [compB.name]: levelB.equity,
+    },
+    {
+      category: 'Target Bonus',
+      [compA.name]: levelA.bonus,
+      [compB.name]: levelB.bonus,
+    },
+    {
+      category: 'Total Compensation (TC)',
+      [compA.name]: levelA.total,
+      [compB.name]: levelB.total,
+    },
+  ], [compA, compB, levelA, levelB]);
 
   // Tax Simulator State
   const [taxGross, setTaxGross] = useState<number>(240000);
@@ -285,6 +310,96 @@ export default function SalaryCompareSimulator() {
                   <ChevronRight size={18} className="rotate-90" />
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Interactive Grouped Bar Chart Visualizing Head-to-Head Delta */}
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-slate-100 gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-xl bg-teal-50 text-[#00a7b5] flex items-center justify-center">
+                    <BarChart3 size={17} />
+                  </div>
+                  <h3 className="text-base font-black text-slate-900 tracking-tight">
+                    Head-to-Head Visual Compensation Benchmark
+                  </h3>
+                </div>
+                <p className="text-xs font-medium text-slate-500 mt-1">
+                  Side-by-side component breakdown between <strong className="text-blue-600 font-bold">{compA.name}</strong> and <strong className="text-emerald-600 font-bold">{compB.name}</strong> at <span className="font-bold text-slate-700">{levelA.level} tier</span>.
+                </p>
+              </div>
+
+              {/* Legend Badges */}
+              <div className="flex items-center gap-3 text-xs font-bold shrink-0">
+                <div className="flex items-center gap-1.5 bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-200">
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+                  <span>{compA.name}</span>
+                </div>
+                <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full border border-emerald-200">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
+                  <span>{compB.name}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Recharts Bar Chart */}
+            <div className="h-72 w-full pt-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={headToHeadChartData}
+                  margin={{ top: 20, right: 20, left: 0, bottom: 5 }}
+                  barGap={8}
+                >
+                  <defs>
+                    <linearGradient id="gradCompA" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#3b82f6" />
+                      <stop offset="100%" stopColor="#1d4ed8" />
+                    </linearGradient>
+                    <linearGradient id="gradCompB" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#10b981" />
+                      <stop offset="100%" stopColor="#047857" />
+                    </linearGradient>
+                  </defs>
+                  <XAxis
+                    dataKey="category"
+                    tick={{ fill: '#334155', fontSize: 11, fontWeight: 'bold' }}
+                    axisLine={{ stroke: '#e2e8f0' }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tickFormatter={(val) => `$${Math.round(val / 1000)}k`}
+                    tick={{ fill: '#64748b', fontSize: 11, fontWeight: 'bold' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(241, 245, 249, 0.6)' }}
+                    formatter={(val: any, name: any) => [`$${Number(val).toLocaleString()}/year`, name]}
+                    contentStyle={{
+                      backgroundColor: '#0f172a',
+                      border: '1px solid #1e293b',
+                      borderRadius: '16px',
+                      color: '#ffffff',
+                      fontSize: '12px',
+                      fontWeight: 'bold',
+                      boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
+                    }}
+                  />
+                  <Bar
+                    dataKey={compA.name}
+                    fill="url(#gradCompA)"
+                    radius={[8, 8, 0, 0]}
+                    maxBarSize={48}
+                  />
+                  <Bar
+                    dataKey={compB.name}
+                    fill="url(#gradCompB)"
+                    radius={[8, 8, 0, 0]}
+                    maxBarSize={48}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
 

@@ -165,10 +165,40 @@ export function Outlet() {
   return <>{content}</>;
 }
 
+// Named component exports required by App.tsx / routes.tsx
+export function BrowserRouter({ children }: { children: React.ReactNode }) {
+  // In Next.js App Router, routing is handled natively — this wrapper is a no-op passthrough.
+  return <>{children}</>;
+}
+
+export function Routes({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
+
+export function Route(_props: {
+  path?: string;
+  element?: React.ReactNode;
+  index?: boolean;
+  children?: React.ReactNode;
+}) {
+  return null;
+}
+
+export function Navigate({ to }: { to: string; replace?: boolean; state?: unknown }) {
+  if (typeof window !== 'undefined') {
+    window.location.href = to;
+  }
+  return null;
+}
+
 export default {
   Link,
   NavLink,
   Outlet,
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
   useNavigate,
   useLocation,
   useParams,
