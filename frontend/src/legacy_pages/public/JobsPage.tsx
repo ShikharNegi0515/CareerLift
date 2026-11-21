@@ -107,8 +107,8 @@ export default function JobsPage() {
     setApplyError(null);
     setApplySuccess(false);
 
-    if (user?.role !== 'job_seeker') {
-      setApplyError('You are currently logged in as an Employer. Applications can only be submitted from Job Seeker accounts.');
+    if (user?.role === 'employer') {
+      setApplyError('You are currently logged in as an Employer. Applications can only be submitted from Job Seeker or Admin accounts.');
       setShowApplyModal(true);
       return;
     }

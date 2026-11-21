@@ -92,8 +92,8 @@ export class ResumesController {
     @UploadedFile() file: Express.Multer.File,
     @Body('syncSkills') syncSkills?: string,
   ) {
-    if (req.user.role !== 'job_seeker') {
-      throw new UnauthorizedException('Only job seekers can upload resumes');
+    if (req.user.role === 'employer') {
+      throw new UnauthorizedException('Employers cannot upload candidate resumes');
     }
     if (!file) {
       throw new BadRequestException('No resume file provided');
@@ -123,40 +123,40 @@ export class ResumesController {
 
   @Post()
   async uploadResume(@Req() req: any, @Body() body: { fileName: string; fileUrl: string; fileSize: number }) {
-    if (req.user.role !== 'job_seeker') {
-      throw new UnauthorizedException('Only job seekers can upload resumes');
+    if (req.user.role === 'employer') {
+      throw new UnauthorizedException('Employers cannot upload candidate resumes');
     }
     return this.resumesService.uploadResume(req.user.id || req.user.userId, body.fileName, body.fileUrl, body.fileSize);
   }
 
   @Get()
   async getResumes(@Req() req: any) {
-    if (req.user.role !== 'job_seeker') {
-      throw new UnauthorizedException('Only job seekers can view their resumes');
+    if (req.user.role === 'employer') {
+      throw new UnauthorizedException('Employers cannot view candidate resumes');
     }
     return this.resumesService.findByUser(req.user.id || req.user.userId);
   }
 
   @Get('me')
   async getMyResumes(@Req() req: any) {
-    if (req.user.role !== 'job_seeker') {
-      throw new UnauthorizedException('Only job seekers can view their resumes');
+    if (req.user.role === 'employer') {
+      throw new UnauthorizedException('Employers cannot view candidate resumes');
     }
     return this.resumesService.findByUser(req.user.id || req.user.userId);
   }
 
   @Put(':id/default')
   async setDefault(@Req() req: any, @Param('id') id: string) {
-    if (req.user.role !== 'job_seeker') {
-      throw new UnauthorizedException('Only job seekers can update resumes');
+    if (req.user.role === 'employer') {
+      throw new UnauthorizedException('Employers cannot update resumes');
     }
     return this.resumesService.setDefault(req.user.id || req.user.userId, id);
   }
 
   @Delete(':id')
   async deleteResume(@Req() req: any, @Param('id') id: string) {
-    if (req.user.role !== 'job_seeker') {
-      throw new UnauthorizedException('Only job seekers can delete resumes');
+    if (req.user.role === 'employer') {
+      throw new UnauthorizedException('Employers cannot delete resumes');
     }
     return this.resumesService.delete(req.user.id || req.user.userId, id);
   }

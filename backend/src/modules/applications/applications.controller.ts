@@ -92,8 +92,8 @@ export class ApplicationsController {
     @Param('jobId') jobId: string,
     @Body() body: { coverLetter?: string; resumeId?: string },
   ) {
-    if (req.user.role !== 'job_seeker') {
-       throw new UnauthorizedException('Only job seekers can apply for jobs');
+    if (req.user.role === 'employer') {
+       throw new UnauthorizedException('Employers cannot apply for jobs. Please use a candidate or admin account.');
     }
     return this.applicationsService.apply(req.user.id || req.user.userId, jobId, body.coverLetter, body.resumeId);
   }
@@ -101,10 +101,10 @@ export class ApplicationsController {
   @Get('me')
   @UseGuards(JwtAuthGuard)
   async getMyApplications(@Req() req: any) {
-    if (req.user.role !== 'job_seeker') {
-        throw new UnauthorizedException('Only job seekers can view their applications');
+    if (req.user.role === 'employer') {
+        throw new UnauthorizedException('Employers do not have candidate applications.');
     }
-    return this.applicationsService.findByApplicant(req.user.userId);
+    return this.applicationsService.findByApplicant(req.user.userId || req.user.id);
   }
 
   @Get('employer')
