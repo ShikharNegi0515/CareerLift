@@ -164,17 +164,26 @@ export default function AdminUsers() {
       'Joined Date',
     ];
 
+    // Formula Injection Sanitizer: Prepend single quote if field starts with =, +, -, @, or tab
+    const sanitizeCsvField = (val: string) => {
+      const clean = (val || '').replace(/"/g, '""');
+      if (/^[=+\-@\t\r]/.test(clean)) {
+        return `"'${clean}"`;
+      }
+      return `"${clean}"`;
+    };
+
     const rows = filteredUsers.map((u) => [
-      `"${u.id}"`,
-      `"${u.firstName || ''}"`,
-      `"${u.lastName || ''}"`,
-      `"${u.email || ''}"`,
-      `"${u.seekerProfile?.phone || ''}"`,
-      `"${u.role}"`,
-      `"${u.employerProfile?.title || u.seekerProfile?.headline || ''}"`,
-      `"${u.employerProfile?.company?.name || ''}"`,
-      `"${u.isEmailVerified ? 'Verified' : 'Pending'}"`,
-      `"${new Date(u.createdAt).toISOString()}"`,
+      sanitizeCsvField(u.id),
+      sanitizeCsvField(u.firstName),
+      sanitizeCsvField(u.lastName),
+      sanitizeCsvField(u.email),
+      sanitizeCsvField(u.seekerProfile?.phone || ''),
+      sanitizeCsvField(u.role),
+      sanitizeCsvField(u.employerProfile?.title || u.seekerProfile?.headline || ''),
+      sanitizeCsvField(u.employerProfile?.company?.name || ''),
+      sanitizeCsvField(u.isEmailVerified ? 'Verified' : 'Pending'),
+      sanitizeCsvField(new Date(u.createdAt).toISOString()),
     ]);
 
     const csvContent =
