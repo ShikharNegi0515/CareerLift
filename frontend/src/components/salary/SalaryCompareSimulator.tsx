@@ -6,11 +6,11 @@ import {
   Award, Layers, Check, Calculator, Scale, ArrowRight,
   PieChart as PieChartIcon, Share2, Sparkles, Send,
   ChevronRight, AlertCircle, FileCheck2, ArrowLeftRight,
-  BarChart3
+  LineChart as LineChartIcon
 } from 'lucide-react';
 import {
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip,
-  Cell, AreaChart, Area
+  ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip,
+  CartesianGrid, AreaChart, Area, Dot
 } from 'recharts';
 import { COMPANY_PROFILES, type CompanyCompProfile } from '@/data/usCompanyData';
 import { calculateUSTaxes, US_STATES } from '@/utils/taxCalculator';
@@ -319,7 +319,7 @@ export default function SalaryCompareSimulator() {
               <div>
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-teal-50 text-[#00a7b5] flex items-center justify-center">
-                    <BarChart3 size={17} />
+                    <LineChartIcon size={17} />
                   </div>
                   <h3 className="text-base font-black text-slate-900 tracking-tight">
                     Head-to-Head Visual Compensation Benchmark
@@ -343,24 +343,28 @@ export default function SalaryCompareSimulator() {
               </div>
             </div>
 
-            {/* Recharts Bar Chart */}
+            {/* Recharts Line Chart */}
             <div className="h-72 w-full pt-2">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
+                <LineChart
                   data={headToHeadChartData}
-                  margin={{ top: 20, right: 20, left: 0, bottom: 5 }}
-                  barGap={8}
+                  margin={{ top: 20, right: 24, left: 0, bottom: 5 }}
                 >
                   <defs>
-                    <linearGradient id="gradCompA" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient id="lineGradA" x1="0" y1="0" x2="1" y2="0">
                       <stop offset="0%" stopColor="#3b82f6" />
-                      <stop offset="100%" stopColor="#1d4ed8" />
+                      <stop offset="100%" stopColor="#6366f1" />
                     </linearGradient>
-                    <linearGradient id="gradCompB" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient id="lineGradB" x1="0" y1="0" x2="1" y2="0">
                       <stop offset="0%" stopColor="#10b981" />
-                      <stop offset="100%" stopColor="#047857" />
+                      <stop offset="100%" stopColor="#00a7b5" />
                     </linearGradient>
                   </defs>
+                  <CartesianGrid
+                    strokeDasharray="4 4"
+                    stroke="#f1f5f9"
+                    vertical={false}
+                  />
                   <XAxis
                     dataKey="category"
                     tick={{ fill: '#334155', fontSize: 11, fontWeight: 'bold' }}
@@ -374,7 +378,6 @@ export default function SalaryCompareSimulator() {
                     tickLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: 'rgba(241, 245, 249, 0.6)' }}
                     formatter={(val: any, name: any) => [`$${Number(val).toLocaleString()}/year`, name]}
                     contentStyle={{
                       backgroundColor: '#0f172a',
@@ -383,22 +386,28 @@ export default function SalaryCompareSimulator() {
                       color: '#ffffff',
                       fontSize: '12px',
                       fontWeight: 'bold',
-                      boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
+                      boxShadow: '0 8px 24px rgba(0,0,0,0.2)',
+                      padding: '10px 14px',
                     }}
+                    cursor={{ stroke: '#cbd5e1', strokeWidth: 1.5, strokeDasharray: '4 4' }}
                   />
-                  <Bar
+                  <Line
+                    type="monotone"
                     dataKey={compA.name}
-                    fill="url(#gradCompA)"
-                    radius={[8, 8, 0, 0]}
-                    maxBarSize={48}
+                    stroke="url(#lineGradA)"
+                    strokeWidth={3}
+                    dot={{ r: 6, fill: '#3b82f6', stroke: '#ffffff', strokeWidth: 2.5 }}
+                    activeDot={{ r: 8, fill: '#3b82f6', stroke: '#ffffff', strokeWidth: 3 }}
                   />
-                  <Bar
+                  <Line
+                    type="monotone"
                     dataKey={compB.name}
-                    fill="url(#gradCompB)"
-                    radius={[8, 8, 0, 0]}
-                    maxBarSize={48}
+                    stroke="url(#lineGradB)"
+                    strokeWidth={3}
+                    dot={{ r: 6, fill: '#10b981', stroke: '#ffffff', strokeWidth: 2.5 }}
+                    activeDot={{ r: 8, fill: '#10b981', stroke: '#ffffff', strokeWidth: 3 }}
                   />
-                </BarChart>
+                </LineChart>
               </ResponsiveContainer>
             </div>
           </div>
