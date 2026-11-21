@@ -62,6 +62,7 @@ describe('AuthService (Audit Unit Tests)', () => {
           provide: JwtService,
           useValue: {
             sign: vi.fn(() => 'test-jwt-token'),
+            signAsync: vi.fn().mockResolvedValue('test-jwt-token'),
             verify: vi.fn(),
           },
         },
