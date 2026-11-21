@@ -9,7 +9,7 @@ export default function DashboardRouteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
+  const pathname = usePathname() || '';
 
   const role: 'seeker' | 'employer' | 'admin' = pathname.startsWith('/admin')
     ? 'admin'

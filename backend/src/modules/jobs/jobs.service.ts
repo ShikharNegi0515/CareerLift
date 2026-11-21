@@ -78,81 +78,143 @@ export class JobsService implements OnModuleInit {
       return qb.getMany();
     }
 
-    // Stack synonym dictionary for tech search
-    const STACK_MAP: Record<string, string[]> = {
-      mern: ['mern', 'mongodb', 'express', 'react', 'node', 'nodejs'],
-      mean: ['mean', 'mongodb', 'express', 'angular', 'node', 'nodejs'],
-      lamp: ['lamp', 'linux', 'apache', 'mysql', 'php'],
-      jamstack: ['jamstack', 'javascript', 'api', 'markup', 'next.js', 'react'],
-      frontend: ['frontend', 'front-end', 'react', 'vue', 'angular', 'javascript', 'typescript', 'css', 'html'],
-      backend: ['backend', 'back-end', 'node', 'express', 'nestjs', 'django', 'python', 'java', 'golang', 'sql'],
-      fullstack: ['fullstack', 'full-stack', 'react', 'node', 'javascript', 'typescript', 'database', 'frontend', 'backend'],
-      python: ['python', 'django', 'flask', 'fastapi', 'pandas'],
-      java: ['java', 'spring', 'springboot', 'hibernate'],
-      devops: ['devops', 'docker', 'kubernetes', 'aws', 'ci/cd', 'terraform'],
+    // Enhanced Tech & Role Synonym Dictionary (Naukri / Wellfound / LinkedIn style)
+    const ROLE_SYNONYM_MAP: Record<string, string[]> = {
+      software: ['software', 'sde', 'swe', 'developer', 'engineer', 'programming', 'programmer'],
+      sde: ['sde', 'software', 'swe', 'developer', 'software development engineer', 'engineer'],
+      swe: ['swe', 'software', 'sde', 'software engineer', 'developer'],
+      developer: ['developer', 'software', 'engineer', 'programmer', 'coder', 'sde', 'swe'],
+      engineer: ['engineer', 'software', 'developer', 'sde', 'swe'],
+      frontend: ['frontend', 'front-end', 'ui', 'react', 'next.js', 'vue', 'angular', 'javascript', 'typescript', 'web developer'],
+      backend: ['backend', 'back-end', 'server', 'node', 'nodejs', 'express', 'nestjs', 'python', 'django', 'fastapi', 'java', 'golang', 'api'],
+      fullstack: ['fullstack', 'full-stack', 'mern', 'mean', 'react', 'node', 'web developer', 'software engineer'],
+      data: ['data', 'data analyst', 'data engineer', 'data scientist', 'bi', 'analytics', 'sql', 'etl', 'pandas'],
+      analyst: ['analyst', 'analytics', 'business analyst', 'bi', 'sql', 'reporting'],
+      ai: ['ai', 'artificial intelligence', 'ml', 'machine learning', 'deep learning', 'nlp', 'llm', 'computer vision', 'data science'],
+      ml: ['ml', 'machine learning', 'ai', 'data science', 'deep learning', 'pytorch', 'tensorflow'],
+      devops: ['devops', 'sre', 'site reliability', 'cloud', 'aws', 'kubernetes', 'docker', 'terraform', 'ci/cd', 'infrastructure'],
+      cloud: ['cloud', 'aws', 'azure', 'gcp', 'devops', 'infrastructure'],
+      mobile: ['mobile', 'android', 'ios', 'react native', 'flutter', 'swift', 'kotlin'],
+      react: ['react', 'react.js', 'reactjs', 'nextjs', 'next.js', 'frontend'],
+      node: ['node', 'nodejs', 'node.js', 'express', 'nestjs', 'backend'],
+      python: ['python', 'django', 'flask', 'fastapi', 'pandas', 'backend'],
+      java: ['java', 'spring', 'springboot', 'spring boot', 'backend'],
+      golang: ['golang', 'go', 'backend', 'microservices'],
+      qa: ['qa', 'quality assurance', 'tester', 'automation', 'selenium', 'cypress', 'testing'],
+      product: ['product', 'product manager', 'pm', 'product management', 'technical product manager'],
+      mern: ['mern', 'mongodb', 'express', 'react', 'node', 'nodejs', 'fullstack'],
+      mean: ['mean', 'mongodb', 'express', 'angular', 'node', 'nodejs', 'fullstack'],
     };
 
-    const cleanKw = rawKeyword.toLowerCase();
-    const relatedTokens: string[] = [cleanKw];
+    // Common stop words to ignore from expanding or breaking multi-word searches
+    const STOP_WORDS = new Set(['a', 'an', 'the', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'and', 'or', 'is']);
 
-    // If query matches a known stack acronym (e.g. "mern"), expand to related skills
-    if (STACK_MAP[cleanKw]) {
-      for (const t of STACK_MAP[cleanKw]) {
-        if (!relatedTokens.includes(t)) relatedTokens.push(t);
-      }
-    } else {
-      // Check each space-separated term
-      const words = cleanKw.split(/\s+/).filter(Boolean);
-      for (const w of words) {
-        if (!relatedTokens.includes(w)) relatedTokens.push(w);
-        if (STACK_MAP[w]) {
-          for (const st of STACK_MAP[w]) {
-            if (!relatedTokens.includes(st)) relatedTokens.push(st);
-          }
-        }
+    const cleanKw = rawKeyword.toLowerCase();
+    const rawTokens = cleanKw.split(/[\s,+/]+/).filter(Boolean);
+    const meaningfulTokens = rawTokens.filter(t => !STOP_WORDS.has(t) && t.length > 1);
+
+    // Collect related synonym tokens based on meaningful search words
+    const synonymTokens = new Set<string>();
+    
+    // Check full keyword synonym
+    if (ROLE_SYNONYM_MAP[cleanKw]) {
+      ROLE_SYNONYM_MAP[cleanKw].forEach(syn => synonymTokens.add(syn));
+    }
+
+    // Check individual token synonyms
+    for (const token of (meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens)) {
+      if (ROLE_SYNONYM_MAP[token]) {
+        ROLE_SYNONYM_MAP[token].forEach(syn => synonymTokens.add(syn));
       }
     }
 
-    // Build conditions that match primary keyword OR any related stack keywords
-    const whereClauses: string[] = [];
+    // Remove exact tokens from synonyms to avoid redundancy
+    meaningfulTokens.forEach(t => synonymTokens.delete(t));
+    synonymTokens.delete(cleanKw);
+
     const params: Record<string, string> = {
       exactKeyword: `%${cleanKw}%`,
     };
 
-    whereClauses.push('LOWER(job.title) LIKE :exactKeyword');
-    whereClauses.push('LOWER(job.description) LIKE :exactKeyword');
-    whereClauses.push('LOWER(CAST(job.skills AS text)) LIKE :exactKeyword');
-    whereClauses.push('LOWER(company.name) LIKE :exactKeyword');
+    const searchTarget = (prefix: string) => `(
+      LOWER(job.title) LIKE :${prefix} OR 
+      LOWER(job.description) LIKE :${prefix} OR 
+      LOWER(CAST(job.skills AS text)) LIKE :${prefix} OR 
+      LOWER(company.name) LIKE :${prefix} OR
+      LOWER(category.name) LIKE :${prefix}
+    )`;
 
-    relatedTokens.forEach((token, idx) => {
-      const pName = `tok_${idx}`;
-      params[pName] = `%${token}%`;
-      whereClauses.push(`LOWER(job.title) LIKE :${pName}`);
-      whereClauses.push(`LOWER(job.description) LIKE :${pName}`);
-      whereClauses.push(`LOWER(CAST(job.skills AS text)) LIKE :${pName}`);
-    });
+    // Main Search Criteria:
+    // 1) Match the exact multi-word phrase across any job field
+    // 2) OR if multiple words were provided (e.g. "data analyst"), ALL meaningful words must match (AND logic)
+    // 3) OR match established tech/role synonyms (e.g. "software" matches "sde", "developer")
+    const mainConditions: string[] = [];
 
-    qb.andWhere(`(${whereClauses.join(' OR ')})`, params);
+    // Exact phrase match
+    mainConditions.push(searchTarget('exactKeyword'));
 
-    // Tiered Classification:
-    // Tier 1 (Score 10): Direct Exact Match (Title or Skills)
-    // Tier 2 (Score 5):  Exact match in Description or Company
-    // Tier 3 (Score 1):  Related Stack Synonym (e.g. React/Node for MERN)
-    // Within each Tier, the LATEST jobs (newest createdAt) ALWAYS come first!
-    const exactCondition = `(LOWER(job.title) LIKE :exactKeyword OR LOWER(CAST(job.skills AS text)) LIKE :exactKeyword)`;
-    const secondaryCondition = `(LOWER(job.description) LIKE :exactKeyword OR LOWER(company.name) LIKE :exactKeyword)`;
+    // Multi-word AND condition: every meaningful word must appear in the job
+    if (meaningfulTokens.length > 1) {
+      const allTokensCondition = meaningfulTokens.map((token, i) => {
+        const pName = `m_tok_${i}`;
+        params[pName] = `%${token}%`;
+        return searchTarget(pName);
+      }).join(' AND ');
+      mainConditions.push(`(${allTokensCondition})`);
+    }
+
+    // Synonym expansion condition
+    if (synonymTokens.size > 0) {
+      const synList = Array.from(synonymTokens).slice(0, 10); // cap to top 10 relevant synonyms
+      const synCondition = synList.map((syn, i) => {
+        const pName = `syn_${i}`;
+        params[pName] = `%${syn}%`;
+        return `(
+          LOWER(job.title) LIKE :${pName} OR 
+          LOWER(CAST(job.skills AS text)) LIKE :${pName} OR
+          LOWER(category.name) LIKE :${pName}
+        )`;
+      }).join(' OR ');
+      mainConditions.push(`(${synCondition})`);
+    }
+
+    qb.andWhere(`(${mainConditions.join(' OR ')})`, params);
+
+    // Multi-Tier Relevance Scoring (Industry Standard):
+    // Tier 100: Exact phrase in Job Title (e.g., "Software Developer") -> HIGHEST
+    // Tier 80:  Exact phrase in Required Skills
+    // Tier 60:  All multi-word terms in Title/Skills
+    // Tier 40:  Exact phrase in Description or Company Name
+    // Tier 20:  Direct Role / Stack Synonym in Job Title (e.g., searching "software" and finding "SDE-2" or "Full Stack Engineer")
+    // Tier 10:  Synonym in Skills / Description
+    // Within EVERY tier, newest jobs (createdAt DESC) appear first!
+    const titleExact = `LOWER(job.title) LIKE :exactKeyword`;
+    const skillsExact = `LOWER(CAST(job.skills AS text)) LIKE :exactKeyword`;
+    const descOrCompanyExact = `(LOWER(job.description) LIKE :exactKeyword OR LOWER(company.name) LIKE :exactKeyword)`;
+
+    // Check if any synonym matches title
+    let synTitleCondition = 'FALSE';
+    if (synonymTokens.size > 0) {
+      const synList = Array.from(synonymTokens).slice(0, 10);
+      synTitleCondition = synList.map((_, i) => `LOWER(job.title) LIKE :syn_${i}`).join(' OR ');
+    }
 
     const tierSql = `(
       CASE 
-        WHEN ${exactCondition} THEN 10
-        WHEN ${secondaryCondition} THEN 5
-        ELSE 1
+        WHEN ${titleExact} THEN 100
+        WHEN ${skillsExact} THEN 80
+        WHEN ${synTitleCondition} THEN 60
+        WHEN ${descOrCompanyExact} THEN 40
+        ELSE 10
       END
     )`;
 
-    qb.addSelect(tierSql, 'relevance_tier');
-    qb.orderBy('relevance_tier', 'DESC');
+    qb.addSelect(tierSql, 'relevance_score');
+    qb.orderBy('relevance_score', 'DESC');
+    qb.addOrderBy('job.isFeatured', 'DESC');
     qb.addOrderBy('job.createdAt', 'DESC');
+
+    return qb.getMany();
 
     return qb.getMany();
   }

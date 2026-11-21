@@ -16,7 +16,7 @@ const NO_LAYOUT_PREFIXES = [
 ];
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() || '';
 
   const isBare = NO_LAYOUT_PREFIXES.some(prefix => 
     pathname === prefix || pathname.startsWith(prefix + '/')
