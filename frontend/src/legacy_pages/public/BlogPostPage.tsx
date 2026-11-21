@@ -21,6 +21,81 @@ interface BlogPost {
   createdAt: string;
 }
 
+// Curated photo pools matching the blog list page
+const PHOTO_POOLS: Record<string, string[]> = {
+  'Compensation & Offers': [
+    'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1543286386-713bdd548da4?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=1200&h=600&fit=crop&auto=format',
+  ],
+  'Visa & Immigration': [
+    'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1500835556837-99ac94a94552?w=1200&h=600&fit=crop&auto=format',
+  ],
+  'AI & Engineering': [
+    'https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=1200&h=600&fit=crop&auto=format',
+  ],
+  'Career Growth': [
+    'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1455849318743-b2233052fcff?w=1200&h=600&fit=crop&auto=format',
+  ],
+  'Tech Interviews': [
+    'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1565106430482-8f6e74349ca1?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1573495627361-d9b87960b12d?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1580894732444-8ecded7900cd?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1551434678-e076c223a692?w=1200&h=600&fit=crop&auto=format',
+  ],
+  'Career Advice': [
+    'https://images.unsplash.com/photo-1543269665-7821e259cba7?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1531498860502-7c67cf519b9e?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1491975474562-1f4e30bc9468?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1556761175-4b46a572b786?w=1200&h=600&fit=crop&auto=format',
+  ],
+  Education: [
+    'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1491841651911-c44c30b94687?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=1200&h=600&fit=crop&auto=format',
+    'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1200&h=600&fit=crop&auto=format',
+  ],
+};
+
+const DEFAULT_PHOTOS = [
+  'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1200&h=600&fit=crop&auto=format',
+  'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1200&h=600&fit=crop&auto=format',
+  'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&h=600&fit=crop&auto=format',
+  'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1200&h=600&fit=crop&auto=format',
+  'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200&h=600&fit=crop&auto=format',
+  'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&h=600&fit=crop&auto=format',
+];
+
+function getPostPhoto(post: BlogPost): string {
+  const pool = (post.category && PHOTO_POOLS[post.category]) ? PHOTO_POOLS[post.category] : DEFAULT_PHOTOS;
+  const idx = (post.id || post.slug || '').split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) & 0xfffff, 0) % pool.length;
+  return pool[idx];
+}
+
 const categoryColors: Record<string, { bg: string; text: string; border: string }> = {
   'Compensation & Offers': { bg: '#fef3c7', text: '#92400e', border: '#fcd34d' },
   'Tech Interviews':       { bg: '#ede9fe', text: '#5b21b6', border: '#c4b5fd' },
@@ -214,6 +289,23 @@ export default function BlogPostPage() {
 
           {/* Article Body */}
           <article style={{ background: '#ffffff', borderRadius: 16, boxShadow: '0 1px 3px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+            {/* Featured Article Image */}
+            <div style={{ width: '100%', height: '360px', position: 'relative', overflow: 'hidden', background: '#e2e8f0' }}>
+              <img
+                src={getPostPhoto(post)}
+                alt={post.title}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 60%)' }} />
+              {post.category && (
+                <div style={{ position: 'absolute', bottom: '1.25rem', left: '1.5rem' }}>
+                  <span style={{ padding: '0.35rem 0.85rem', borderRadius: 999, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', color: '#fff', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', border: '1px solid rgba(255,255,255,0.2)' }}>
+                    {post.category}
+                  </span>
+                </div>
+              )}
+            </div>
+
             {/* Excerpt / Lead */}
             {post.excerpt && (
               <div style={{ padding: '2rem 2.5rem 0' }}>
