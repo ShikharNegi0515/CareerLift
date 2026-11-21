@@ -21,7 +21,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body className="antialiased bg-[#03060a] text-slate-100">
+      <body className="antialiased bg-slate-50 text-slate-800">
         <Providers>
           <LayoutWrapper>
             {children}

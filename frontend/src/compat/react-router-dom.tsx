@@ -8,13 +8,14 @@ import { useRouter, usePathname, useParams as useNextParams, useSearchParams as 
 interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   to?: string;
   href?: string;
+  prefetch?: boolean;
 }
 
 export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ to, href, children, ...props }, ref) => {
+  ({ to, href, prefetch = true, children, ...props }, ref) => {
     const targetUrl = to || href || '#';
     return (
-      <NextLink ref={ref} href={targetUrl} {...props}>
+      <NextLink ref={ref} href={targetUrl} prefetch={prefetch} {...props}>
         {children}
       </NextLink>
     );
@@ -130,10 +131,11 @@ interface NavLinkProps extends Omit<LinkProps, 'className' | 'children'> {
   end?: boolean;
   className?: string | ((props: NavLinkRenderProps) => string);
   children?: React.ReactNode | ((props: NavLinkRenderProps) => React.ReactNode);
+  prefetch?: boolean;
 }
 
 export const NavLink = React.forwardRef<HTMLAnchorElement, NavLinkProps>(
-  ({ to, href, end, className, children, ...props }, ref) => {
+  ({ to, href, end, className, children, prefetch = true, ...props }, ref) => {
     const pathname = usePathname() ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
     const targetUrl = to || href || '#';
 
@@ -149,7 +151,7 @@ export const NavLink = React.forwardRef<HTMLAnchorElement, NavLinkProps>(
       typeof children === 'function' ? children({ isActive }) : children;
 
     return (
-      <NextLink ref={ref} href={targetUrl} className={resolvedClass} {...props}>
+      <NextLink ref={ref} href={targetUrl} prefetch={prefetch} className={resolvedClass} {...props}>
         {resolvedChildren}
       </NextLink>
     );

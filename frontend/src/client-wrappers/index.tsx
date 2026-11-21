@@ -4,8 +4,14 @@ import dynamic from 'next/dynamic';
 import React from 'react';
 
 const Loader = ({ text = 'Loading...' }: { text?: string }) => (
-  <div className="min-h-screen bg-[#03060a] flex items-center justify-center text-teal-400 font-mono">
-    {text}
+  <div className="w-full min-h-[70vh] bg-slate-50/50 flex flex-col items-center justify-center py-20 px-4">
+    <div className="relative flex items-center justify-center mb-4">
+      <div className="w-12 h-12 rounded-full border-2 border-slate-200 border-t-[#00a7b5] animate-spin" />
+      <div className="absolute w-2 h-2 rounded-full bg-[#00a7b5]" />
+    </div>
+    <span className="text-xs font-semibold text-slate-500 tracking-wide font-sans animate-pulse">
+      {text}
+    </span>
   </div>
 );
 
