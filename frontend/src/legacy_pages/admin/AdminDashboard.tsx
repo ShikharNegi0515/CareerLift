@@ -101,13 +101,21 @@ export default function AdminDashboard() {
       ]);
 
       if (statsRes.status === 'fulfilled') setStatsData(statsRes.value.data);
-      if (usersRes.status === 'fulfilled') setAllUsers(usersRes.value.data || []);
-      if (jobsRes.status === 'fulfilled') setAllJobs(jobsRes.value.data || []);
+      if (usersRes.status === 'fulfilled') {
+        const uData = usersRes.value.data;
+        setAllUsers(Array.isArray(uData) ? uData : (Array.isArray(uData?.users) ? uData.users : []));
+      }
+      if (jobsRes.status === 'fulfilled') {
+        const jData = jobsRes.value.data;
+        setAllJobs(Array.isArray(jData) ? jData : (Array.isArray(jData?.jobs) ? jData.jobs : []));
+      }
       if (invitesRes.status === 'fulfilled') {
-        const invites = invitesRes.value.data || [];
-        const accepted = invites.filter((i: any) => i.status === 'accepted').length;
-        const pending = invites.filter((i: any) => i.status === 'pending').length;
-        setInviteStats({ total: invites.length, pending, accepted });
+        const resData = invitesRes.value.data;
+        const invitesList = Array.isArray(resData) ? resData : (Array.isArray(resData?.invites) ? resData.invites : []);
+        const accepted = resData?.stats?.accepted ?? invitesList.filter((i: any) => i?.status === 'accepted').length;
+        const pending = resData?.stats?.pending ?? invitesList.filter((i: any) => i?.status === 'pending').length;
+        const total = resData?.stats?.total ?? invitesList.length;
+        setInviteStats({ total, pending, accepted });
       }
       if (newsletterRes.status === 'fulfilled') {
         setNewsletterStats({

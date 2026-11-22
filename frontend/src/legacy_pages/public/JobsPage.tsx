@@ -19,6 +19,55 @@ import { formatSalaryRange } from '@/utils/salary';
 
 const PAGE_SIZE = 8;
 
+// Top company branding palette & logo helper
+const COMPANY_LOGOS: Record<string, string> = {
+  openai: 'https://www.google.com/s2/favicons?domain=openai.com&sz=128',
+  google: 'https://www.google.com/s2/favicons?domain=google.com&sz=128',
+  amazon: 'https://www.google.com/s2/favicons?domain=amazon.com&sz=128',
+  stripe: 'https://www.google.com/s2/favicons?domain=stripe.com&sz=128',
+  netflix: 'https://www.google.com/s2/favicons?domain=netflix.com&sz=128',
+  apple: 'https://www.google.com/s2/favicons?domain=apple.com&sz=128',
+  nvidia: 'https://www.google.com/s2/favicons?domain=nvidia.com&sz=128',
+  microsoft: 'https://www.google.com/s2/favicons?domain=microsoft.com&sz=128',
+  meta: 'https://www.google.com/s2/favicons?domain=meta.com&sz=128',
+  uber: 'https://www.google.com/s2/favicons?domain=uber.com&sz=128',
+  airbnb: 'https://www.google.com/s2/favicons?domain=airbnb.com&sz=128',
+  figma: 'https://www.google.com/s2/favicons?domain=figma.com&sz=128',
+  vercel: 'https://www.google.com/s2/favicons?domain=vercel.com&sz=128',
+  snowflake: 'https://www.google.com/s2/favicons?domain=snowflake.com&sz=128',
+  databricks: 'https://www.google.com/s2/favicons?domain=databricks.com&sz=128',
+  doordash: 'https://www.google.com/s2/favicons?domain=doordash.com&sz=128',
+  cloudflare: 'https://www.google.com/s2/favicons?domain=cloudflare.com&sz=128',
+  anthropic: 'https://www.google.com/s2/favicons?domain=anthropic.com&sz=128',
+  scale: 'https://www.google.com/s2/favicons?domain=scale.com&sz=128',
+  scaleai: 'https://www.google.com/s2/favicons?domain=scale.com&sz=128',
+  linear: 'https://www.google.com/s2/favicons?domain=linear.app&sz=128',
+  datadog: 'https://www.google.com/s2/favicons?domain=datadoghq.com&sz=128',
+  notion: 'https://www.google.com/s2/favicons?domain=notion.so&sz=128',
+  github: 'https://www.google.com/s2/favicons?domain=github.com&sz=128',
+  coinbase: 'https://www.google.com/s2/favicons?domain=coinbase.com&sz=128',
+};
+
+const getCompanyColor = (name: string = '') => {
+  const colors = [
+    { bg: 'bg-emerald-500 text-white', border: 'border-emerald-600' },
+    { bg: 'bg-indigo-600 text-white', border: 'border-indigo-700' },
+    { bg: 'bg-teal-600 text-white', border: 'border-teal-700' },
+    { bg: 'bg-purple-600 text-white', border: 'border-purple-700' },
+    { bg: 'bg-sky-600 text-white', border: 'border-sky-700' },
+    { bg: 'bg-rose-600 text-white', border: 'border-rose-700' },
+    { bg: 'bg-amber-600 text-white', border: 'border-amber-700' },
+    { bg: 'bg-cyan-600 text-white', border: 'border-cyan-700' },
+    { bg: 'bg-violet-600 text-white', border: 'border-violet-700' },
+  ];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const idx = Math.abs(hash) % colors.length;
+  return colors[idx];
+};
+
 export default function JobsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -42,10 +91,33 @@ export default function JobsPage() {
 
   const normalizeJob = (j: any) => {
     const sal = formatSalaryRange(j.salaryMin, j.salaryMax);
+    const companyName = j.company?.name || j.companyName || 'Company';
+    const cleanSlug = companyName.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const companySlug = j.company?.slug || cleanSlug;
+    
+    // Check direct logo, preset company mapping, or fallback to high-res Google favicon
+    const matchedPreset = COMPANY_LOGOS[companySlug] || COMPANY_LOGOS[cleanSlug];
+    const companyLogo = j.company?.logo || matchedPreset || (companyName.length > 2 && !companyName.includes(' ') ? `https://www.google.com/s2/favicons?domain=${companyName.toLowerCase()}.com&sz=128` : null);
+
+    let skillsList: string[] = [];
+    if (Array.isArray(j.skills)) {
+      skillsList = j.skills;
+    } else if (typeof j.skills === 'string') {
+      try {
+        const parsed = JSON.parse(j.skills);
+        if (Array.isArray(parsed)) skillsList = parsed;
+      } catch {
+        skillsList = j.skills.split(',').map((s: string) => s.trim()).filter(Boolean);
+      }
+    }
+
     return {
       ...j,
-      companyName: j.company?.name || j.companyName || 'Company',
-      companyInitial: (j.company?.name || j.companyName || 'CO').slice(0, 2).toUpperCase(),
+      skills: skillsList,
+      companyName,
+      companySlug,
+      companyLogo,
+      companyInitial: companyName.slice(0, 2).toUpperCase(),
       jobTypeLabel: j.jobType ? j.jobType.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'Full Time',
       workModeLabel: j.workMode ? j.workMode.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'On-site',
       expLabel: j.experienceLevel ? j.experienceLevel.charAt(0).toUpperCase() + j.experienceLevel.slice(1) : 'Mid',
@@ -371,30 +443,30 @@ export default function JobsPage() {
 
           <form
             onSubmit={(e) => { e.preventDefault(); setPage(1); fetchJobs(); }}
-            className="grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-0 bg-white p-2 rounded-2xl shadow-xl shadow-black/30 md:divide-x divide-slate-100 items-center"
+            className="grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-0 bg-white p-2 rounded-2xl shadow-2xl shadow-black/40 md:divide-x divide-slate-100 items-center ring-1 ring-white/10"
           >
-            <div className="relative flex items-center">
-              <Search size={18} className="absolute left-3.5 text-slate-400 pointer-events-none" />
+            <div className="relative flex items-center group">
+              <Search size={18} className="absolute left-3.5 text-slate-400 group-focus-within:text-[#00a7b5] transition-colors pointer-events-none" />
               <input
-                className="w-full bg-transparent text-slate-900 text-sm font-medium py-3 pl-11 pr-3 border-0 outline-none focus:outline-none placeholder:text-slate-400"
+                className="w-full bg-transparent text-slate-900 text-sm font-semibold py-3.5 pl-11 pr-3 border-0 outline-none focus:outline-none placeholder:text-slate-400 placeholder:font-normal"
                 placeholder="Role, tech stack (React, Go, ML)..."
                 value={keyword}
                 onChange={(e) => { setKeyword(e.target.value); setPage(1); }}
               />
             </div>
-            <div className="relative flex items-center">
-              <MapPin size={18} className="absolute left-3.5 text-slate-400 pointer-events-none" />
+            <div className="relative flex items-center group">
+              <MapPin size={18} className="absolute left-3.5 text-slate-400 group-focus-within:text-[#00a7b5] transition-colors pointer-events-none" />
               <input
-                className="w-full bg-transparent text-slate-900 text-sm font-medium py-3 pl-11 pr-3 border-0 outline-none focus:outline-none placeholder:text-slate-400"
+                className="w-full bg-transparent text-slate-900 text-sm font-semibold py-3.5 pl-11 pr-3 border-0 outline-none focus:outline-none placeholder:text-slate-400 placeholder:font-normal"
                 placeholder="San Francisco, NYC, or Remote..."
                 value={location}
                 onChange={(e) => { setLocation(e.target.value); setPage(1); }}
               />
             </div>
-            <div className="relative flex items-center">
-              <Briefcase size={18} className="absolute left-3.5 text-slate-400 pointer-events-none" />
+            <div className="relative flex items-center group">
+              <Briefcase size={18} className="absolute left-3.5 text-slate-400 group-focus-within:text-[#00a7b5] transition-colors pointer-events-none" />
               <input
-                className="w-full bg-transparent text-slate-900 text-sm font-medium py-3 pl-11 pr-3 border-0 outline-none focus:outline-none placeholder:text-slate-400"
+                className="w-full bg-transparent text-slate-900 text-sm font-semibold py-3.5 pl-11 pr-3 border-0 outline-none focus:outline-none placeholder:text-slate-400 placeholder:font-normal"
                 placeholder="Level (Senior, Staff, Lead)..."
                 value={experienceText}
                 onChange={(e) => { setExperienceText(e.target.value); setPage(1); }}
@@ -403,10 +475,10 @@ export default function JobsPage() {
             <div className="p-1">
               <button
                 type="submit"
-                className="w-full py-3 px-5 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-sm transition-all shadow-md shadow-teal-500/25 flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#00a7b5] to-[#008b97] hover:from-[#0096a3] hover:to-[#007b86] text-white font-extrabold text-sm transition-all shadow-lg shadow-teal-500/30 hover:shadow-teal-500/40 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
               >
-                <Search size={16} />
-                Search US Roles
+                <Search size={16} strokeWidth={2.5} />
+                <span>Search US Roles</span>
               </button>
             </div>
           </form>
@@ -447,6 +519,11 @@ export default function JobsPage() {
       {/* Main Split Discovery Section */}
       <section className="py-8 bg-slate-50 min-h-screen">
         <div className="container max-w-7xl mx-auto">
+          {/* Global Job Alert Banner placed at the top of the discovery container */}
+          <div className="mb-6">
+            <JobAlertBanner variant="strip" dismissible />
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             {/* Left Filter Sidebar (3 cols) */}
@@ -577,8 +654,6 @@ export default function JobsPage() {
 
             {/* Middle & Right Results Area */}
             <div className={viewMode === 'dense' ? 'lg:col-span-9 space-y-4' : 'lg:col-span-5 space-y-3'}>
-              {/* Job Alert Strip */}
-              <JobAlertBanner variant="strip" dismissible />
               <div className="flex items-center justify-between px-1 mb-2 flex-wrap gap-2">
                 <span className="text-xs font-bold text-slate-500">
                   Showing <strong className="text-slate-900">{filtered.length}</strong> matching roles
@@ -731,60 +806,100 @@ export default function JobsPage() {
                 paginated.map((job) => {
                   const isSelected = selectedJob?.id === job.id;
                   const isSaved = savedIds.has(job.id);
+                  const colorScheme = getCompanyColor(job.companyName);
 
                   return (
                     <div
                       key={job.id}
                       onClick={() => setSelectedJob(job)}
-                      className={`job-card-lift bg-white rounded-2xl p-4 md:p-5 border cursor-pointer relative transition-all duration-150 ${isSelected
-                        ? 'border-[#00a7b5] shadow-lg shadow-teal-500/10 ring-2 ring-[#00a7b5]/20 -translate-y-0.5'
-                        : 'border-slate-200/90 hover:border-slate-300 hover:shadow-xs'
+                      className={`job-card-lift bg-white rounded-2xl p-5 border cursor-pointer relative transition-all duration-200 group ${isSelected
+                        ? 'border-[#00a7b5] shadow-lg shadow-teal-500/10 ring-2 ring-[#00a7b5]/25 -translate-y-0.5'
+                        : 'border-slate-200/90 hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5'
                         }`}
                     >
-                      {job.isFeatured && (
-                        <span className="absolute top-4 right-4 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1">
-                          <Flame size={11} className="text-amber-500 fill-amber-500" /> Featured
-                        </span>
-                      )}
-
-                      <div className="flex gap-3.5 items-start">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white flex items-center justify-center font-extrabold text-sm flex-shrink-0 shadow-sm shadow-teal-500/20">
-                          {job.companyInitial}
+                      {/* Top Badges */}
+                      <div className="flex items-center justify-between gap-2 mb-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200/70 text-[11px] font-mono font-bold text-emerald-800 shadow-2xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            {job.salaryFormatted || (job.salaryMin > 0 ? `$${(job.salaryMin / 1000).toFixed(0)}k–$${(job.salaryMax / 1000).toFixed(0)}k/yr` : 'Competitive Comp')}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-200/60">
+                            {job.workModeLabel}
+                          </span>
                         </div>
-                        <div className="flex-1 min-w-0 pr-12">
-                          <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-[#00a7b5] transition-colors truncate">
-                            {job.title}
-                          </h3>
-                          <p className="text-xs font-semibold text-slate-600 mt-0.5 truncate">
-                            {job.companyName}
-                          </p>
 
-                          <div className="flex items-center gap-3 mt-2 text-[11px] text-slate-500 flex-wrap">
-                            <span className="flex items-center gap-1">
-                              <MapPin size={12} className="text-slate-400" /> {job.location || 'Remote (US)'}
+                        {job.isFeatured && (
+                          <span className="text-[10px] font-extrabold text-amber-800 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-2xs shrink-0">
+                            <Flame size={11} className="text-amber-500 fill-amber-500" /> Hot Role
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex gap-4 items-start">
+                        {/* Company Logo or Initials Badge */}
+                        <div className="w-13 h-13 rounded-2xl bg-white border border-slate-200/80 p-1 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform overflow-hidden">
+                          {job.companyLogo ? (
+                            <img
+                              src={job.companyLogo}
+                              alt={job.companyName}
+                              className="w-10 h-10 object-contain rounded-xl"
+                              onError={(e) => {
+                                const target = e.currentTarget;
+                                target.style.display = 'none';
+                                const parent = target.parentElement;
+                                if (parent && !parent.querySelector('.fallback-initial')) {
+                                  const fallback = document.createElement('div');
+                                  fallback.className = `w-full h-full rounded-xl flex items-center justify-center font-black text-sm fallback-initial ${colorScheme.bg}`;
+                                  fallback.innerText = job.companyInitial;
+                                  parent.appendChild(fallback);
+                                }
+                              }}
+                            />
+                          ) : (
+                            <div className={`w-full h-full rounded-xl flex items-center justify-center font-black text-sm ${colorScheme.bg}`}>
+                              {job.companyInitial}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Title & Metadata */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 justify-between">
+                            <h3 className="font-black text-sm text-slate-900 group-hover:text-[#008b97] transition-colors truncate leading-snug">
+                              {job.title}
+                            </h3>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs font-bold text-slate-600 mt-1">
+                            <span className="text-slate-800">{job.companyName}</span>
+                            <span className="text-slate-300">·</span>
+                            <span className="flex items-center gap-1 text-slate-500 font-medium">
+                              <MapPin size={11} className="text-slate-400" /> {job.location || 'Remote (US)'}
                             </span>
-                            <span className="flex items-center gap-1 font-mono font-bold text-slate-900 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                              <DollarSign size={11} className="text-emerald-600" /> {job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k–$${(job.salaryMax / 1000).toFixed(0)}k`} <span className="font-sans font-normal text-slate-400 text-[10px]">/yr</span>
-                            </span>
-                            <span className="flex items-center gap-1 text-slate-400">
-                              <Clock size={12} /> {job.postedLabel}
+                            <span className="text-slate-300">·</span>
+                            <span className="text-slate-400 font-medium text-[11px] flex items-center gap-1">
+                              <Clock size={11} /> {job.postedLabel}
                             </span>
                           </div>
 
-                          <div className="flex gap-1.5 mt-3 flex-wrap">
-                            <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 text-[10px] font-bold border border-teal-200/60">
-                              {job.jobTypeLabel}
-                            </span>
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold border border-emerald-200/60">
-                              {job.workModeLabel}
-                            </span>
-                            <span className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[10px] font-medium border border-purple-200/50">
-                              H-1B Sponsor
-                            </span>
-                            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
-                              {job.expLabel}
-                            </span>
-                          </div>
+                          {/* Skill Tags */}
+                          {job.skills && job.skills.length > 0 && (
+                            <div className="flex gap-1.5 mt-3 flex-wrap items-center">
+                              {job.skills.slice(0, 4).map((skill: string) => (
+                                <span
+                                  key={skill}
+                                  className="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 text-[10px] font-semibold border border-slate-200/70"
+                                >
+                                  {skill}
+                                </span>
+                              ))}
+                              {job.skills.length > 4 && (
+                                <span className="text-[10px] font-bold text-slate-400">
+                                  +{job.skills.length - 4} more
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -847,13 +962,34 @@ export default function JobsPage() {
                   <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm max-h-[82vh] overflow-y-auto">
                     {/* Top company & job header */}
                     <div className="flex items-start justify-between gap-3 pb-5 border-b border-slate-100">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-base flex items-center justify-center shadow-md shadow-teal-500/20 flex-shrink-0">
-                          {selectedJob.companyInitial}
+                      <div className="flex items-center gap-3.5">
+                        <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200/80 p-1.5 flex items-center justify-center shadow-xs flex-shrink-0 overflow-hidden">
+                          {selectedJob.companyLogo ? (
+                            <img
+                              src={selectedJob.companyLogo}
+                              alt={selectedJob.companyName}
+                              className="w-11 h-11 object-contain rounded-xl"
+                              onError={(e) => {
+                                const target = e.currentTarget;
+                                target.style.display = 'none';
+                                const parent = target.parentElement;
+                                if (parent && !parent.querySelector('.fallback-initial-right')) {
+                                  const fallback = document.createElement('div');
+                                  fallback.className = 'w-full h-full rounded-xl bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-base flex items-center justify-center shadow-sm fallback-initial-right';
+                                  fallback.innerText = selectedJob.companyInitial;
+                                  parent.appendChild(fallback);
+                                }
+                              }}
+                            />
+                          ) : (
+                            <div className="w-full h-full rounded-xl bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-base flex items-center justify-center shadow-sm">
+                              {selectedJob.companyInitial}
+                            </div>
+                          )}
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">{selectedJob.companyName}</p>
-                          <h2 className="text-base font-extrabold text-slate-900 leading-tight mt-0.5">{selectedJob.title}</h2>
+                          <h2 className="text-base font-black text-slate-900 leading-tight mt-0.5">{selectedJob.title}</h2>
                         </div>
                       </div>
                     </div>

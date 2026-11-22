@@ -71,40 +71,54 @@ export default function JobAlertBanner({
   /* ── STRIP variant (compact 1-line bar) ── */
   if (variant === 'strip') {
     return (
-      <div className="relative bg-gradient-to-r from-[#00a7b5]/10 via-teal-50 to-cyan-50 border border-teal-200/60 rounded-2xl px-5 py-4">
+      <div className="relative bg-gradient-to-r from-[#00a7b5]/10 via-teal-50/80 to-cyan-50/80 border border-teal-200/60 rounded-2xl p-3 sm:px-5 sm:py-3.5 shadow-2xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pr-8 sm:pr-10">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-teal-500/15 text-teal-700 flex items-center justify-center shrink-0">
+              <Bell className="w-4 h-4 text-teal-600" />
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm font-extrabold text-slate-800">Get Daily Job Alerts</p>
+              <p className="text-[11px] text-slate-500 hidden sm:block">Curated US tech roles delivered straight to your inbox.</p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubscribe} className="flex items-center gap-2 flex-1 max-w-md w-full">
+            <div className="relative flex-1 min-w-0">
+              <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email..."
+                className="w-full pl-8 pr-3 py-2 text-xs sm:text-sm border border-slate-200/90 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#00a7b5]/20 focus:border-[#00a7b5] transition font-medium"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="shrink-0 px-4 py-2 bg-gradient-to-r from-[#00a7b5] to-[#008b97] hover:from-[#0096a3] hover:to-[#007b86] disabled:opacity-50 text-white font-extrabold rounded-xl text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm shadow-teal-500/20 cursor-pointer"
+            >
+              {loading ? 'Subscribing...' : (
+                <>
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>Subscribe Free</span>
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+
         {dismissible && (
           <button
             onClick={() => setDismissed(true)}
-            className="absolute top-3 right-3 text-slate-400 hover:text-slate-600 transition"
+            className="absolute top-3.5 right-3.5 p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/50 transition cursor-pointer"
+            title="Dismiss"
           >
             <X className="w-4 h-4" />
           </button>
         )}
-        <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="flex items-center gap-2 shrink-0">
-            <Bell className="w-4 h-4 text-teal-600 animate-bounce" />
-            <span className="text-sm font-bold text-slate-800">Get Daily Job Alerts</span>
-          </div>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="your@email.com"
-            className="flex-1 w-full sm:w-auto px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-teal-500 transition"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="shrink-0 px-4 py-2 bg-[#00a7b5] hover:bg-[#00919e] disabled:opacity-50 text-white font-bold rounded-xl text-sm transition flex items-center gap-1.5"
-          >
-            {loading ? 'Subscribing...' : (
-              <>
-                <Zap className="w-3.5 h-3.5" />
-                <span>Subscribe Free</span>
-              </>
-            )}
-          </button>
-        </form>
+
         {error && <p className="text-xs text-rose-600 font-medium mt-2">{error}</p>}
       </div>
     );
