@@ -28,6 +28,9 @@
       "@/*": [
         "./src/*"
       ],
+      "@/pages/*": [
+        "./src/legacy_pages/*"
+      ],
       "react-router-dom": [
         "./src/compat/react-router-dom.tsx"
       ]
