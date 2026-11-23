@@ -17,11 +17,17 @@ export default function GoogleCallbackPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    // Read from window.location in case useSearchParams() hasn't populated yet
+    // Read token: first check cookie (secure method), fallback to URL query param if present
+    const getCookie = (name: string) => {
+      if (typeof document === 'undefined') return null;
+      const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+      return match ? match[2] : null;
+    };
+
     const urlParams = typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search)
       : searchParams;
-    const token = urlParams.get('token') || searchParams.get('token');
+    const token = getCookie('access_token') || urlParams.get('token') || searchParams.get('token');
 
     if (!token) {
       setError('No authentication token received. Please try signing in again.');

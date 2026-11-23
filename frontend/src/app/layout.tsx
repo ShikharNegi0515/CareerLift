@@ -4,6 +4,7 @@ import { Providers } from './providers';
 import LayoutWrapper from '@/components/layout/LayoutWrapper';
 
 export const metadata: Metadata = {
+  referrer: 'no-referrer',
   title: 'CareerLift — The AI-Powered Tech Job & ATS Platform',
   description:
     'CareerLift connects pre-vetted engineers directly with tech decision makers. Zero resume fluff, verified technical skills, and 100% salary transparency upfront.',

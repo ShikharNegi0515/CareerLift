@@ -162,11 +162,21 @@ export class AuthController {
     const { user, accessToken, refreshToken } = await this.authService.generateTokensForUser(req.user);
     this.setRefreshTokenCookie(res, refreshToken);
 
+    // Set access token in a readable cookie so it is never exposed in the URL or server logs
+    res.cookie('access_token', accessToken, {
+      httpOnly: false, // accessible to client JS
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: '/',
+    });
+
     const rawFrontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3001';
     // If FRONTEND_URL contains comma-separated origins, pick the primary/first one
     const frontendUrl = rawFrontendUrl.split(',')[0].trim();
-    // Pass token via URL param — frontend reads it and stores in localStorage
-    res.redirect(`${frontendUrl}/auth/google/callback?token=${accessToken}&isNew=${!user.googleId || !user.role}`);
+    
+    // Clean redirect without sensitive JWT token in URL query string
+    res.redirect(`${frontendUrl}/auth/google/callback`);
   }
 
   private setRefreshTokenCookie(res: Response, token: string) {

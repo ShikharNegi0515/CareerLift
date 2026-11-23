@@ -75,6 +75,7 @@ function SidebarContent({
               <img
                 src={user.avatarUrl}
                 alt={user.firstName || 'User'}
+                referrerPolicy="no-referrer"
                 className="w-10 h-10 rounded-xl object-cover shadow-xs border border-slate-200"
               />
             ) : (
@@ -259,7 +260,7 @@ export default function DashboardLayout({ role, children }: Props) {
               overflow: 'hidden'
             }}>
               {user?.avatarUrl ? (
-                <img src={user.avatarUrl} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src={user.avatarUrl} alt="Avatar" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : (
                 <span>{(user?.firstName?.[0] || user?.email?.[0] || 'U').toUpperCase()}{(user?.lastName?.[0] || '').toUpperCase()}</span>
               )}

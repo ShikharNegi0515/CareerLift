@@ -326,7 +326,7 @@ export default function Navbar() {
                     }}
                   >
                     {user.avatarUrl ? (
-                      <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                      <img src={user.avatarUrl} alt="Avatar" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                     ) : (
                       <span>{(user.firstName?.[0] || user.email?.[0] || 'U').toUpperCase()}{(user.lastName?.[0] || '').toUpperCase()}</span>
                     )}
