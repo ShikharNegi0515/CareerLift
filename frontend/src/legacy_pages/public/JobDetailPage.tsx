@@ -19,6 +19,33 @@ import SeoHead from '@/components/common/SeoHead';
 import { buildJobPostingSchema, buildBreadcrumbSchema } from '@/utils/seoSchema';
 import { formatSalaryRange } from '@/utils/salary';
 
+const COMPANY_LOGOS: Record<string, string> = {
+  openai: 'https://www.google.com/s2/favicons?domain=openai.com&sz=128',
+  google: 'https://www.google.com/s2/favicons?domain=google.com&sz=128',
+  amazon: 'https://www.google.com/s2/favicons?domain=amazon.com&sz=128',
+  stripe: 'https://www.google.com/s2/favicons?domain=stripe.com&sz=128',
+  netflix: 'https://www.google.com/s2/favicons?domain=netflix.com&sz=128',
+  apple: 'https://www.google.com/s2/favicons?domain=apple.com&sz=128',
+  nvidia: 'https://www.google.com/s2/favicons?domain=nvidia.com&sz=128',
+  microsoft: 'https://www.google.com/s2/favicons?domain=microsoft.com&sz=128',
+  meta: 'https://www.google.com/s2/favicons?domain=meta.com&sz=128',
+  uber: 'https://www.google.com/s2/favicons?domain=uber.com&sz=128',
+  airbnb: 'https://www.google.com/s2/favicons?domain=airbnb.com&sz=128',
+  figma: 'https://www.google.com/s2/favicons?domain=figma.com&sz=128',
+  vercel: 'https://www.google.com/s2/favicons?domain=vercel.com&sz=128',
+  snowflake: 'https://www.google.com/s2/favicons?domain=snowflake.com&sz=128',
+  databricks: 'https://www.google.com/s2/favicons?domain=databricks.com&sz=128',
+  doordash: 'https://www.google.com/s2/favicons?domain=doordash.com&sz=128',
+  cloudflare: 'https://www.google.com/s2/favicons?domain=cloudflare.com&sz=128',
+  anthropic: 'https://www.google.com/s2/favicons?domain=anthropic.com&sz=128',
+  scale: 'https://www.google.com/s2/favicons?domain=scale.com&sz=128',
+  scaleai: 'https://www.google.com/s2/favicons?domain=scale.com&sz=128',
+  linear: 'https://www.google.com/s2/favicons?domain=linear.app&sz=128',
+  datadog: 'https://www.google.com/s2/favicons?domain=datadoghq.com&sz=128',
+  notion: 'https://www.google.com/s2/favicons?domain=notion.so&sz=128',
+  github: 'https://www.google.com/s2/favicons?domain=github.com&sz=128',
+  coinbase: 'https://www.google.com/s2/favicons?domain=coinbase.com&sz=128',
+};
 
 export default function JobDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -117,13 +144,24 @@ export default function JobDetailPage() {
           };
 
           const formattedSalary = formatSalaryRange(raw.salaryMin, raw.salaryMax);
+          const cName = raw.company?.name || raw.companyName || 'Top Company';
+          const cleanSlug = cName.toLowerCase().replace(/[^a-z0-9]/g, '');
+          // Prioritise our favicon map over the DB logo (DB may store stale Wikimedia URLs)
+          const dbLogo = raw.company?.logo;
+          const isStaleUrl = dbLogo && (dbLogo.includes('wikimedia') || dbLogo.includes('wikipedia'));
+          const cLogo =
+            COMPANY_LOGOS[raw.company?.slug] ||
+            COMPANY_LOGOS[cleanSlug] ||
+            (!isStaleUrl && dbLogo ? dbLogo : null) ||
+            `https://www.google.com/s2/favicons?domain=${cleanSlug}.com&sz=128`;
 
           const formattedJob = {
             id: raw.id,
             title: raw.title,
             company: {
-              name: raw.company?.name || raw.companyName || 'Top Company',
-              initial: (raw.company?.name || 'TC').slice(0, 2).toUpperCase(),
+              name: cName,
+              initial: cName.slice(0, 2).toUpperCase(),
+              logo: cLogo,
               location: raw.company?.location || raw.location || 'Remote',
               website: raw.company?.website || 'https://careerlift.com',
               size: raw.company?.companySize || raw.company?.size || '50–200 employees',
@@ -406,65 +444,108 @@ export default function JobDetailPage() {
         />
       )}
 
-      {/* Modern High-Impact Header — Clean, Crisp, Bright Light Aesthetic */}
-      <div className="bg-white border-b border-slate-200/80 pt-8 pb-10 px-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+      {/* ── Job Detail Header — Wellfound-style clean design ── */}
+      <div className="bg-white border-b border-slate-100 pt-7 pb-8 px-4">
         <div className="container max-w-7xl mx-auto">
-          {/* Breadcrumb Navigation */}
-          <nav className="flex items-center gap-2 text-xs text-slate-500 mb-6 flex-wrap font-medium">
+
+          {/* Breadcrumb */}
+          <nav className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-6 font-medium">
             <Link to="/" className="hover:text-teal-600 transition-colors">Home</Link>
-            <span className="text-slate-300">/</span>
+            <span>/</span>
             <Link to="/jobs" className="hover:text-teal-600 transition-colors">Jobs</Link>
-            <span className="text-slate-300">/</span>
-            <span className="text-slate-900 font-semibold truncate max-w-[280px]">{job.title}</span>
+            <span>/</span>
+            <span className="text-slate-600 font-semibold truncate max-w-[260px]">{job.title}</span>
           </nav>
 
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="flex items-start gap-5">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-teal-500 via-[#00a7b5] to-[#008b97] text-white font-black text-2xl sm:text-3xl flex items-center justify-center shadow-lg shadow-teal-500/20 flex-shrink-0 border-2 border-white ring-4 ring-teal-50">
-                {job.company.initial}
-              </div>
-              <div>
-                <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200/80">
-                    Verified Greenhouse Partner
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/80">
-                    <CheckCircle size={12} className="text-emerald-600" /> Direct to Hiring Team
-                  </span>
-                  <span className="text-[11px] font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200 font-medium">
-                    Fast Response
-                  </span>
+          {/* Header row */}
+          <div className="flex items-start gap-5">
+
+            {/* Logo */}
+            <div className="w-[68px] h-[68px] rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shadow-sm flex-shrink-0">
+              {job.company.logo ? (
+                <img
+                  src={job.company.logo}
+                  alt={job.company.name}
+                  className="w-full h-full object-contain rounded-lg"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    target.style.display = 'none';
+                    const parent = target.parentElement;
+                    if (parent && !parent.querySelector('.fallback-initial-header')) {
+                      const fallback = document.createElement('div');
+                      fallback.className = 'w-full h-full rounded-lg bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-xl flex items-center justify-center fallback-initial-header';
+                      fallback.innerText = job.company.initial;
+                      parent.appendChild(fallback);
+                    }
+                  }}
+                />
+              ) : (
+                <div className="w-full h-full rounded-lg bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-xl flex items-center justify-center">
+                  {job.company.initial}
                 </div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                  {job.title}
-                </h1>
-                <div className="flex items-center gap-4 sm:gap-6 mt-3 text-xs sm:text-sm text-slate-600 flex-wrap">
-                  <span className="flex items-center gap-1.5 font-bold text-slate-900">
-                    <Building2 size={16} className="text-teal-600" /> {job.company.name}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <MapPin size={16} className="text-teal-600" /> {job.location}
-                  </span>
-                  <span className="flex items-center gap-1.5 text-slate-500">
-                    <Clock size={16} /> Posted {job.postedAt}
-                  </span>
-                </div>
-              </div>
+              )}
             </div>
 
-            {/* Quick Action Top Pill — Crisp Light Design */}
-            <div className="flex items-center gap-3">
-              <div className="bg-slate-50/80 border border-slate-200/90 px-5 py-3.5 rounded-2xl flex items-center gap-5 shadow-xs">
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-500 block tracking-wider mb-0.5">Salary Range</span>
-                  <span className="text-lg sm:text-xl font-extrabold text-emerald-600 font-mono tracking-tight">
-                    {job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k–$${(job.salaryMax / 1000).toFixed(0)}k`} <span className="text-xs font-normal text-slate-500">/yr</span>
-                  </span>
-                </div>
-                <div className="h-9 w-px bg-slate-200" />
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-500 block tracking-wider mb-0.5">Work Mode</span>
-                  <span className="text-xs font-bold text-slate-800 block bg-white px-3 py-1 rounded-lg border border-slate-200 shadow-2xs text-center">{job.workMode}</span>
+            {/* Title + meta */}
+            <div className="flex-1 min-w-0">
+              {/* Company name + badges on one line */}
+              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                <span className="text-sm font-semibold text-slate-700">{job.company.name}</span>
+                <span className="text-slate-300">·</span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-100">
+                  <CheckCircle size={10} className="text-teal-500" /> Verified
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                  <Zap size={10} className="text-emerald-500 fill-emerald-400" /> Direct Hire
+                </span>
+              </div>
+
+              {/* Job title */}
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight mb-2">
+                {job.title}
+              </h1>
+
+              {/* Location / time */}
+              <div className="flex items-center gap-3 text-[13px] text-slate-500 flex-wrap mb-4">
+                <span className="flex items-center gap-1.5">
+                  <MapPin size={13} className="text-slate-400" /> {job.location}
+                </span>
+                <span className="text-slate-300">·</span>
+                <span className="flex items-center gap-1.5">
+                  <Clock size={13} className="text-slate-400" /> Posted {job.postedAt}
+                </span>
+              </div>
+
+              {/* Key highlights row — salary, type, mode */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                  {job.salaryFormatted || `$${(job.salaryMin/1000).toFixed(0)}k – $${(job.salaryMax/1000).toFixed(0)}k`}
+                  <span className="text-xs text-emerald-500 font-normal">/yr</span>
+                </span>
+                <span className="text-[13px] font-medium text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+                  {job.workMode}
+                </span>
+                <span className="text-[13px] font-medium text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+                  {job.jobType}
+                </span>
+                {/* Save / Share inline on desktop */}
+                <div className="ml-auto hidden sm:flex items-center gap-1.5">
+                  <button
+                    onClick={handleToggleSave}
+                    disabled={saveLoading}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                      saved ? 'bg-teal-50 border-teal-200 text-teal-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {saveLoading ? <Loader2 size={13} className="animate-spin" /> : <Bookmark size={13} fill={saved ? '#00a7b5' : 'none'} />}
+                    {saved ? 'Saved' : 'Save'}
+                  </button>
+                  <button
+                    onClick={handleShare}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition-all cursor-pointer"
+                  >
+                    <Share2 size={13} /> {copied ? '✓ Copied' : 'Share'}
+                  </button>
                 </div>
               </div>
             </div>
@@ -472,151 +553,92 @@ export default function JobDetailPage() {
         </div>
       </div>
 
-      <section className="py-10 bg-[#f8fafc] min-h-screen">
+      <section className="py-8 bg-slate-50 min-h-screen">
         <div className="container max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Main content (8 cols) */}
-            <div className="lg:col-span-8 space-y-6">
-              {/* Job Highlights & Actions Card */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
-                <div className="flex items-center gap-2 flex-wrap mb-5">
-                  <span className="px-3 py-1 rounded-lg bg-teal-50 text-teal-800 text-xs font-bold border border-teal-200/60">
-                    {job.jobType}
-                  </span>
-                  <span className="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200/60">
-                    {job.workMode}
-                  </span>
-                  <span className="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">
-                    {job.experienceLevel} Level
-                  </span>
-                  <span className="px-3 py-1 rounded-lg bg-purple-50 text-purple-700 text-xs font-bold border border-purple-200/60">
-                    H-1B Transfer Available
+            <div className="lg:col-span-8 space-y-5">
+              {/* Job Highlights & Compensation Card */}
+              <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+
+                {/* Card header with tags */}
+                <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-100 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-semibold border border-teal-100">
+                      {job.jobType}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold border border-slate-200">
+                      {job.experienceLevel} Level
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-semibold border border-violet-100">
+                      H-1B Sponsor
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
+                    <CheckCircle size={11} className="text-emerald-500" /> 100% Verified Posting
                   </span>
                 </div>
 
-                {/* US Compensation & Transparency Visualizer — Light Executive Design */}
-                <div className="mb-6 p-6 rounded-2xl bg-gradient-to-br from-teal-50/50 via-white to-emerald-50/40 border border-teal-200/80 shadow-xs relative overflow-hidden">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-teal-100">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs">
-                        <DollarSign size={17} />
+                {/* Total Compensation — big impactful metrics */}
+                <div className="p-6">
+                  {/* TC label */}
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-lg bg-teal-600 text-white flex items-center justify-center">
+                        <DollarSign size={13} />
                       </div>
-                      <div>
-                        <span className="text-xs font-black uppercase tracking-wider text-slate-900 block">
-                          Total Compensation Package (TC)
-                        </span>
-                        <span className="text-[11px] text-slate-500 font-medium">Audited against verified US tech benchmark bands</span>
-                      </div>
+                      <p className="text-xs font-bold text-slate-700 uppercase tracking-widest">Total Compensation (TC)</p>
                     </div>
-                    <span className="text-[11px] font-mono font-bold text-teal-800 bg-white px-3 py-1 rounded-full border border-teal-200/80 shadow-2xs">
-                      Pay Transparency Compliant
+                    <span className="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200 whitespace-nowrap">
+                      ✓ Pay Transparent
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Base Salary</span>
-                      <span className="text-xl font-black text-slate-900 font-mono">
-                        {job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k–$${(job.salaryMax / 1000).toFixed(0)}k`}
-                      </span>
-                      <span className="text-[11px] text-slate-500 block mt-0.5 font-medium">Annual Guaranteed</span>
+                  {/* 3 big metric columns */}
+                  <div className="grid grid-cols-3 divide-x divide-slate-100 border border-slate-100 rounded-xl overflow-hidden bg-slate-50/50">
+                    <div className="px-5 py-5">
+                      <p className="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-2">Base Salary</p>
+                      <p className="text-xl sm:text-2xl font-black text-slate-900 font-mono leading-none">
+                        {job.salaryFormatted || `$${(job.salaryMin/1000).toFixed(0)}k–$${(job.salaryMax/1000).toFixed(0)}k`}
+                      </p>
+                      <p className="text-xs text-slate-400 mt-1.5 font-medium">Annual · Guaranteed</p>
                     </div>
-                    <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Equity Grants</span>
-                      <span className="text-xl font-black text-teal-700 font-mono">0.10% – 0.25%</span>
-                      <span className="text-[11px] text-slate-500 block mt-0.5 font-medium">4-Year Vesting Schedule</span>
+                    <div className="px-5 py-5">
+                      <p className="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-2">Equity</p>
+                      <p className="text-xl sm:text-2xl font-black text-teal-600 font-mono leading-none">0.10–0.25%</p>
+                      <p className="text-xs text-slate-400 mt-1.5 font-medium">4-yr vesting</p>
                     </div>
-                    <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Response SLA</span>
-                      <span className="text-xl font-black text-emerald-700">&lt; 48 Hours</span>
-                      <span className="text-[11px] text-slate-500 block mt-0.5 font-medium">Direct Hiring Team Feedback</span>
+                    <div className="px-5 py-5">
+                      <p className="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-2">Response</p>
+                      <p className="text-xl sm:text-2xl font-black text-emerald-600 leading-none">&lt; 48 hrs</p>
+                      <p className="text-xs text-slate-400 mt-1.5 font-medium">Direct from team</p>
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-teal-100/70 flex items-center justify-between text-[11px] text-slate-600 flex-wrap gap-2">
-                    <span className="flex items-center gap-1.5 font-medium">
-                      🇺🇸 Standard US Employment Authorization (Citizen, Green Card, or H-1B transfer).
-                    </span>
-                    <span className="font-bold text-emerald-700 flex items-center gap-1 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
-                      <CheckCircle size={12} className="text-emerald-600" /> 100% Verified Posting
-                    </span>
-                  </div>
+                  {/* Footer note */}
+                  <p className="text-[11px] text-slate-400 mt-3">🇺🇸 Citizen · Green Card · H-1B Transfer welcome</p>
                 </div>
 
-                <div className="flex flex-col gap-3">
-                  {/* Role error banner — shown when employer clicks Apply */}
-                  {roleError && (
-                    <div className="flex items-center gap-2.5 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs">
-                      <AlertCircle size={16} className="text-amber-600 shrink-0" />
-                      <span>{roleError}</span>
-                      <button
-                        onClick={() => setRoleError(null)}
-                        className="ml-auto font-bold text-amber-900 hover:text-amber-950"
-                        title="Dismiss"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="flex items-center gap-3 flex-wrap">
-                    {/* Only show Apply Now to job seekers or unauthenticated users */}
-                    {user?.role !== 'employer' && (
-                      applied ? (
-                        <span className="px-6 py-3 rounded-xl bg-emerald-100/80 text-emerald-900 border border-emerald-300 font-bold text-sm inline-flex items-center gap-2">
-                          <CheckCircle size={16} className="text-emerald-700" /> Application Submitted!
-                        </span>
-                      ) : isAuthenticated ? (
-                        <button
-                          onClick={handleOpenApply}
-                          className="px-6 py-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-sm transition-all shadow-md shadow-teal-500/25 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                        >
-                          <Briefcase size={16} /> 1-Click Profile Apply
-                        </button>
-                      ) : (
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <button
-                            onClick={() => {
-                              setRoleError(null);
-                              setShowNudgeModal(true);
-                            }}
-                            className="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition-all shadow-md shadow-slate-900/20 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] cursor-pointer border border-slate-700"
-                          >
-                            <Zap size={16} className="text-amber-400 fill-amber-400" /> Apply without Login
-                          </button>
-                          <button
-                            onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
-                            className="px-5 py-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white font-extrabold text-sm transition-all shadow-md shadow-teal-500/25 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                          >
-                            <ShieldCheck size={16} /> Login & Apply
-                          </button>
-                        </div>
-                      )
-                    )}
-                    <button
-                      onClick={handleToggleSave}
-                      disabled={saveLoading}
-                      className={`px-5 py-3 rounded-xl border text-sm font-bold transition-all flex items-center gap-2 ${
-                        saved
-                          ? 'bg-teal-50 border-teal-300 text-teal-800'
-                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {saveLoading ? <Loader2 size={16} className="animate-spin text-teal-600" /> : (
-                        <Bookmark size={16} fill={saved ? '#00a7b5' : 'none'} className={saved ? 'text-teal-600' : ''} />
-                      )}
-                      {saved ? 'Saved' : 'Save Job'}
-                    </button>
-                    <button
-                      onClick={handleShare}
-                      className="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold transition-all flex items-center gap-2"
-                    >
-                      <Share2 size={16} /> {copied ? 'Link Copied!' : 'Share'}
-                    </button>
-                  </div>
+                {/* Mobile save / share */}
+                <div className="px-6 pb-5 sm:hidden flex items-center gap-2">
+                  <button
+                    onClick={handleToggleSave}
+                    disabled={saveLoading}
+                    className={`flex-1 py-2 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                      saved ? 'bg-teal-50 border-teal-200 text-teal-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {saveLoading ? <Loader2 size={14} className="animate-spin" /> : <Bookmark size={14} fill={saved ? '#00a7b5' : 'none'} />}
+                    {saved ? 'Saved' : 'Save Job'}
+                  </button>
+                  <button
+                    onClick={handleShare}
+                    className="flex-1 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Share2 size={14} /> {copied ? '✓ Copied' : 'Share'}
+                  </button>
                 </div>
               </div>
-
               {/* Description & Structured Content */}
               <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
                 <h3 className="font-extrabold text-xl text-slate-900 pb-3 mb-5 border-b border-slate-100 flex items-center justify-between">
@@ -794,33 +816,41 @@ export default function JobDetailPage() {
             </div>
 
             {/* Sidebar (4 cols) */}
-            <div className="lg:col-span-4 space-y-6">
-              {/* Quick Apply Card (Matches Wokab-style action options) */}
+            <div className="lg:col-span-4 space-y-5">
+              {/* ── Quick Apply Card — dark for strong CTA contrast ── */}
               {user?.role !== 'employer' && (
-                <div className="bg-slate-900 text-white rounded-2xl p-5 shadow-lg border border-slate-800 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-36 h-36 bg-teal-500/10 rounded-full blur-2xl pointer-events-none" />
-                  <div className="relative z-10">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-extrabold tracking-widest uppercase bg-teal-500/20 text-teal-300 px-2.5 py-0.5 rounded-full border border-teal-500/30">
+                <div className="bg-slate-900 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden">
+                  {/* Subtle bg glow */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-teal-900/20 via-transparent to-transparent pointer-events-none" />
+
+                  <div className="relative">
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-[10px] font-bold tracking-widest uppercase text-teal-400 bg-teal-900/60 px-2.5 py-1 rounded-full border border-teal-700/50">
                         QUICK APPLY
                       </span>
-                      <span className="text-[11px] text-slate-400 font-medium">Direct to hiring team</span>
+                      <span className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Direct to team
+                      </span>
                     </div>
 
-                    <h3 className="font-extrabold text-base text-white mb-0.5">Apply for this Role</h3>
-                    <p className="text-[11px] text-slate-400 mb-4">No account required · Direct to team</p>
+                    <h3 className="font-bold text-base text-white mb-0.5">Apply for this Role</h3>
+                    <p className="text-xs text-slate-400 mb-5">No account required · Hiring manager reviews directly</p>
+
+                    {roleError && (
+                      <div className="mb-4 flex items-center gap-2 bg-amber-900/30 border border-amber-700/50 text-amber-300 rounded-xl p-3 text-xs">
+                        <AlertCircle size={15} className="text-amber-400 shrink-0" />
+                        <span>{roleError}</span>
+                        <button onClick={() => setRoleError(null)} className="ml-auto font-bold text-amber-300">✕</button>
+                      </div>
+                    )}
 
                     {applied ? (
-                      <div className="p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs font-bold flex items-center gap-2">
+                      <div className="p-4 rounded-xl bg-emerald-900/30 border border-emerald-700/50 text-emerald-300 text-xs font-semibold flex items-center gap-2.5">
                         <CheckCircle size={18} className="text-emerald-400 shrink-0" />
-                        <span>Application submitted! Check your email for confirmation.</span>
+                        <span>Application submitted! Check your email.</span>
                       </div>
                     ) : (
                       <div className="space-y-2.5">
-                        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                          How would you like to apply?
-                        </p>
-
                         {/* Option 1: Apply without Login */}
                         <button
                           type="button"
@@ -828,19 +858,17 @@ export default function JobDetailPage() {
                             setRoleError(null);
                             setShowNudgeModal(true);
                           }}
-                          className="w-full text-left p-3.5 rounded-xl bg-slate-800 hover:bg-slate-750 border border-slate-700/90 hover:border-amber-400/50 transition-all flex items-center gap-3 group cursor-pointer shadow-sm active:scale-[0.99]"
+                          className="w-full text-left p-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-900 transition-all flex items-center gap-3 group cursor-pointer shadow-md active:scale-[0.99]"
                         >
-                          <div className="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30 group-hover:scale-105 transition-transform">
-                            <Zap size={18} className="fill-amber-400/30 text-amber-400" />
+                          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-100">
+                            <Zap size={18} className="fill-amber-400 text-amber-400" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="font-bold text-xs text-white group-hover:text-amber-300 transition-colors flex items-center justify-between">
+                            <div className="font-bold text-xs text-slate-800 flex items-center justify-between">
                               <span>Apply without Login</span>
-                              <ChevronRight size={14} className="text-slate-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all" />
+                              <ChevronRight size={14} className="text-slate-400 group-hover:translate-x-0.5 transition-all" />
                             </div>
-                            <div className="text-[11px] text-slate-400 truncate">
-                              Quick apply · No account needed
-                            </div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">Quick apply · No account needed</div>
                           </div>
                         </button>
 
@@ -854,17 +882,17 @@ export default function JobDetailPage() {
                               navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
                             }
                           }}
-                          className="w-full text-left p-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 transition-all flex items-center gap-3 group cursor-pointer shadow-sm active:scale-[0.99]"
+                          className="w-full text-left p-3.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white transition-all flex items-center gap-3 group cursor-pointer active:scale-[0.99]"
                         >
-                          <div className="w-9 h-9 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-200 group-hover:scale-105 transition-transform">
-                            <ShieldCheck size={18} className="text-teal-600" />
+                          <div className="w-9 h-9 rounded-xl bg-teal-500 text-white flex items-center justify-center shrink-0 border border-teal-400/30">
+                            <ShieldCheck size={18} />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="font-bold text-xs text-slate-900 group-hover:text-teal-700 transition-colors flex items-center justify-between">
+                            <div className="font-bold text-xs text-white flex items-center justify-between">
                               <span>{isAuthenticated ? '1-Click Profile Apply' : 'Login & Apply'}</span>
-                              <ChevronRight size={14} className="text-slate-400 group-hover:text-teal-700 group-hover:translate-x-0.5 transition-all" />
+                              <ChevronRight size={14} className="text-teal-200 group-hover:translate-x-0.5 transition-all" />
                             </div>
-                            <div className="text-[11px] text-slate-500 truncate">
+                            <div className="text-[11px] text-teal-100 mt-0.5">
                               {isAuthenticated ? 'Use saved verified resume' : 'Save profile & track applications'}
                             </div>
                           </div>
@@ -876,11 +904,11 @@ export default function JobDetailPage() {
               )}
 
               {/* Job overview */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
-                <h3 className="font-extrabold text-base text-slate-900 pb-3 mb-4 border-b border-slate-100">
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <h3 className="font-bold text-sm text-slate-900 pb-3 mb-4 border-b border-slate-100 uppercase tracking-wider">
                   Job Overview
                 </h3>
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   {[
                     { icon: DollarSign, label: 'Salary', value: job.salaryFormatted || `$${(job.salaryMin / 1000).toFixed(0)}k – $${(job.salaryMax / 1000).toFixed(0)}k /yr` },
                     { icon: Briefcase, label: 'Job Type', value: job.jobType },
@@ -888,13 +916,13 @@ export default function JobDetailPage() {
                     { icon: MapPin, label: 'Location', value: job.location },
                     { icon: Clock, label: 'Deadline', value: job.deadline },
                   ].map((item) => (
-                    <div key={item.label} className="flex items-start gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-100">
-                        <item.icon size={16} />
+                    <div key={item.label} className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-100">
+                        <item.icon size={15} />
                       </div>
                       <div>
-                        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{item.label}</p>
-                        <p className="text-xs sm:text-sm font-bold text-slate-800">{item.value}</p>
+                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{item.label}</p>
+                        <p className="text-xs font-bold text-slate-800 mt-0.5">{item.value}</p>
                       </div>
                     </div>
                   ))}
@@ -902,41 +930,61 @@ export default function JobDetailPage() {
               </div>
 
               {/* Company info */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
-                <h3 className="font-extrabold text-base text-slate-900 pb-3 mb-4 border-b border-slate-100">
-                  About {job.company.name}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <h3 className="font-bold text-sm text-slate-900 pb-3 mb-4 border-b border-slate-100 uppercase tracking-wider">
+                  About the Company
                 </h3>
-                <div className="flex flex-col items-center text-center mb-5">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 text-white font-extrabold text-xl flex items-center justify-center mb-3 shadow-md shadow-teal-500/20">
-                    {job.company.initial}
+                <div className="flex flex-col items-center text-center mb-4">
+                  {/* Company logo or fallback */}
+                  <div className="w-14 h-14 rounded-2xl bg-white border-2 border-slate-100 p-1 flex items-center justify-center mb-3 shadow-sm">
+                    {job.company.logo ? (
+                      <img
+                        src={job.company.logo}
+                        alt={job.company.name}
+                        className="w-full h-full object-contain rounded-xl"
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          target.style.display = 'none';
+                          const parent = target.parentElement;
+                          if (parent && !parent.querySelector('.sidebar-fallback-logo')) {
+                            const fallback = document.createElement('div');
+                            fallback.className = 'w-full h-full rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white font-bold text-lg flex items-center justify-center sidebar-fallback-logo';
+                            fallback.innerText = job.company.initial;
+                            parent.appendChild(fallback);
+                          }
+                        }}
+                      />
+                    ) : (
+                      <div className="w-full h-full rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white font-bold text-lg flex items-center justify-center">
+                        {job.company.initial}
+                      </div>
+                    )}
                   </div>
-                  <h4 className="font-extrabold text-base text-slate-900">
-                    {job.company.name}
-                  </h4>
-                  <span className="text-xs text-teal-700 font-semibold mt-0.5">Verified US Employer</span>
+                  <h4 className="font-bold text-sm text-slate-900">{job.company.name}</h4>
+                  <span className="text-[11px] text-teal-600 font-medium mt-0.5">✓ Verified US Employer</span>
                 </div>
 
-                <div className="space-y-2.5 mb-5 text-xs text-slate-600">
+                <div className="space-y-2 mb-4 text-xs text-slate-600">
                   {[
                     { icon: Globe, label: job.company.website, href: job.company.website },
                     { icon: MapPin, label: job.company.location },
                     { icon: Users, label: job.company.size },
                     { icon: Building2, label: job.company.industry },
                   ].map((item, i) => (
-                    <div key={i} className="flex items-center gap-2.5">
-                      <item.icon size={14} className="text-teal-600 shrink-0" />
+                    <div key={i} className="flex items-center gap-2">
+                      <item.icon size={13} className="text-teal-500 shrink-0" />
                       {item.href ? (
-                        <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-teal-700 hover:text-teal-800 hover:underline truncate flex items-center gap-1 font-medium">
+                        <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-teal-600 hover:underline truncate flex items-center gap-1 font-medium">
                           {item.label} <ExternalLink size={10} />
                         </a>
                       ) : (
-                        <span className="truncate">{item.label}</span>
+                        <span className="truncate text-slate-500">{item.label}</span>
                       )}
                     </div>
                   ))}
                 </div>
 
-                <Link to="/companies" className="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold text-center block transition-colors">
+                <Link to="/companies" className="w-full py-2 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold text-center block transition-colors">
                   View All Companies
                 </Link>
               </div>
