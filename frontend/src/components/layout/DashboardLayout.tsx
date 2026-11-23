@@ -71,14 +71,22 @@ function SidebarContent({
       {user && (
         <div className="p-3 mx-3 mt-3.5 mb-1 rounded-2xl bg-gradient-to-b from-slate-50/90 to-slate-100/50 border border-slate-200/70 shadow-2xs flex items-center gap-3 flex-shrink-0">
           <div className="relative shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00a7b5] via-teal-600 to-[#008b97] text-white font-bold text-xs flex items-center justify-center shadow-xs">
-              {user.firstName?.[0] || 'U'}{user.lastName?.[0] || ''}
-            </div>
+            {user.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt={user.firstName || 'User'}
+                className="w-10 h-10 rounded-xl object-cover shadow-xs border border-slate-200"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00a7b5] via-teal-600 to-[#008b97] text-white font-bold text-xs flex items-center justify-center shadow-xs uppercase">
+                {(user.firstName?.[0] || user.email?.[0] || 'U')}
+              </div>
+            )}
             <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
           </div>
           <div className="min-w-0 flex-1">
             <p className="m-0 font-bold text-xs text-slate-900 truncate tracking-tight">
-              {user.firstName || 'User'} {user.lastName || ''}
+              {user.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : (user.email ? user.email.split('@')[0] : 'User')}
             </p>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span
@@ -226,7 +234,7 @@ export default function DashboardLayout({ role, children }: Props) {
                 {roleLabel} Console
               </p>
               <p style={{ margin:0,fontSize:'0.75rem',color:'#9ca3af',marginTop:1 }}>
-                Welcome back, {user?.firstName} 👋
+                Welcome back, {user?.firstName ? `${user.firstName}${user.lastName ? ` ${user.lastName}` : ''}` : (user?.email ? user.email.split('@')[0] : 'User')} 👋
               </p>
             </div>
           </div>
@@ -248,8 +256,13 @@ export default function DashboardLayout({ role, children }: Props) {
               flexShrink:0,cursor:'pointer',
               boxShadow:'0 2px 6px rgba(0,167,181,0.25)',
               letterSpacing:'-0.3px',
+              overflow: 'hidden'
             }}>
-              {user?.firstName?.[0]}{user?.lastName?.[0]}
+              {user?.avatarUrl ? (
+                <img src={user.avatarUrl} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                <span>{(user?.firstName?.[0] || user?.email?.[0] || 'U').toUpperCase()}{(user?.lastName?.[0] || '').toUpperCase()}</span>
+              )}
             </div>
           </div>
         </header>

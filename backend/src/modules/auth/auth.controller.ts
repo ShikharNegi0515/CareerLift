@@ -1,4 +1,5 @@
 import { Controller, Post, Put, Body, Req, Res, Get, Query, UseGuards, HttpCode, UnauthorizedException } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Response, Request } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -85,6 +86,7 @@ export class AuthController {
     return { message: 'Logged out successfully' };
   }
 
+  @SkipThrottle({ default: true, auth: true })
   @UseGuards(JwtAuthGuard)
   @Get('me')
   getProfile(@Req() req: any) {

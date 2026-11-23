@@ -9,19 +9,23 @@ import api from '@/api/client';
 import type { Job, Application } from '@/types';
 
 export default function EmployerDashboard() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applicants, setApplicants] = useState<any[]>([]);
 
   useEffect(() => {
+    // Wait until the auth store has resolved before making API calls
+    if (authLoading) return;
+
     async function loadEmployerData() {
+      setLoading(true);
       try {
         // Check if company profile exists
         const compRes = await api.get('/companies/my-company').catch(() => null);
         if (!compRes?.data) {
-          // Show inline prompt instead of hard redirect (avoids spinner loop)
           setNeedsOnboarding(true);
           return;
         }
@@ -42,11 +46,12 @@ export default function EmployerDashboard() {
       } catch (err) {
         console.error('Failed to load employer dashboard data', err);
       } finally {
+        setLoading(false);
       }
     }
 
     loadEmployerData();
-  }, [navigate]);
+  }, [authLoading]);
 
   const activeJobsCount = jobs.filter((j) => j.status === 'published').length;
   const totalApplicantsCount = applicants.length;
@@ -60,6 +65,15 @@ export default function EmployerDashboard() {
     { icon: TrendingUp, label: 'Shortlisted / Hired', value: shortlistedCount.toString(), color: '#6f42c1' },
   ];
 
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '55vh' }}>
+        <div style={{ width: 40, height: 40, border: '3px solid #e5e7eb', borderTop: '3px solid #00a7b5', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      </div>
+    );
+  }
+
   if (needsOnboarding) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '55vh', gap: 20, textAlign: 'center' }}>
@@ -71,7 +85,7 @@ export default function EmployerDashboard() {
           Complete your company profile to start posting jobs and receiving applications.
         </p>
         <button
-          onClick={() => navigate('/employer/onboarding')}
+          onClick={() => navigate('/employer/company')}
           style={{
             background: 'linear-gradient(135deg,#00a7b5,#008b97)',
             color: '#fff', border: 'none', borderRadius: 10,
@@ -96,7 +110,7 @@ export default function EmployerDashboard() {
           <h1 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.625rem', color: '#212529', marginBottom: '0.25rem' }}>
             Employer Dashboard 🏢
           </h1>
-          <p style={{ color: '#6c757d' }}>Welcome back, {user?.firstName}. Here's your hiring overview.</p>
+          <p style={{ color: '#6c757d' }}>Welcome back, {user?.firstName ? `${user.firstName}${user.lastName ? ` ${user.lastName}` : ''}` : (user?.email ? user.email.split('@')[0] : 'Employer')}. Here's your hiring overview.</p>
         </div>
         <Link to="/employer/jobs/new" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <PlusCircle size={16} /> Post a Job

@@ -57,12 +57,12 @@ import { JobView } from './modules/jobs/job-view.entity.js';
       {
         name: 'default',
         ttl: 60000, // 60 seconds
-        limit: 100, // 100 requests per minute general
+        limit: 300, // Increased general limit for active dashboard navigation
       },
       {
         name: 'auth',
         ttl: 60000, // 60 seconds
-        limit: 15,  // 15 requests per minute on auth
+        limit: 120, // Increased auth limit to avoid 429 on profile refresh & SSE
       },
     ]),
     TypeOrmModule.forRootAsync({

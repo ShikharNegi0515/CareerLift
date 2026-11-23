@@ -188,10 +188,20 @@ export class AuthService {
     let user = await this.usersRepository.findOne({ where: { googleId: googleUser.googleId } });
 
     if (user) {
-      // Update avatar in case it changed
+      // Update avatar and backfill name if missing
+      const updates: Partial<User> = {};
       if (googleUser.avatarUrl && user.avatarUrl !== googleUser.avatarUrl) {
-        await this.usersRepository.update(user.id, { avatarUrl: googleUser.avatarUrl });
-        user.avatarUrl = googleUser.avatarUrl;
+        updates.avatarUrl = googleUser.avatarUrl;
+      }
+      if (!user.firstName && googleUser.firstName) {
+        updates.firstName = googleUser.firstName;
+      }
+      if (!user.lastName && googleUser.lastName) {
+        updates.lastName = googleUser.lastName;
+      }
+      if (Object.keys(updates).length > 0) {
+        await this.usersRepository.update(user.id, updates);
+        Object.assign(user, updates);
       }
       return user;
     }
@@ -200,13 +210,17 @@ export class AuthService {
     user = await this.usersRepository.findOne({ where: { email: googleUser.email } });
 
     if (user) {
-      // Link Google account to existing user
+      // Link Google account to existing user and backfill name if missing
       await this.usersRepository.update(user.id, {
         googleId: googleUser.googleId,
         avatarUrl: googleUser.avatarUrl ?? user.avatarUrl,
+        firstName: user.firstName || googleUser.firstName,
+        lastName: user.lastName || googleUser.lastName,
         isEmailVerified: true, // Google verifies emails
       });
       user.googleId = googleUser.googleId;
+      user.firstName = user.firstName || googleUser.firstName;
+      user.lastName = user.lastName || googleUser.lastName;
       return user;
     }
 

@@ -55,9 +55,11 @@ export default function GoogleCallbackPage() {
         } else {
           navigate(target, { replace: true });
         }
-      } catch {
-        localStorage.removeItem('access_token');
-        document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+      } catch (err: any) {
+        if (err?.response?.status === 401) {
+          localStorage.removeItem('access_token');
+          document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+        }
         setError('Failed to complete sign-in. Please try again.');
       }
     };

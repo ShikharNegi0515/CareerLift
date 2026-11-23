@@ -24,10 +24,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const res = await api.get<User>('/auth/me');
       setUser(res.data);
-    } catch {
-      setUser(null);
-      localStorage.removeItem('access_token');
-      document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+    } catch (err: any) {
+      if (err?.response?.status === 401) {
+        setUser(null);
+        localStorage.removeItem('access_token');
+        document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+      }
     }
   }, []);
 

@@ -13,12 +13,17 @@ import NotificationBell from './NotificationBell';
 
 
 export default function Navbar() {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [jobsOpen, setJobsOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Close user menu on outside click
   useEffect(() => {
@@ -35,6 +40,8 @@ export default function Navbar() {
 
   // Hide on scroll down, show on scroll up — always visible at top (hero section)
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+
     let lastScrollY = window.scrollY;
     let ticking = false;
 
@@ -279,7 +286,13 @@ export default function Navbar() {
 
         {/* Desktop Actions */}
         <div className="hidden lg:flex items-center gap-3">
-          {isAuthenticated && user ? (
+          {!mounted || isLoading ? (
+            /* Skeleton while auth resolves — prevents flash of logged-out state */
+            <div className="flex items-center gap-2 animate-pulse">
+              <div className="w-24 h-8 rounded-xl bg-slate-200" />
+              <div className="w-9 h-9 rounded-full bg-slate-200" />
+            </div>
+          ) : isAuthenticated && user ? (
             <div className="flex items-center gap-3">
               {user.role === UserRole.EMPLOYER ? (
                 <Link
@@ -306,16 +319,22 @@ export default function Navbar() {
                   title={cred.name}
                 >
                   <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-black tracking-wider shadow-sm"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-black tracking-wider shadow-sm overflow-hidden"
                     style={{
                       background: cred.bg,
                       boxShadow: `0 0 0 2px white, 0 0 0 3.5px ${cred.ring}`,
                     }}
                   >
-                    {user.firstName?.[0]?.toUpperCase()}{user.lastName?.[0]?.toUpperCase()}
+                    {user.avatarUrl ? (
+                      <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                    ) : (
+                      <span>{(user.firstName?.[0] || user.email?.[0] || 'U').toUpperCase()}{(user.lastName?.[0] || '').toUpperCase()}</span>
+                    )}
                   </div>
                   <div className="flex flex-col items-start">
-                    <span className="text-[11px] font-bold text-slate-800 leading-tight truncate max-w-[80px]">{user.firstName}</span>
+                    <span className="text-[11px] font-bold text-slate-800 leading-tight truncate max-w-[80px]">
+                      {user.firstName || user.email?.split('@')[0] || 'User'}
+                    </span>
                     <span className="text-[10px] font-bold uppercase tracking-widest leading-tight" style={{ color: cred.ring }}>{cred.name}</span>
                   </div>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
@@ -324,7 +343,9 @@ export default function Navbar() {
                 {userMenuOpen && (
                   <div className="absolute top-full right-0 mt-2 w-56 bg-white shadow-xl shadow-slate-900/10 border border-slate-100 rounded-2xl py-2 z-50 animate-fadeIn">
                     <div className="px-4 py-3 border-b border-slate-100 mb-1">
-                      <p className="text-xs font-bold text-slate-900">{user.firstName} {user.lastName}</p>
+                      <p className="text-xs font-bold text-slate-900">
+                        {user.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : (user.email?.split('@')[0] || 'User')}
+                      </p>
                       <p className="text-[11px] text-slate-500 truncate mt-0.5">{user.email}</p>
                     </div>
                     <Link
@@ -445,7 +466,12 @@ export default function Navbar() {
             <Link to="/about" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>About Us</Link>
             <Link to="/contact" className="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-800 hover:bg-slate-50 hover:text-[#00a7b5]" onClick={() => setMobileOpen(false)}>Contact</Link>
             <hr className="my-2 border-slate-100" />
-            {isAuthenticated ? (
+            {!mounted || isLoading ? (
+              <div className="flex flex-col gap-2.5 pt-1 animate-pulse">
+                <div className="h-10 rounded-xl bg-slate-100" />
+                <div className="h-10 rounded-xl bg-slate-100" />
+              </div>
+            ) : isAuthenticated ? (
               <>
                 <Link to={dashboardPath} className="btn btn-primary w-full text-center py-2.5 font-bold" onClick={() => setMobileOpen(false)}>
                   Dashboard

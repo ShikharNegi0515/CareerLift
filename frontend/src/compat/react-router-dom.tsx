@@ -78,6 +78,7 @@ export function useParams<T extends Record<string, string>>(): T {
 
     // If on a static route like /employer/applicants or /jobs, "applicants" / "jobs" is NOT an id or slug
     const knownStaticSegments = new Set([
+      'employer', 'seeker', 'admin',
       'applicants', 'company', 'dashboard', 'jobs', 'profile', 'settings',
       'messages', 'recommendations', 'resumes', 'saved-jobs', 'saved',
       'applications', 'users', 'categories', 'blog', 'support', 'newsletter',

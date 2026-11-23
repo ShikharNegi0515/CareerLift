@@ -51,9 +51,10 @@ export enum ExperienceLevel {
 export interface User {
   id: string;
   email: string;
-  firstName: string;
-  lastName: string;
+  firstName: string | null;
+  lastName: string | null;
   role: UserRole;
+  avatarUrl: string | null;
   isEmailVerified: boolean;
   createdAt: string;
   updatedAt: string;
