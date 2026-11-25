@@ -5,7 +5,7 @@ import {
   Users, UserCheck, Briefcase, ShieldAlert, Clock, Search,
   Download, Eye, Trash2, Edit2, CheckCircle2, AlertCircle,
   Loader2, Phone, Mail, Building, X, ChevronLeft, ChevronRight,
-  Filter, Sparkles, Shield
+  Filter, Sparkles, Shield, AlertTriangle
 } from 'lucide-react';
 import { UserRole } from '@/types';
 import api from '@/api/client';
@@ -55,6 +55,7 @@ export default function AdminUsers() {
   // Modals / State
   const [viewingUser, setViewingUser] = useState<UserItem | null>(null);
   const [editingUser, setEditingUser] = useState<UserItem | null>(null);
+  const [deletingUser, setDeletingUser] = useState<UserItem | null>(null);
   const [selectedRole, setSelectedRole] = useState<string>('');
   const [actionLoading, setActionLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -221,30 +222,34 @@ export default function AdminUsers() {
     }
   };
 
-  // Delete User Handler
-  const handleDeleteUser = async (u: UserItem) => {
+  // Delete User Handler (opens custom confirmation modal)
+  const handleDeleteUser = (u: UserItem) => {
     if (!isSuperAdmin) {
-      alert('Only Super Admin can delete users.');
+      setMessage({ type: 'error', text: 'Only Super Admin can delete users.' });
       return;
     }
     if (u.id === currentUser?.id) {
-      alert('You cannot delete your own account.');
+      setMessage({ type: 'error', text: 'You cannot delete your own account.' });
       return;
     }
-    const confirm = window.confirm(
-      `Are you sure you want to permanently delete user "${u.firstName} ${u.lastName}" (${u.email})? This action cannot be undone.`
-    );
-    if (!confirm) return;
+    setDeletingUser(u);
+  };
 
+  const confirmDeleteUser = async () => {
+    if (!deletingUser) return;
+    setActionLoading(true);
     try {
-      await api.delete(`/admin/users/${u.id}`);
-      setUsers((prev) => prev.filter((item) => item.id !== u.id));
+      await api.delete(`/admin/users/${deletingUser.id}`);
+      setUsers((prev) => prev.filter((item) => item.id !== deletingUser.id));
       setMessage({ type: 'success', text: 'User deleted successfully.' });
+      setDeletingUser(null);
     } catch (err: any) {
       setMessage({
         type: 'error',
         text: err?.response?.data?.message || 'Failed to delete user.',
       });
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -852,6 +857,109 @@ export default function AdminUsers() {
                 {actionLoading && <Loader2 size={14} className="animate-spin" />}
                 <span>Save Role</span>
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete User Confirmation Modal */}
+      {deletingUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+          onClick={() => !actionLoading && setDeletingUser(null)}
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl border border-slate-200/80 max-w-md w-full overflow-hidden animate-fadeIn"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Warm gradient header */}
+            <div className="relative bg-gradient-to-br from-orange-50 via-rose-50/70 to-amber-50/50 px-6 pt-6 pb-5 border-b border-orange-100/60">
+              <button
+                disabled={actionLoading}
+                onClick={() => setDeletingUser(null)}
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 hover:bg-white border border-orange-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors disabled:opacity-50"
+              >
+                <X size={15} />
+              </button>
+
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/25 mb-4">
+                <AlertTriangle size={22} />
+              </div>
+
+              <h3 className="text-lg font-extrabold text-slate-900 tracking-tight">
+                Delete this user account?
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                This action is <span className="font-bold text-red-500">permanent</span> and cannot be reversed.
+              </p>
+            </div>
+
+            <div className="p-6 space-y-5">
+              {/* Target User Card */}
+              <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50/80 border border-slate-200 border-l-4 border-l-orange-500">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                  {getInitials(deletingUser.firstName, deletingUser.lastName, deletingUser.email)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-slate-900 truncate">
+                    {deletingUser.firstName} {deletingUser.lastName}
+                  </p>
+                  <p className="text-xs text-slate-500 truncate mt-0.5">
+                    {deletingUser.email} &bull; {deletingUser.role.replace('_', ' ')}
+                  </p>
+                </div>
+              </div>
+
+              {/* Permanently Removes Pills */}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                  Permanently Removes
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    'User profile',
+                    'Login credentials',
+                    'Applications & resumes',
+                    'Saved data & messages',
+                  ].map((item) => (
+                    <span
+                      key={item}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50/80 border border-red-100 text-xs font-medium text-red-600"
+                    >
+                      <span className="text-red-400 font-bold">&times;</span>
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <button
+                  disabled={actionLoading}
+                  onClick={() => setDeletingUser(null)}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-bold text-xs transition-colors disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  disabled={actionLoading}
+                  onClick={confirmDeleteUser}
+                  className="w-full px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-orange-500/25 transition-all disabled:opacity-50"
+                >
+                  {actionLoading ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      <span>Deleting…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 size={14} />
+                      <span>Yes, Delete It</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
