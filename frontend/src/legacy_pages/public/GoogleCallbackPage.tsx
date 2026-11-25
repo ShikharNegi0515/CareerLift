@@ -24,10 +24,13 @@ export default function GoogleCallbackPage() {
       return match ? match[2] : null;
     };
 
+    const hashParams = typeof window !== 'undefined' && window.location.hash
+      ? new URLSearchParams(window.location.hash.slice(1))
+      : null;
     const urlParams = typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search)
       : searchParams;
-    const token = getCookie('access_token') || urlParams.get('token') || searchParams.get('token');
+    const token = hashParams?.get('token') || getCookie('access_token') || urlParams.get('token') || searchParams.get('token');
 
     if (!token) {
       setError('No authentication token received. Please try signing in again.');

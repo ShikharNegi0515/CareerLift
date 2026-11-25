@@ -175,8 +175,9 @@ export class AuthController {
     // If FRONTEND_URL contains comma-separated origins, pick the primary/first one
     const frontendUrl = rawFrontendUrl.split(',')[0].trim();
     
-    // Clean redirect without sensitive JWT token in URL query string
-    res.redirect(`${frontendUrl}/auth/google/callback`);
+    // Pass token in URL hash fragment (#token=...) so it works cross-domain (e.g. Vercel <-> Render)
+    // without being sent to servers or logged in query strings.
+    res.redirect(`${frontendUrl}/auth/google/callback#token=${encodeURIComponent(accessToken)}`);
   }
 
   private setRefreshTokenCookie(res: Response, token: string) {
