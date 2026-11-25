@@ -355,7 +355,7 @@ export default function ResumeAnalyzerPage() {
                   <span>Target Role: <strong className="text-slate-800">{targetRole}</strong></span>
                 </div>
                 <span>•</span>
-                <span>{new Date(result.analyzedAt).toLocaleTimeString()}</span>
+                <span>{new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(result.analyzedAt))} ET</span>
               </div>
             </div>
 

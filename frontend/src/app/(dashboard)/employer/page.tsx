@@ -1,6 +1,19 @@
-import { redirect } from 'next/navigation';
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function EmployerRootPage() {
-  redirect('/employer/dashboard');
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace('/employer/dashboard');
+  }, [router]);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="w-8 h-8 border-4 border-teal-600 border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
 }
 

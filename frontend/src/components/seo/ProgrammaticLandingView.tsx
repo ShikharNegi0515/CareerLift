@@ -163,6 +163,7 @@ export default function ProgrammaticLandingView({
                                 Remote
                               </span>
                             )}
+                            <span className="text-xs text-slate-400" suppressHydrationWarning>• {postedTime}</span>
                           </div>
                           <h3 className="text-base font-bold text-slate-900 group-hover:text-teal-600 transition mt-0.5">
                             <Link href={`/jobs/${job.slug || job.id}`}>

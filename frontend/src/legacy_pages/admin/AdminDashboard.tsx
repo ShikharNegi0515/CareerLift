@@ -150,19 +150,19 @@ export default function AdminDashboard() {
     { name: 'Admins', value: adminCount || 1, color: '#f43f5e' },
   ], [seekerCount, employerCount, adminCount]);
 
-  // Area Chart Data: Signups Over Time (Grouped by Date)
+  // Area Chart Data: Signups Over Time (Grouped by Date in consistent US Eastern timezone)
   const signupTrendData = useMemo(() => {
     const map = new Map<string, number>();
     const last7Days = Array.from({ length: 7 }, (_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - (6 - i));
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }).format(d);
     });
 
     last7Days.forEach((dateStr) => map.set(dateStr, 0));
 
     allUsers.forEach((u) => {
-      const dateStr = new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const dateStr = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }).format(new Date(u.createdAt));
       if (map.has(dateStr)) {
         map.set(dateStr, (map.get(dateStr) || 0) + 1);
       }

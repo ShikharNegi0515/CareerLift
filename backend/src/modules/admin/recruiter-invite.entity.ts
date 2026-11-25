@@ -42,10 +42,10 @@ export class RecruiterInvite {
   @Column({ type: 'text', nullable: true })
   customMessage: string | null;
 
-  @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   sentAt: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   acceptedAt: Date | null;
 
   @CreateDateColumn()
