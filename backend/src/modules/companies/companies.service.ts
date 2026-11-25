@@ -1,6 +1,7 @@
-import { Injectable, BadRequestException, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, OnModuleInit, InternalServerErrorException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
+import { QueryFailedError } from 'typeorm';
 import { Company } from './company.entity.js';
 import { EmployerProfile } from '../users/employer-profile.entity.js';
 import { Job, JobStatus } from '../jobs/job.entity.js';
@@ -199,34 +200,71 @@ export class CompaniesService implements OnModuleInit {
     });
 
     if (!profile) {
-      throw new NotFoundException('Employer profile not found');
+      // Auto-create employer profile if missing (e.g. legacy Google OAuth users)
+      const newProfile = this.employerProfileRepository.create({
+        user: { id: userId } as any,
+        title: 'Recruiter',
+      });
+      await this.employerProfileRepository.save(newProfile);
+      return this.onboardEmployer(userId, data); // retry after creating profile
     }
 
     if (profile.company) {
-      throw new BadRequestException('Employer already has a company associated');
+      // Already linked — just return the existing company (idempotent)
+      return profile.company;
     }
 
-    const company = this.companiesRepository.create({
-      ...data,
-      slug: (data.name || 'company').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(),
-      isVerified: false, // Must be verified by admin
-    });
+    // Check if a company with this name already exists (another recruiter from same org)
+    const existingByName = data.name
+      ? await this.companiesRepository.findOne({ where: { name: data.name } })
+      : null;
 
-    const savedCompany = await this.companiesRepository.save(company);
+    if (existingByName) {
+      // Link this employer profile to the existing company instead of creating a duplicate
+      profile.company = existingByName;
+      await this.employerProfileRepository.save(profile);
+      return existingByName;
+    }
 
-    profile.company = savedCompany;
-    await this.employerProfileRepository.save(profile);
+    try {
+      const company = this.companiesRepository.create({
+        ...data,
+        slug: (data.name || 'company').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(),
+        isVerified: false,
+      });
 
-    return savedCompany;
+      const savedCompany = await this.companiesRepository.save(company);
+      profile.company = savedCompany;
+      await this.employerProfileRepository.save(profile);
+
+      return savedCompany;
+    } catch (err: any) {
+      if (err instanceof QueryFailedError && (err as any).code === '23505') {
+        // Race condition: another request inserted concurrently — fetch and link
+        const raceCompany = await this.companiesRepository.findOne({ where: { name: data.name } });
+        if (raceCompany) {
+          profile.company = raceCompany;
+          await this.employerProfileRepository.save(profile);
+          return raceCompany;
+        }
+        throw new BadRequestException('A company with this name already exists.');
+      }
+      throw err;
+    }
   }
 
   async getMyCompany(userId: string): Promise<Company | null> {
-    const profile = await this.employerProfileRepository.findOne({
-      where: { user: { id: userId } },
-      relations: { company: true },
-    });
+    try {
+      const profile = await this.employerProfileRepository.findOne({
+        where: { user: { id: userId } },
+        relations: { company: true },
+      });
 
-    return profile?.company || null;
+      return profile?.company || null;
+    } catch (err) {
+      console.error('[getMyCompany] Error fetching company for user', userId, err);
+      return null;
+    }
   }
 
   async updateMyCompany(userId: string, data: Partial<Company>): Promise<Company> {
@@ -236,24 +274,58 @@ export class CompaniesService implements OnModuleInit {
     });
 
     if (!profile) {
-      throw new NotFoundException('Employer profile not found');
-    }
-
-    let company = profile.company;
-    if (!company) {
-      company = this.companiesRepository.create({
-        ...data,
-        name: data.name || 'My Company',
-        slug: (data.name || 'company').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(),
-        isVerified: false,
+      // Auto-create employer profile if missing (e.g. legacy Google OAuth users)
+      const newProfile = this.employerProfileRepository.create({
+        user: { id: userId } as any,
+        title: 'Recruiter',
       });
-      const savedCompany = await this.companiesRepository.save(company);
-      profile.company = savedCompany;
-      await this.employerProfileRepository.save(profile);
-      return savedCompany;
+      await this.employerProfileRepository.save(newProfile);
+      return this.updateMyCompany(userId, data); // retry after creating profile
     }
 
-    Object.assign(company, data);
-    return this.companiesRepository.save(company);
+    try {
+      let company = profile.company;
+      if (!company) {
+        // Check if a company with this name already exists (multi-recruiter same org scenario)
+        const existingByName = data.name
+          ? await this.companiesRepository.findOne({ where: { name: data.name } })
+          : null;
+
+        if (existingByName) {
+          // Link employer to the existing company and update its data
+          Object.assign(existingByName, data);
+          const updated = await this.companiesRepository.save(existingByName);
+          profile.company = updated;
+          await this.employerProfileRepository.save(profile);
+          return updated;
+        }
+
+        company = this.companiesRepository.create({
+          ...data,
+          name: data.name || 'My Company',
+          slug: (data.name || 'company').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(),
+          isVerified: false,
+        });
+        const savedCompany = await this.companiesRepository.save(company);
+        profile.company = savedCompany;
+        await this.employerProfileRepository.save(profile);
+        return savedCompany;
+      }
+
+      Object.assign(company, data);
+      return this.companiesRepository.save(company);
+    } catch (err: any) {
+      if (err instanceof QueryFailedError && (err as any).code === '23505') {
+        // Race condition — fetch existing and link
+        const raceCompany = await this.companiesRepository.findOne({ where: { name: data.name } });
+        if (raceCompany && profile) {
+          profile.company = raceCompany;
+          await this.employerProfileRepository.save(profile);
+          return raceCompany;
+        }
+        throw new BadRequestException('A company with this name already exists.');
+      }
+      throw err;
+    }
   }
 }

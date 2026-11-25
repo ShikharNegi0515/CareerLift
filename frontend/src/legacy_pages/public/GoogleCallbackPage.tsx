@@ -36,6 +36,10 @@ export default function GoogleCallbackPage() {
 
     const finish = async () => {
       try {
+        // Clear any stale token before storing the new one to prevent cross-account data leakage
+        localStorage.removeItem('access_token');
+        document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+
         localStorage.setItem('access_token', token);
         document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
         await refreshUser();
