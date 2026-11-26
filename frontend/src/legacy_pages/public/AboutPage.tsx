@@ -152,6 +152,18 @@ export default function AboutPage() {
                 <span>Hire Verified Talent</span>
               </Link>
             </div>
+
+            <div className="flex flex-wrap items-center gap-3 mt-8 pt-6 border-t border-white/10">
+              {['100% Pay Transparent', 'Zero Ghost Jobs', 'AI-Powered Matching'].map((tag) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-slate-300"
+                >
+                  <CheckCircle2 size={12} className="text-[#34e2e4]" />
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>

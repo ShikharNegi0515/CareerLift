@@ -24,7 +24,7 @@ export default function GoogleCallbackPage() {
       return match ? match[2] : null;
     };
 
-    const hashParams = typeof window !== 'undefined' && window.location.hash
+i    const hashParams = typeof window !== 'undefined' && window.location.hash
       ? new URLSearchParams(window.location.hash.slice(1))
       : null;
     const urlParams = typeof window !== 'undefined'
@@ -46,7 +46,7 @@ export default function GoogleCallbackPage() {
         localStorage.setItem('access_token', token);
         document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
         await refreshUser();
-        
+
         // Check user role from stored profile or payload to route to right destination
         let target = '/';
         try {

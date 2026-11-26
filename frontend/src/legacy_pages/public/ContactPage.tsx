@@ -157,15 +157,24 @@ export default function ContactPage() {
       </section>
 
       {/* ── Contact Section (Form + Information Cards) ── */}
-      <section className="relative -mt-10 z-20 container max-w-6xl mx-auto px-6 sm:px-8 pb-20">
+      <section
+        className="relative container max-w-6xl mx-auto px-6 sm:px-8"
+        style={{ paddingTop: '3.5rem', paddingBottom: '5rem' }}
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Left Column: Interactive Contact Form */}
           <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-200/90">
             <div className="mb-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e6f7f8] text-[#008b97] text-xs font-bold uppercase tracking-wider mb-3">
-                <MessageSquare size={13} />
-                <span>Send a Message</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e6f7f8] text-[#008b97] text-xs font-bold uppercase tracking-wider">
+                  <MessageSquare size={13} />
+                  <span>Send a Message</span>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold text-emerald-700">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Avg. response &lt; 4 hrs
+                </span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">
                 Get in touch with our team
