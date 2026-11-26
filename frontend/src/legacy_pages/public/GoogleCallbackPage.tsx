@@ -24,7 +24,7 @@ export default function GoogleCallbackPage() {
       return match ? match[2] : null;
     };
 
-i    const hashParams = typeof window !== 'undefined' && window.location.hash
+    const hashParams = typeof window !== 'undefined' && window.location.hash
       ? new URLSearchParams(window.location.hash.slice(1))
       : null;
     const urlParams = typeof window !== 'undefined'
