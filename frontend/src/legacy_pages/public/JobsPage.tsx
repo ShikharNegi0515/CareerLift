@@ -1070,7 +1070,7 @@ export default function JobsPage() {
                           {/* Option 2: Login & Apply */}
                           <div className="flex items-center gap-2">
                             <button
-                              onClick={() => navigate(`/login?redirect=${encodeURIComponent(window.location.pathname)}`)}
+                              onClick={() => navigate(`/login?redirect=${encodeURIComponent(`/jobs/${selectedJob.id}`)}`)}
                               className="flex-1 py-2.5 px-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-extrabold shadow-md shadow-teal-500/20 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
                             >
                               <ShieldCheck size={14} />

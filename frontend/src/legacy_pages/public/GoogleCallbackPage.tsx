@@ -48,18 +48,28 @@ export default function GoogleCallbackPage() {
         await refreshUser();
 
         // Check user role from stored profile or payload to route to right destination
-        let target = '/';
-        try {
-          const payload = JSON.parse(atob(token.split('.')[1]));
-          if (payload.role === 'employer') {
-            target = '/employer';
-          } else if (payload.role === 'admin' || payload.role === 'super_admin') {
-            target = '/admin';
-          } else {
+        const savedRedirect = typeof window !== 'undefined' ? sessionStorage.getItem('post_login_redirect') : null;
+        if (typeof window !== 'undefined') {
+          sessionStorage.removeItem('post_login_redirect');
+        }
+        const safeRedirect = savedRedirect && savedRedirect.startsWith('/') && !savedRedirect.startsWith('//')
+          ? savedRedirect
+          : null;
+
+        let target = safeRedirect || '/';
+        if (!safeRedirect) {
+          try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            if (payload.role === 'employer') {
+              target = '/employer';
+            } else if (payload.role === 'admin' || payload.role === 'super_admin') {
+              target = '/admin';
+            } else {
+              target = '/';
+            }
+          } catch {
             target = '/';
           }
-        } catch {
-          target = '/';
         }
 
         // Force direct window location redirect to ensure full session state is loaded

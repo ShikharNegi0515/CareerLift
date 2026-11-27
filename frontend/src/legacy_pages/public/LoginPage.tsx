@@ -46,7 +46,11 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login({ email: email.trim(), password });
-      navigate(activeTab === 'employer' ? '/employer' : '/');
+      const redirectParam = searchParams.get('redirect');
+      const safeRedirect = redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')
+        ? redirectParam
+        : null;
+      navigate(safeRedirect || (activeTab === 'employer' ? '/employer' : '/'));
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Invalid email or password. Please try again.');
     } finally {
@@ -55,6 +59,12 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = () => {
+    const redirectParam = searchParams.get('redirect');
+    if (redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')) {
+      sessionStorage.setItem('post_login_redirect', redirectParam);
+    } else {
+      sessionStorage.removeItem('post_login_redirect');
+    }
     const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
     window.location.href = `${apiBase}/auth/google`;
   };
