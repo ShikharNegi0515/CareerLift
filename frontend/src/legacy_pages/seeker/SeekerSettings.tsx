@@ -163,11 +163,11 @@ export default function SeekerSettings() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                   <div className="form-group">
                     <label className="form-label">First Name</label>
-                    <input ref={firstNameRef} className="form-control" defaultValue={user?.firstName} />
+                    <input ref={firstNameRef} className="form-control" defaultValue={user?.firstName ?? ''} />
                   </div>
                   <div className="form-group">
                     <label className="form-label">Last Name</label>
-                    <input ref={lastNameRef} className="form-control" defaultValue={user?.lastName} />
+                    <input ref={lastNameRef} className="form-control" defaultValue={user?.lastName ?? ''} />
                   </div>
                 </div>
                 <div className="form-group" style={{ marginBottom: '1rem' }}>

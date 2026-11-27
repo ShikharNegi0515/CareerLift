@@ -86,17 +86,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Active individual job detail routes
   let jobRoutes: MetadataRoute.Sitemap = [];
+  let blogRoutes: MetadataRoute.Sitemap = [];
   try {
     const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
-    const res = await fetch(`${apiBase}/jobs?limit=100`, { next: { revalidate: 3600 } });
-    if (res.ok) {
-      const data = await res.json();
+
+    // Fetch jobs
+    const jobRes = await fetch(`${apiBase}/jobs?limit=100`, { next: { revalidate: 3600 } });
+    if (jobRes.ok) {
+      const data = await jobRes.json();
       const jobs = data.data || data.jobs || [];
       jobRoutes = jobs.map((job: any) => ({
         url: `${siteUrl}/jobs/${job.slug || job.id}`,
         lastModified: job.updatedAt ? new Date(job.updatedAt) : now,
-        changeFrequency: 'daily',
+        changeFrequency: 'daily' as const,
         priority: 0.9,
+      }));
+    }
+
+    // Fetch published blog posts
+    const blogRes = await fetch(`${apiBase}/blog?limit=200&status=published`, { next: { revalidate: 3600 } });
+    if (blogRes.ok) {
+      const blogData = await blogRes.json();
+      const posts = blogData.data || blogData.posts || (Array.isArray(blogData) ? blogData : []);
+      blogRoutes = posts.map((post: any) => ({
+        url: `${siteUrl}/blog/${post.slug}`,
+        lastModified: post.updatedAt ? new Date(post.updatedAt) : now,
+        changeFrequency: 'weekly' as const,
+        priority: 0.75,
       }));
     }
   } catch (_e) {
@@ -108,5 +124,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...programmaticRoleRoutes,
     ...programmaticLocationRoutes,
     ...jobRoutes,
+    ...blogRoutes,
   ];
 }
