@@ -174,10 +174,25 @@ export class AuthController {
     const rawFrontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3001';
     // If FRONTEND_URL contains comma-separated origins, pick the primary/first one
     const frontendUrl = rawFrontendUrl.split(',')[0].trim();
-    
-    // Pass token in URL hash fragment (#token=...) so it works cross-domain (e.g. Vercel <-> Render)
+
+    let safeRedirect: string | null = null;
+    try {
+      const rawState = typeof req.query?.state === 'string' ? JSON.parse(req.query.state) : null;
+      if (rawState?.redirect && typeof rawState.redirect === 'string' && rawState.redirect.startsWith('/') && !rawState.redirect.startsWith('//')) {
+        safeRedirect = rawState.redirect;
+      }
+    } catch {
+      // Ignore malformed state
+    }
+
+    const hashParts = [`token=${encodeURIComponent(accessToken)}`];
+    if (safeRedirect) {
+      hashParts.push(`redirect=${encodeURIComponent(safeRedirect)}`);
+    }
+
+    // Pass token (and optional redirect) in URL hash fragment so it works cross-domain
     // without being sent to servers or logged in query strings.
-    res.redirect(`${frontendUrl}/auth/google/callback#token=${encodeURIComponent(accessToken)}`);
+    res.redirect(`${frontendUrl}/auth/google/callback#${hashParts.join('&')}`);
   }
 
   private setRefreshTokenCookie(res: Response, token: string) {

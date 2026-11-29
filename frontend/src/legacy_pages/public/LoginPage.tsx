@@ -59,14 +59,20 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = () => {
-    const redirectParam = searchParams.get('redirect');
-    if (redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')) {
-      sessionStorage.setItem('post_login_redirect', redirectParam);
+    const redirectParam = searchParams.get('redirect') || new URLSearchParams(window.location.search).get('redirect');
+    const safeRedirect = redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')
+      ? redirectParam
+      : null;
+    if (safeRedirect) {
+      localStorage.setItem('post_login_redirect', safeRedirect);
+      document.cookie = `post_login_redirect=${encodeURIComponent(safeRedirect)}; path=/; max-age=300; SameSite=Lax`;
     } else {
-      sessionStorage.removeItem('post_login_redirect');
+      localStorage.removeItem('post_login_redirect');
+      document.cookie = 'post_login_redirect=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
     }
     const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
-    window.location.href = `${apiBase}/auth/google`;
+    const query = safeRedirect ? `?redirect=${encodeURIComponent(safeRedirect)}` : '';
+    window.location.href = `${apiBase}/auth/google${query}`;
   };
 
   return (

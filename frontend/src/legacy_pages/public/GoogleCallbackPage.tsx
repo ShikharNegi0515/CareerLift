@@ -37,6 +37,8 @@ export default function GoogleCallbackPage() {
       return;
     }
 
+    let cancelled = false;
+
     const finish = async () => {
       try {
         // Clear any stale token before storing the new one to prevent cross-account data leakage
@@ -47,10 +49,18 @@ export default function GoogleCallbackPage() {
         document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
         await refreshUser();
 
+        if (cancelled) return;
+
         // Check user role from stored profile or payload to route to right destination
-        const savedRedirect = typeof window !== 'undefined' ? sessionStorage.getItem('post_login_redirect') : null;
+        const hashRedirect = hashParams?.get('redirect');
+        const cookieRedirect = getCookie('post_login_redirect');
+        const savedRedirect =
+          hashRedirect ||
+          (typeof window !== 'undefined' ? localStorage.getItem('post_login_redirect') : null) ||
+          (cookieRedirect ? decodeURIComponent(cookieRedirect) : null);
         if (typeof window !== 'undefined') {
-          sessionStorage.removeItem('post_login_redirect');
+          localStorage.removeItem('post_login_redirect');
+          document.cookie = 'post_login_redirect=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
         }
         const safeRedirect = savedRedirect && savedRedirect.startsWith('/') && !savedRedirect.startsWith('//')
           ? savedRedirect
@@ -88,6 +98,9 @@ export default function GoogleCallbackPage() {
     };
 
     void finish();
+    return () => {
+      cancelled = true;
+    };
   }, [navigate, refreshUser, searchParams]);
 
   if (error) {
