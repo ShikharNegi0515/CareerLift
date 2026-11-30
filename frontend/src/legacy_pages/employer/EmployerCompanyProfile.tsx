@@ -10,6 +10,7 @@ import api from '@/api/client';
 
 const defaultForm = {
   companyName: '',
+  logoUrl: '',
   description: '',
   industry: 'Technology',
   size: '50-200 employees',
@@ -110,6 +111,7 @@ export default function EmployerCompanyProfile() {
           const c = res.data;
           const loaded = {
             companyName: c.name || '',
+            logoUrl: c.logoUrl || '',
             description: c.description || '',
             industry: c.industry || 'Technology',
             size: c.size || '50-200 employees',
@@ -318,23 +320,26 @@ export default function EmployerCompanyProfile() {
             <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'flex-start', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
               <div style={{
                 position: 'relative', width: 88, height: 88, flexShrink: 0,
-                borderRadius: 14, background: 'linear-gradient(135deg, #f0f9fa, #e0f2fe)',
-                border: '2px dashed #bae6fd',
+                borderRadius: 14, background: form.logoUrl ? '#fff' : 'linear-gradient(135deg, #f0f9fa, #e0f2fe)',
+                border: form.logoUrl ? '1px solid #e2e8f0' : '2px dashed #bae6fd',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                cursor: 'pointer', overflow: 'hidden', gap: 2,
+                overflow: 'hidden', gap: 2, padding: form.logoUrl ? 6 : 0,
               }}>
-                <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0284c7', letterSpacing: '0.02em' }}>
-                  {getInitials(form.companyName)}
-                </span>
-                <span style={{ fontSize: '0.65rem', fontWeight: 600, color: '#64748b' }}>Logo</span>
-                <div style={{
-                  position: 'absolute', inset: 0, background: 'rgba(0,167,181,0.82)',
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                  opacity: 0, transition: '0.2s', gap: 4,
-                }} className="hover-overlay">
-                  <Camera size={20} color="#fff" />
-                  <span style={{ fontSize: '0.68rem', color: '#fff', fontWeight: 600 }}>Upload</span>
-                </div>
+                {form.logoUrl ? (
+                  <img
+                    src={form.logoUrl}
+                    alt={form.companyName || 'Company logo'}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 10 }}
+                    onError={() => setForm(prev => ({ ...prev, logoUrl: '' }))}
+                  />
+                ) : (
+                  <>
+                    <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0284c7', letterSpacing: '0.02em' }}>
+                      {getInitials(form.companyName)}
+                    </span>
+                    <span style={{ fontSize: '0.65rem', fontWeight: 600, color: '#64748b' }}>Logo</span>
+                  </>
+                )}
               </div>
 
               <div style={{ flex: 1, minWidth: 220 }}>
@@ -353,9 +358,50 @@ export default function EmployerCompanyProfile() {
                   onFocus={e => (e.target.style.borderColor = '#00a7b5')}
                   onBlur={e => (e.target.style.borderColor = '#e2e8f0')}
                 />
-                <p style={{ fontSize: '0.72rem', color: '#9ca3af', marginTop: 4, marginBottom: 0 }}>
+                <p style={{ fontSize: '0.72rem', color: '#9ca3af', marginTop: 4, marginBottom: 10 }}>
                   Used to identify your company across the platform
                 </p>
+
+                <label htmlFor="field-logoUrl" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#374151', marginBottom: 4 }}>
+                  Company Logo URL <span style={{ fontSize: '0.72rem', fontWeight: 400, color: '#9ca3af' }}>(optional)</span>
+                </label>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <input
+                    id="field-logoUrl"
+                    style={inputStyle}
+                    value={form.logoUrl}
+                    onChange={e => setForm({ ...form, logoUrl: e.target.value })}
+                    placeholder="https://... or click Auto-fetch"
+                    onFocus={e => (e.target.style.borderColor = '#00a7b5')}
+                    onBlur={e => (e.target.style.borderColor = '#e2e8f0')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const clean = (form.companyName || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+                      if (clean) {
+                        setForm(prev => ({
+                          ...prev,
+                          logoUrl: `https://www.google.com/s2/favicons?domain=${clean}.com&sz=128`,
+                        }));
+                      }
+                    }}
+                    style={{
+                      padding: '0.55rem 0.85rem',
+                      borderRadius: 10,
+                      border: '1px solid #cbd5e1',
+                      background: '#f8fafc',
+                      color: '#334155',
+                      fontSize: '0.78rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
+                    }}
+                  >
+                    Auto-fetch
+                  </button>
+                </div>
               </div>
             </div>
 
