@@ -1027,19 +1027,30 @@ export default function JobsPage() {
                         </div>
                       ) : isAuthenticated ? (
                         <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => handleOpenApply(selectedJob)}
-                            className="flex-1 py-2.5 px-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-extrabold shadow-md shadow-teal-500/20 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
-                          >
-                            <Zap size={14} /> 1-Click Profile Apply
-                          </button>
-                          <Link
-                            to={`/jobs/${selectedJob.id}`}
-                            className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors"
-                            title="View Full Spec Page"
-                          >
-                            <ChevronRight size={16} />
-                          </Link>
+                          {user?.role === 'employer' ? (
+                            <Link
+                              to={`/jobs/${selectedJob.id}`}
+                              className="flex-1 py-2.5 px-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-extrabold shadow-md shadow-teal-500/20 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.98]"
+                            >
+                              View Job Details <ChevronRight size={14} />
+                            </Link>
+                          ) : (
+                            <>
+                              <button
+                                onClick={() => handleOpenApply(selectedJob)}
+                                className="flex-1 py-2.5 px-3 rounded-xl bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-extrabold shadow-md shadow-teal-500/20 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
+                              >
+                                <Zap size={14} /> 1-Click Profile Apply
+                              </button>
+                              <Link
+                                to={`/jobs/${selectedJob.id}`}
+                                className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors"
+                                title="View Full Spec Page"
+                              >
+                                <ChevronRight size={16} />
+                              </Link>
+                            </>
+                          )}
                           {user?.role === 'job_seeker' && (
                             <button
                               onClick={(e) => handleToggleSave(e, selectedJob.id)}

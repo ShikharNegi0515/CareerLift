@@ -570,7 +570,7 @@ export default function JobDetailPage() {
                       {saveLoading ? <Loader2 size={13} className="animate-spin" /> : <Bookmark size={13} fill={saved ? '#00a7b5' : 'none'} />}
                       {saved ? 'Saved' : 'Save'}
                     </button>
-                    {applied ? (
+                    {user?.role === 'employer' ? null : applied ? (
                       <span className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-emerald-600 text-white text-xs font-bold">
                         <CheckCircle size={13} /> Applied
                       </span>

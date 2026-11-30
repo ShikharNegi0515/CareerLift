@@ -26,6 +26,7 @@ const EXP_LEVELS = [
 const EMPTY_FORM = {
   title: '',
   company: '',
+  companyLogo: '',
   description: '',
   responsibilities: '',
   requirements: '',
@@ -69,7 +70,8 @@ export default function EmployerJobForm() {
         const j = res.data;
           setForm({
             title: j.title || '',
-            company: j.company?.name || '', // Note: we need to handle this differently if we just want a string in the form, but actually we shouldn't prompt for company name here if it's tied to employer profile. Let's leave it for now.
+            company: j.company?.name || '',
+            companyLogo: j.company?.logoUrl || '',
             description: j.description || '',
             responsibilities: j.responsibilities || '',
             requirements: j.requirements || '',
@@ -262,6 +264,43 @@ export default function EmployerJobForm() {
                 <div className="form-group">
                   <label className="form-label">Company Name *</label>
                   <input className="form-control" required placeholder="e.g. TechCorp" value={form.company} onChange={e => set('company', e.target.value)} />
+                </div>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '1rem' }}>
+                <label className="form-label">Company Logo URL (Optional)</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+                  {form.companyLogo ? (
+                    <img
+                      src={form.companyLogo}
+                      alt={form.company || 'Company logo'}
+                      style={{ width: 38, height: 38, borderRadius: 8, objectFit: 'contain', border: '1px solid #e2e8f0', background: '#fff', padding: 3, flexShrink: 0 }}
+                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                    />
+                  ) : (
+                    <div style={{ width: 38, height: 38, borderRadius: 8, border: '1px dashed #cbd5e1', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700, color: '#64748b', flexShrink: 0 }}>
+                      {(form.company || 'C').charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <input
+                    className="form-control"
+                    placeholder="https://... or click Auto-fetch"
+                    value={form.companyLogo}
+                    onChange={e => set('companyLogo', e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+                    onClick={() => {
+                      const clean = (form.company || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+                      if (clean) {
+                        set('companyLogo', `https://www.google.com/s2/favicons?domain=${clean}.com&sz=128`);
+                      }
+                    }}
+                  >
+                    Auto-fetch
+                  </button>
                 </div>
               </div>
 

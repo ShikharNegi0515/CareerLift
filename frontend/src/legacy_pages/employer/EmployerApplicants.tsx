@@ -6,7 +6,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Search, Filter, Download, Star, StarOff, MapPin,
   Clock, FileText, Loader2, AlertCircle, Mail, X, Eye, MessageSquare,
-  Kanban, LayoutList, CheckCircle2, User, ChevronRight, Calendar
+  Kanban, LayoutList, CheckCircle2, User, ChevronRight, Calendar, Briefcase, ChevronDown
 } from 'lucide-react';
 import api from '@/api/client';
 import { ApplicationStatus } from '@/types';
@@ -105,6 +105,7 @@ export default function EmployerApplicants() {
   const LIST_ITEMS_PER_PAGE = 25;
 
   const [employerJobs, setEmployerJobs] = useState<Job[]>([]);
+  const [jobDropdownOpen, setJobDropdownOpen] = useState(false);
 
   const getResumeUrl = (url?: string) => {
     if (!url) return '';
@@ -265,36 +266,77 @@ export default function EmployerApplicants() {
             </h1>
             {/* Quick Job Switcher */}
             {employerJobs.length > 0 && (
-              <select
-                value={id || 'all'}
-                onChange={(e) => {
-                  const targetJobId = e.target.value;
-                  if (targetJobId === 'all') {
-                    navigate('/employer/applicants');
-                  } else {
-                    navigate(`/employer/jobs/${targetJobId}/applicants`);
-                  }
-                }}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: 8,
-                  border: '1.5px solid #cbd5e1',
-                  background: '#fff',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  color: '#334155',
-                  cursor: 'pointer',
-                  outline: 'none',
-                  boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-                }}
-              >
-                <option value="all">📁 All Jobs ({employerJobs.reduce((acc, j) => acc + (j.applicationCount || 0), 0)} applicants)</option>
-                {employerJobs.map((j) => (
-                  <option key={j.id} value={j.id}>
-                    💼 {j.title} ({j.applicationCount || 0} applicants)
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setJobDropdownOpen((o) => !o)}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-xs transition-all cursor-pointer"
+                >
+                  <Briefcase size={14} className="text-teal-600 shrink-0" />
+                  <span className="max-w-[260px] truncate">
+                    {id
+                      ? `${employerJobs.find((j) => j.id === id)?.title || 'Selected Job'} (${employerJobs.find((j) => j.id === id)?.applicationCount || 0})`
+                      : `All Jobs (${employerJobs.reduce((acc, j) => acc + (j.applicationCount || 0), 0)} applicants)`}
+                  </span>
+                  <ChevronDown size={14} className={`text-slate-400 transition-transform ${jobDropdownOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {jobDropdownOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-20"
+                      onClick={() => setJobDropdownOpen(false)}
+                    />
+                    <div className="absolute left-0 mt-1.5 w-80 max-h-72 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-30">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setJobDropdownOpen(false);
+                          navigate('/employer/applicants');
+                        }}
+                        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                          !id
+                            ? 'bg-teal-50 text-teal-700'
+                            : 'text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className="truncate">All Jobs</span>
+                        <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">
+                          {employerJobs.reduce((acc, j) => acc + (j.applicationCount || 0), 0)}
+                        </span>
+                      </button>
+                      <div className="my-1 border-t border-slate-100" />
+                      {employerJobs.map((j) => {
+                        const active = id === j.id;
+                        return (
+                          <button
+                            key={j.id}
+                            type="button"
+                            onClick={() => {
+                              setJobDropdownOpen(false);
+                              navigate(`/employer/jobs/${j.id}/applicants`);
+                            }}
+                            className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-teal-50 text-teal-700 font-semibold'
+                                : 'text-slate-700 hover:bg-slate-50 font-medium'
+                            }`}
+                          >
+                            <span className="truncate">{j.title}</span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600'
+                              }`}
+                            >
+                              {j.applicationCount || 0}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
             )}
           </div>
           <p style={{ color: '#6c757d', fontSize: '0.9rem', marginTop: 4 }}>
@@ -303,51 +345,35 @@ export default function EmployerApplicants() {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           {/* View mode toggle */}
-          <div style={{ display: 'flex', background: '#e9ecef', padding: 3, borderRadius: 8 }}>
+          <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200/60">
             <button
               onClick={() => setViewMode('kanban')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '0.35rem 0.75rem',
-                border: 'none',
-                borderRadius: 6,
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: viewMode === 'kanban' ? '#fff' : 'transparent',
-                color: viewMode === 'kanban' ? '#0d6efd' : '#6c757d',
-                boxShadow: viewMode === 'kanban' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                transition: 'all 0.15s ease',
-              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                viewMode === 'kanban'
+                  ? 'bg-white text-teal-700 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
             >
               <Kanban size={14} /> Board
             </button>
             <button
               onClick={() => setViewMode('list')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '0.35rem 0.75rem',
-                border: 'none',
-                borderRadius: 6,
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: viewMode === 'list' ? '#fff' : 'transparent',
-                color: viewMode === 'list' ? '#0d6efd' : '#6c757d',
-                boxShadow: viewMode === 'list' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                transition: 'all 0.15s ease',
-              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                viewMode === 'list'
+                  ? 'bg-white text-teal-700 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
             >
               <LayoutList size={14} /> List
             </button>
           </div>
 
-          <button onClick={exportCSV} className="btn btn-outline btn-sm" disabled={applicants.length === 0}>
-            <Download size={16} /> Export CSV
+          <button
+            onClick={exportCSV}
+            disabled={applicants.length === 0}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <Download size={14} /> Export CSV
           </button>
         </div>
       </div>
@@ -360,51 +386,38 @@ export default function EmployerApplicants() {
       )}
 
       {/* Main card */}
-      <div className="card">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
         {/* Filters */}
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: 220 }}>
-            <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#adb5bd' }} />
+        <div className="flex flex-wrap items-center gap-3 mb-5">
+          <div className="relative flex-1 min-w-[220px]">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
-              className="form-control"
-              style={{ paddingLeft: 36 }}
+              className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-teal-500 focus:outline-none transition-colors"
               placeholder="Search by name, email, or job..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div style={{ display: 'flex', gap: '0.375rem', flexWrap: 'wrap' }}>
+          <div className="flex flex-wrap gap-1.5">
             {statusFilters.map((s) => {
               const count = s === 'All' ? applicants.length : applicants.filter((a) => a.status === s).length;
+              const active = statusFilter === s;
               return (
                 <button
                   key={s}
                   onClick={() => setStatusFilter(s)}
-                  style={{
-                    padding: '0.375rem 0.75rem',
-                    borderRadius: 9999,
-                    border: '1.5px solid',
-                    fontSize: '0.8125rem',
-                    cursor: 'pointer',
-                    fontWeight: 500,
-                    borderColor: statusFilter === s ? '#0d6efd' : '#dee2e6',
-                    background: statusFilter === s ? '#e8f0fe' : '#fff',
-                    color: statusFilter === s ? '#0d6efd' : '#6c757d',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all cursor-pointer ${
+                    active
+                      ? 'border-teal-600 bg-teal-50 text-teal-700'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
                 >
                   {statusLabels[s] || s}
                   {count > 0 && (
                     <span
-                      style={{
-                        background: statusFilter === s ? '#0d6efd' : '#e9ecef',
-                        color: statusFilter === s ? '#fff' : '#6c757d',
-                        padding: '1px 6px',
-                        borderRadius: 9999,
-                        fontSize: '0.7rem',
-                      }}
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600'
+                      }`}
                     >
                       {count}
                     </span>
