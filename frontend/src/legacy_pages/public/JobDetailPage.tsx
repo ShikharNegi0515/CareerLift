@@ -198,20 +198,40 @@ export default function JobDetailPage() {
 
     const fetchRelated = async () => {
       try {
-        const res = await api.get('/jobs');
-        if (Array.isArray(res.data) && isMounted) {
-          const list = res.data
-            .filter((j: any) => j.id !== slug && j.slug !== slug)
-            .slice(0, 3)
-            .map((j: any) => ({
-              id: j.id,
-              title: j.title,
-              company: j.company?.name || 'Company',
-              location: j.location || 'Remote',
-              type: j.jobType ? j.jobType.replace('_', ' ') : 'Full Time',
-              initial: (j.company?.name || 'CO').slice(0, 2).toUpperCase(),
-            }));
-          setRelatedJobs(list);
+        const res = await api.get('/jobs?limit=50');
+        const rawList = Array.isArray(res.data) ? res.data : (Array.isArray(res.data?.data) ? res.data.data : []);
+        if (rawList.length > 0 && isMounted) {
+          // Prioritise same category/skills, exclude current job
+          const currentCategory = job?.category || '';
+          const currentSkills: string[] = Array.isArray(job?.skills) ? job.skills.map((s: any) => (typeof s === 'string' ? s : s?.name || '').toLowerCase()) : [];
+
+          const scored = rawList
+            .filter((j: any) => j.id !== slug && j.slug !== slug && j.id !== job?.id)
+            .map((j: any) => {
+              const jCategory = j.category?.name || j.categoryName || '';
+              const jSkills: string[] = Array.isArray(j.skills) ? j.skills.map((s: any) => (typeof s === 'string' ? s : s?.name || '').toLowerCase()) : [];
+              const skillMatch = currentSkills.filter(s => jSkills.includes(s)).length;
+              const categoryMatch = currentCategory && jCategory.toLowerCase().includes(currentCategory.toLowerCase()) ? 2 : 0;
+              return { j, score: skillMatch + categoryMatch };
+            })
+            .sort((a: any, b: any) => b.score - a.score)
+            .slice(0, 6)
+            .map(({ j }: any) => {
+              const { minK, maxK } = formatSalaryRange(j.salaryMin, j.salaryMax);
+              return {
+                id: j.id,
+                slug: j.slug || j.id,
+                title: j.title,
+                company: j.company?.name || 'Company',
+                companyLogo: j.company?.logo || null,
+                location: j.location || 'Remote',
+                type: j.jobType ? j.jobType.replace('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'Full Time',
+                workMode: j.workMode ? j.workMode.replace('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'Remote',
+                salaryLabel: minK && maxK ? `$${minK}k – $${maxK}k` : null,
+                initial: (j.company?.name || 'CO').slice(0, 2).toUpperCase(),
+              };
+            });
+          setRelatedJobs(scored);
         }
       } catch (err) {
         console.error('Failed to fetch related jobs', err);
@@ -444,12 +464,10 @@ export default function JobDetailPage() {
         />
       )}
 
-      {/* ── Job Detail Header — Wellfound-style clean design ── */}
-      <div className="bg-white border-b border-slate-100 pt-7 pb-8 px-4">
-        <div className="container max-w-7xl mx-auto">
-
+      <section className="py-6 bg-[#f8f9fa] min-h-screen">
+        <div className="container max-w-6xl mx-auto px-4">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-6 font-medium">
+          <nav className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-4 font-medium">
             <Link to="/" className="hover:text-teal-600 transition-colors">Home</Link>
             <span>/</span>
             <Link to="/jobs" className="hover:text-teal-600 transition-colors">Jobs</Link>
@@ -457,166 +475,177 @@ export default function JobDetailPage() {
             <span className="text-slate-600 font-semibold truncate max-w-[260px]">{job.title}</span>
           </nav>
 
-          {/* Header row */}
-          <div className="flex items-start gap-5">
-
-            {/* Logo */}
-            <div className="w-[68px] h-[68px] rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shadow-sm flex-shrink-0">
-              {job.company.logo ? (
-                <img
-                  src={job.company.logo}
-                  alt={job.company.name}
-                  className="w-full h-full object-contain rounded-lg"
-                  onError={(e) => {
-                    const target = e.currentTarget;
-                    target.style.display = 'none';
-                    const parent = target.parentElement;
-                    if (parent && !parent.querySelector('.fallback-initial-header')) {
-                      const fallback = document.createElement('div');
-                      fallback.className = 'w-full h-full rounded-lg bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-xl flex items-center justify-center fallback-initial-header';
-                      fallback.innerText = job.company.initial;
-                      parent.appendChild(fallback);
-                    }
-                  }}
-                />
-              ) : (
-                <div className="w-full h-full rounded-lg bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-xl flex items-center justify-center">
-                  {job.company.initial}
-                </div>
-              )}
-            </div>
-
-            {/* Title + meta */}
-            <div className="flex-1 min-w-0">
-              {/* Company name + badges on one line */}
-              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className="text-sm font-semibold text-slate-700">{job.company.name}</span>
-                <span className="text-slate-300">·</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-100">
-                  <CheckCircle size={10} className="text-teal-500" /> Verified
-                </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
-                  <Zap size={10} className="text-emerald-500 fill-emerald-400" /> Direct Hire
-                </span>
-              </div>
-
-              {/* Job title */}
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight mb-2">
-                {job.title}
-              </h1>
-
-              {/* Location / time */}
-              <div className="flex items-center gap-3 text-[13px] text-slate-500 flex-wrap mb-4">
-                <span className="flex items-center gap-1.5">
-                  <MapPin size={13} className="text-slate-400" /> {job.location}
-                </span>
-                <span className="text-slate-300">·</span>
-                <span className="flex items-center gap-1.5">
-                  <Clock size={13} className="text-slate-400" /> Posted {job.postedAt}
-                </span>
-              </div>
-
-              {/* Key highlights row — salary, type, mode */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
-                  {job.salaryFormatted || `$${(job.salaryMin/1000).toFixed(0)}k – $${(job.salaryMax/1000).toFixed(0)}k`}
-                  <span className="text-xs text-emerald-500 font-normal">/yr</span>
-                </span>
-                <span className="text-[13px] font-medium text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
-                  {job.workMode}
-                </span>
-                <span className="text-[13px] font-medium text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
-                  {job.jobType}
-                </span>
-                {/* Save / Share inline on desktop */}
-                <div className="ml-auto hidden sm:flex items-center gap-1.5">
-                  <button
-                    onClick={handleToggleSave}
-                    disabled={saveLoading}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                      saved ? 'bg-teal-50 border-teal-200 text-teal-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    {saveLoading ? <Loader2 size={13} className="animate-spin" /> : <Bookmark size={13} fill={saved ? '#00a7b5' : 'none'} />}
-                    {saved ? 'Saved' : 'Save'}
-                  </button>
-                  <button
-                    onClick={handleShare}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition-all cursor-pointer"
-                  >
-                    <Share2 size={13} /> {copied ? '✓ Copied' : 'Share'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <section className="py-8 bg-slate-50 min-h-screen">
-        <div className="container max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Main content (8 cols) */}
             <div className="lg:col-span-8 space-y-5">
-              {/* Job Highlights & Compensation Card */}
-              <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
 
-                {/* Card header with tags */}
-                <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-100 flex-wrap">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-semibold border border-teal-100">
-                      {job.jobType}
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold border border-slate-200">
-                      {job.experienceLevel} Level
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-semibold border border-violet-100">
-                      H-1B Sponsor
-                    </span>
+              {/* ── Naukri-style Top Job Summary Card ── */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                {/* Top row: Title & Company on left, Logo on right */}
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <h1 className="text-xl sm:text-2xl font-bold text-[#121224] tracking-tight leading-snug mb-1.5">
+                      {job.title}
+                    </h1>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-semibold text-[#474d6a]">{job.company.name}</span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-100">
+                        <CheckCircle size={10} className="text-teal-500" /> Verified
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                        <Zap size={10} className="text-emerald-500 fill-emerald-400" /> Direct Hire
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
-                    <CheckCircle size={11} className="text-emerald-500" /> 100% Verified Posting
+
+                  {/* Company Logo */}
+                  <div className="w-14 h-14 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
+                    {job.company.logo ? (
+                      <img
+                        src={job.company.logo}
+                        alt={job.company.name}
+                        className="w-full h-full object-contain rounded-lg"
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          target.style.display = 'none';
+                          const parent = target.parentElement;
+                          if (parent && !parent.querySelector('.fallback-initial-header')) {
+                            const fallback = document.createElement('div');
+                            fallback.className = 'w-full h-full rounded-lg bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-lg flex items-center justify-center fallback-initial-header';
+                            fallback.innerText = job.company.initial;
+                            parent.appendChild(fallback);
+                          }
+                        }}
+                      />
+                    ) : (
+                      <div className="w-full h-full rounded-lg bg-gradient-to-br from-[#00a7b5] to-[#008b97] text-white font-black text-lg flex items-center justify-center">
+                        {job.company.initial}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Metadata row: Experience, Salary, Work Mode, Location */}
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-[13px] text-[#474d6a]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Briefcase size={14} className="text-slate-400" />
+                    {job.experienceLevel} Level · {job.jobType}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#121224]">
+                    {job.salaryFormatted || `$${(job.salaryMin/1000).toFixed(0)}k – $${(job.salaryMax/1000).toFixed(0)}k`}/yr
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={14} className="text-slate-400" />
+                    {job.location} ({job.workMode})
                   </span>
                 </div>
 
-                {/* Total Compensation — big impactful metrics */}
-                <div className="p-6">
-                  {/* TC label */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-lg bg-teal-600 text-white flex items-center justify-center">
-                        <DollarSign size={13} />
-                      </div>
-                      <p className="text-xs font-bold text-slate-700 uppercase tracking-widest">Total Compensation (TC)</p>
-                    </div>
-                    <span className="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200 whitespace-nowrap">
-                      ✓ Pay Transparent
+                {/* Divider */}
+                <div className="border-t border-slate-100 my-4" />
+
+                {/* Bottom Action & Stats row */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 text-xs text-slate-500">
+                    <span className="flex items-center gap-1">
+                      <Clock size={12} className="text-slate-400" /> Posted: <strong className="text-slate-700 font-semibold">{job.postedAt}</strong>
                     </span>
                   </div>
 
-                  {/* 3 big metric columns */}
-                  <div className="grid grid-cols-3 divide-x divide-slate-100 border border-slate-100 rounded-xl overflow-hidden bg-slate-50/50">
-                    <div className="px-5 py-5">
-                      <p className="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-2">Base Salary</p>
-                      <p className="text-xl sm:text-2xl font-black text-slate-900 font-mono leading-none">
-                        {job.salaryFormatted || `$${(job.salaryMin/1000).toFixed(0)}k–$${(job.salaryMax/1000).toFixed(0)}k`}
-                      </p>
-                      <p className="text-xs text-slate-400 mt-1.5 font-medium">Annual · Guaranteed</p>
-                    </div>
-                    <div className="px-5 py-5">
-                      <p className="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-2">Equity</p>
-                      <p className="text-xl sm:text-2xl font-black text-teal-600 font-mono leading-none">0.10–0.25%</p>
-                      <p className="text-xs text-slate-400 mt-1.5 font-medium">4-yr vesting</p>
-                    </div>
-                    <div className="px-5 py-5">
-                      <p className="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-2">Response</p>
-                      <p className="text-xl sm:text-2xl font-black text-emerald-600 leading-none">&lt; 48 hrs</p>
-                      <p className="text-xs text-slate-400 mt-1.5 font-medium">Direct from team</p>
-                    </div>
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      onClick={handleShare}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold transition-all cursor-pointer"
+                    >
+                      <Share2 size={13} /> {copied ? 'Copied' : 'Share'}
+                    </button>
+                    <button
+                      onClick={handleToggleSave}
+                      disabled={saveLoading}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-semibold transition-all cursor-pointer ${
+                        saved
+                          ? 'bg-teal-50 border-teal-500 text-teal-700'
+                          : 'bg-white border-teal-600 text-teal-700 hover:bg-teal-50'
+                      }`}
+                    >
+                      {saveLoading ? <Loader2 size={13} className="animate-spin" /> : <Bookmark size={13} fill={saved ? '#00a7b5' : 'none'} />}
+                      {saved ? 'Saved' : 'Save'}
+                    </button>
+                    {applied ? (
+                      <span className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-emerald-600 text-white text-xs font-bold">
+                        <CheckCircle size={13} /> Applied
+                      </span>
+                    ) : user ? (
+                      <button
+                        onClick={() => setShowApplyModal(true)}
+                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+                      >
+                        Apply
+                      </button>
+                    ) : (
+                      <Link
+                        to={`/login?redirect=/jobs/${job.id}`}
+                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-bold shadow-sm transition-all"
+                      >
+                        Login & Apply
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
+              {/* ── Naukri-style CV Tailored Strip ── */}
+              <Link
+                to="/resume-analyzer"
+                className="flex items-center justify-between gap-4 bg-gradient-to-r from-white via-[#f7f8ff] to-[#eef1ff] rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-indigo-300 transition-all group"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-teal-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <Zap size={16} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-bold text-[#121224] group-hover:text-indigo-700 transition-colors">
+                      Improve your chances with a CV tailored to this job
+                    </p>
+                    <p className="text-xs text-[#474d6a] truncate">
+                      Highlight your most relevant skills and experience for this role.
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight size={16} className="text-indigo-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+              </Link>
+
+              {/* ── Naukri-style Job Highlights & Match Score Card ── */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-5">
+                <div className="bg-[#f5f7fb] rounded-xl p-5 space-y-4">
+                  <div>
+                    <h2 className="text-[15px] font-bold text-[#121224] mb-2.5">Job highlights</h2>
+                    <ul className="space-y-2 text-[13px] leading-relaxed text-[#474d6a] list-disc pl-4">
+                      <li>{job.experienceLevel} Level · {job.jobType} ({job.workMode}) in {job.location}</li>
+                      {job.skills && job.skills.length > 0 && (
+                        <li>Key skills: {job.skills.slice(0, 5).join(', ')}</li>
+                      )}
+                      {job.requirements && job.requirements.length > 0 && (
+                        <li>{job.requirements[0]}</li>
+                      )}
+                    </ul>
                   </div>
 
-                  {/* Footer note */}
-                  <p className="text-[11px] text-slate-400 mt-3">🇺🇸 Citizen · Green Card · H-1B Transfer welcome</p>
+                  <div className="pt-2">
+                    <h3 className="text-[15px] font-bold text-[#121224] mb-2.5">Job match score</h3>
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-[#121224]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle size={14} className="text-emerald-600 fill-emerald-50" /> Early Applicant
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle size={14} className="text-emerald-600 fill-emerald-50" /> Keyskills
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle size={14} className="text-emerald-600 fill-emerald-50" /> Location
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle size={14} className="text-emerald-600 fill-emerald-50" /> Work Experience
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Mobile save / share */}
@@ -931,99 +960,84 @@ export default function JobDetailPage() {
                 </div>
               </div>
 
-              {/* Company info */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <h3 className="font-bold text-sm text-slate-900 pb-3 mb-4 border-b border-slate-100 uppercase tracking-wider">
-                  About the Company
-                </h3>
-                <div className="flex flex-col items-center text-center mb-4">
-                  {/* Company logo or fallback */}
-                  <div className="w-14 h-14 rounded-2xl bg-white border-2 border-slate-100 p-1 flex items-center justify-center mb-3 shadow-sm">
-                    {job.company.logo ? (
-                      <img
-                        src={job.company.logo}
-                        alt={job.company.name}
-                        className="w-full h-full object-contain rounded-xl"
-                        onError={(e) => {
-                          const target = e.currentTarget;
-                          target.style.display = 'none';
-                          const parent = target.parentElement;
-                          if (parent && !parent.querySelector('.sidebar-fallback-logo')) {
-                            const fallback = document.createElement('div');
-                            fallback.className = 'w-full h-full rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white font-bold text-lg flex items-center justify-center sidebar-fallback-logo';
-                            fallback.innerText = job.company.initial;
-                            parent.appendChild(fallback);
-                          }
-                        }}
-                      />
-                    ) : (
-                      <div className="w-full h-full rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white font-bold text-lg flex items-center justify-center">
-                        {job.company.initial}
-                      </div>
-                    )}
-                  </div>
-                  <h4 className="font-bold text-sm text-slate-900">{job.company.name}</h4>
-                  <span className="text-[11px] text-teal-600 font-medium mt-0.5">✓ Verified US Employer</span>
-                </div>
-
-                <div className="space-y-2 mb-4 text-xs text-slate-600">
-                  {[
-                    { icon: Globe, label: job.company.website, href: job.company.website },
-                    { icon: MapPin, label: job.company.location },
-                    { icon: Users, label: job.company.size },
-                    { icon: Building2, label: job.company.industry },
-                  ].map((item, i) => (
-                    <div key={i} className="flex items-center gap-2">
-                      <item.icon size={13} className="text-teal-500 shrink-0" />
-                      {item.href ? (
-                        <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-teal-600 hover:underline truncate flex items-center gap-1 font-medium">
-                          {item.label} <ExternalLink size={10} />
-                        </a>
-                      ) : (
-                        <span className="truncate text-slate-500">{item.label}</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                <Link to="/companies" className="w-full py-2 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold text-center block transition-colors">
-                  View All Companies
-                </Link>
-              </div>
-
-              {/* Related jobs */}
+              {/* Jobs you might be interested in — Naukri-style sidebar */}
               {relatedJobs.length > 0 && (
-                <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
-                  <h3 className="font-extrabold text-base text-slate-900 pb-3 mb-4 border-b border-slate-100">
-                    Similar Roles
-                  </h3>
-                  <div className="space-y-4 mb-4">
+                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] overflow-hidden">
+                  {/* Header */}
+                  <div className="px-5 pt-5 pb-2">
+                    <h3 className="font-bold text-base text-[#121224]">Jobs you might be interested in</h3>
+                  </div>
+
+                  {/* Job list */}
+                  <div className="divide-y divide-slate-100 px-5">
                     {relatedJobs.map((rj) => (
-                      <div key={rj.id} className="pb-3 border-b border-slate-100 last:border-0 last:pb-0">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 font-bold text-xs flex items-center justify-center shrink-0 border border-teal-100">
-                            {rj.initial}
-                          </div>
-                          <div className="min-w-0">
-                            <Link to={`/jobs/${rj.id}`} className="font-bold text-xs text-slate-900 hover:text-teal-600 transition-colors block truncate">
+                      <Link
+                        key={rj.id}
+                        to={`/jobs/${rj.slug}`}
+                        className="group block py-4 hover:opacity-90 transition-opacity"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-[14px] text-[#121224] group-hover:text-teal-700 transition-colors leading-snug truncate">
                               {rj.title}
-                            </Link>
-                            <span className="text-[11px] text-slate-500 block truncate">
-                              {rj.company} · {rj.location}
-                            </span>
+                            </p>
+                            <p className="text-[13px] text-[#474d6a] truncate mt-0.5">{rj.company}</p>
+                          </div>
+
+                          {/* Square logo on right (Naukri style) */}
+                          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-50 to-indigo-50/60 border border-slate-200/80 text-indigo-600 font-bold text-base flex items-center justify-center shrink-0">
+                            {rj.companyLogo ? (
+                              <img src={rj.companyLogo} alt={rj.company} className="w-9 h-9 rounded-lg object-contain" />
+                            ) : (
+                              rj.initial
+                            )}
                           </div>
                         </div>
-                        <span className="inline-block mt-2 px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-bold">
-                          {rj.type}
-                        </span>
-                      </div>
+
+                        <div className="flex items-center justify-between gap-2 mt-2.5 text-xs text-slate-500">
+                          <span className="inline-flex items-center gap-1.5 truncate">
+                            <MapPin size={13} className="text-slate-400 shrink-0" />
+                            <span className="truncate">{rj.location}</span>
+                          </span>
+                          <span className="shrink-0 text-[11px] text-slate-400">
+                            {rj.salaryLabel || rj.workMode}
+                          </span>
+                        </div>
+                      </Link>
                     ))}
                   </div>
-                  <Link to="/jobs" className="w-full py-2.5 px-4 rounded-xl border border-teal-200 bg-teal-50/50 hover:bg-teal-50 text-teal-800 text-xs font-bold text-center flex items-center justify-center gap-1 transition-colors">
-                    Browse All Roles <ChevronRight size={13} />
-                  </Link>
+
+                  {/* Footer CTA */}
+                  <div className="px-5 pb-4 pt-2">
+                    <Link
+                      to="/jobs"
+                      className="w-full py-2 px-4 rounded-full border border-teal-600 text-teal-700 hover:bg-teal-50 text-xs font-bold text-center flex items-center justify-center gap-1 transition-colors"
+                    >
+                      View all jobs <ChevronRight size={13} />
+                    </Link>
+                  </div>
                 </div>
               )}
+
+              {/* Salary insights — Naukri-style sidebar card */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                <h3 className="font-bold text-[15px] text-[#121224] mb-3">Salary insights</h3>
+                <div className="bg-[#f5f7fb] rounded-xl p-4 space-y-2.5">
+                  <p className="text-xs text-[#474d6a] leading-relaxed">
+                    {job.title} in {job.company.industry || 'Tech'} typically earns between
+                  </p>
+                  <p className="text-lg font-extrabold text-[#121224]">
+                    {job.salaryFormatted || `$${(job.salaryMin/1000).toFixed(0)}k – $${(job.salaryMax/1000).toFixed(0)}k`}
+                    <span className="text-xs font-medium text-[#474d6a]">/yr</span>
+                  </p>
+                  <Link
+                    to="/salaries"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline pt-1"
+                  >
+                    See detailed salary breakup <ExternalLink size={11} />
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>
