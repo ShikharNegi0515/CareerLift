@@ -7,6 +7,7 @@ import {
   Briefcase, TrendingUp, Shield, Sparkles, Eye, ExternalLink,
 } from 'lucide-react';
 import api from '@/api/client';
+import { getAutoLogoUrl } from '@/utils/logo';
 
 const defaultForm = {
   companyName: '',
@@ -99,6 +100,7 @@ export default function EmployerCompanyProfile() {
   const [savedOk, setSavedOk] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isNew, setIsNew] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   const pct = useMemo(() => completeness(form), [form]);
   const isDirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(savedForm), [form, savedForm]);
@@ -111,7 +113,7 @@ export default function EmployerCompanyProfile() {
           const c = res.data;
           const loaded = {
             companyName: c.name || '',
-            logoUrl: c.logoUrl || '',
+            logoUrl: c.logo || c.logoUrl || '',
             description: c.description || '',
             industry: c.industry || 'Technology',
             size: c.size || '50-200 employees',
@@ -163,6 +165,7 @@ export default function EmployerCompanyProfile() {
     try {
       const payload: any = {
         name: form.companyName.trim(),
+        logo: form.logoUrl.trim() || undefined,
         description: form.description,
         industry: form.industry,
         size: form.size,
@@ -325,12 +328,17 @@ export default function EmployerCompanyProfile() {
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                 overflow: 'hidden', gap: 2, padding: form.logoUrl ? 6 : 0,
               }}>
-                {form.logoUrl ? (
+                {form.logoUrl && !logoFailed ? (
                   <img
                     src={form.logoUrl}
                     alt={form.companyName || 'Company logo'}
                     style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 10 }}
-                    onError={() => setForm(prev => ({ ...prev, logoUrl: '' }))}
+                    onLoad={(e) => {
+                      if (e.currentTarget.src.includes('google.com/s2/favicons') && e.currentTarget.naturalWidth <= 16) {
+                        setLogoFailed(true);
+                      }
+                    }}
+                    onError={() => setLogoFailed(true)}
                   />
                 ) : (
                   <>
@@ -370,7 +378,10 @@ export default function EmployerCompanyProfile() {
                     id="field-logoUrl"
                     style={inputStyle}
                     value={form.logoUrl}
-                    onChange={e => setForm({ ...form, logoUrl: e.target.value })}
+                    onChange={e => {
+                      setLogoFailed(false);
+                      setForm({ ...form, logoUrl: e.target.value });
+                    }}
                     placeholder="https://... or click Auto-fetch"
                     onFocus={e => (e.target.style.borderColor = '#00a7b5')}
                     onBlur={e => (e.target.style.borderColor = '#e2e8f0')}
@@ -378,12 +389,10 @@ export default function EmployerCompanyProfile() {
                   <button
                     type="button"
                     onClick={() => {
-                      const clean = (form.companyName || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-                      if (clean) {
-                        setForm(prev => ({
-                          ...prev,
-                          logoUrl: `https://www.google.com/s2/favicons?domain=${clean}.com&sz=128`,
-                        }));
+                      const url = getAutoLogoUrl(form.companyName, form.website);
+                      if (url) {
+                        setLogoFailed(false);
+                        setForm(prev => ({ ...prev, logoUrl: url }));
                       }
                     }}
                     style={{
@@ -561,11 +570,22 @@ export default function EmployerCompanyProfile() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
                 <div style={{
                   width: 42, height: 42, borderRadius: 10, flexShrink: 0,
-                  background: 'linear-gradient(135deg, #00a7b5, #0284c7)',
+                  background: form.logoUrl && !logoFailed ? '#fff' : 'linear-gradient(135deg, #00a7b5, #0284c7)',
+                  border: form.logoUrl && !logoFailed ? '1px solid #e2e8f0' : 'none',
+                  padding: form.logoUrl && !logoFailed ? 4 : 0,
                   color: '#fff', fontWeight: 800, fontSize: '0.9rem',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  overflow: 'hidden',
                 }}>
-                  {getInitials(form.companyName)}
+                  {form.logoUrl && !logoFailed ? (
+                    <img
+                      src={form.logoUrl}
+                      alt={form.companyName || 'Company logo'}
+                      style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 6 }}
+                    />
+                  ) : (
+                    getInitials(form.companyName)
+                  )}
                 </div>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

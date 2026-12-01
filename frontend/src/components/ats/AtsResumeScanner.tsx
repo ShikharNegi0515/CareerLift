@@ -35,20 +35,25 @@ export default function AtsResumeScanner({
     setAnalyzed(false);
   };
 
+  // Whole-token keyword matching (prevents "go" matching "MongoDB"/"Google" or "C" matching "React")
+  const hasSkillMatch = (text: string, skill: string) => {
+    const escaped = skill.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!escaped) return false;
+    const regex = new RegExp(`(?:^|[^a-z0-9+#.])${escaped}(?=$|[^a-z0-9+#.])`, 'i');
+    return regex.test(text);
+  };
+
   // Keyword Matching calculation
   const targetSkills = jobSkills.length > 0 ? jobSkills : ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Docker', 'AWS', 'Kubernetes', 'CI/CD'];
 
   const matchedKeywords = targetSkills.filter((skill) =>
-    resumeText.toLowerCase().includes(skill.toLowerCase())
+    hasSkillMatch(resumeText, skill)
   );
   const missingKeywords = targetSkills.filter(
-    (skill) => !resumeText.toLowerCase().includes(skill.toLowerCase())
+    (skill) => !hasSkillMatch(resumeText, skill)
   );
 
-  const matchScore = Math.min(
-    98,
-    Math.max(25, Math.round((matchedKeywords.length / targetSkills.length) * 100))
-  );
+  const matchScore = Math.round((matchedKeywords.length / targetSkills.length) * 100);
 
   // Google XYZ Formula Bullet Optimizer recommendations
   const bulletSuggestions = [
@@ -75,92 +80,142 @@ export default function AtsResumeScanner({
     setTimeout(() => setCopiedIdx(null), 2000);
   };
 
+  const scoreColor =
+    matchScore >= 75
+      ? { stroke: '#10b981', text: 'text-emerald-600', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Strong ATS Match' }
+      : matchScore >= 50
+      ? { stroke: '#f59e0b', text: 'text-amber-600', badge: 'bg-amber-50 text-amber-700 border-amber-200', label: 'Moderate Match' }
+      : { stroke: '#f43f5e', text: 'text-rose-600', badge: 'bg-rose-50 text-rose-700 border-rose-200', label: 'Needs Keywords' };
+
+  const ringRadius = 26;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference - (matchScore / 100) * ringCircumference;
+
   return (
-    <div className="rounded-3xl p-5 sm:p-7 bg-white border border-blue-200/90 shadow-sm space-y-5 my-6">
+    <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black">
-            <Sparkles className="w-5 h-5 text-white" />
+      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-slate-100">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-              Enterprise ATS Resume Scanner &amp; XYZ Optimizer
+            <h3 className="text-[15px] sm:text-base font-bold text-[#121224] tracking-tight">
+              ATS Resume Scanner &amp; XYZ Optimizer
             </h3>
-            <p className="text-xs text-slate-500">
-              Targeting: <strong className="text-slate-800">{jobTitle}</strong> ATS Parser (Greenhouse &amp; Lever Compatible)
+            <p className="text-xs text-[#474d6a]">
+              Targeting <span className="font-semibold text-[#121224]">{jobTitle}</span> · Greenhouse &amp; Lever compatible
             </p>
           </div>
         </div>
 
-        <button
-          onClick={loadSampleResume}
-          className="text-[11px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100/80 px-3 py-1.5 rounded-xl border border-blue-200/80 transition-colors"
-        >
-          Paste Sample Resume
-        </button>
+        <div className="flex items-center gap-2">
+          {resumeText.trim().length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setResumeText('');
+                setAnalyzed(false);
+              }}
+              className="text-xs font-semibold text-slate-500 hover:text-slate-700 px-3 py-1.5 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              Clear
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={loadSampleResume}
+            className="text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 px-3.5 py-1.5 rounded-full border border-teal-200 transition-colors cursor-pointer"
+          >
+            Try Sample Resume
+          </button>
+        </div>
       </div>
 
       {/* Input box */}
       <div className="space-y-2">
-        <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 block">
-          Paste Resume Text or Bullet Points to Test Against This Job:
+        <label className="text-xs font-semibold text-[#474d6a] block">
+          Paste your resume text or experience bullets to check keyword match in real time
         </label>
         <textarea
-          rows={3}
+          rows={4}
           value={resumeText}
           onChange={(e) => {
             setResumeText(e.target.value);
             setAnalyzed(true);
           }}
-          placeholder="Paste your resume experience bullets or summary here to scan keyword density and ATS pass rates in real-time..."
-          className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-mono text-slate-800 focus:bg-white focus:border-blue-500 outline-none leading-relaxed"
+          placeholder="Paste your resume summary or bullet points here..."
+          className="w-full bg-[#f8f9fa] border border-slate-200 rounded-xl p-3.5 text-[13px] text-[#121224] placeholder:text-slate-400 focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 outline-none leading-relaxed transition-all resize-y"
         />
       </div>
 
       {/* Real-time Match Score & Keyword Breakdown */}
       {resumeText.trim().length > 0 && (
         <div className="space-y-4 pt-1 animate-fadeIn">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Score */}
-            <div className={`p-4 rounded-2xl border flex items-center gap-3 ${
-              matchScore >= 75
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                : matchScore >= 50
-                ? 'bg-amber-50 border-amber-200 text-amber-900'
-                : 'bg-rose-50 border-rose-200 text-rose-900'
-            }`}>
-              <div className="text-3xl font-black">{matchScore}%</div>
-              <div className="text-xs">
-                <strong className="block font-bold">
-                  {matchScore >= 75 ? 'ATS Strong Pass' : matchScore >= 50 ? 'Moderate Match' : 'Keyword Deficit'}
-                </strong>
-                <span className="opacity-80">
-                  {matchedKeywords.length} of {targetSkills.length} keywords found
+          <div className="bg-[#f5f7fb] rounded-xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            {/* Circular Score Ring */}
+            <div className="md:col-span-4 flex items-center gap-4 md:border-r md:border-slate-200/80 md:pr-4">
+              <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="#e2e8f0"
+                    strokeWidth="6"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r={ringRadius}
+                    fill="none"
+                    stroke={scoreColor.stroke}
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    className="transition-all duration-500"
+                  />
+                </svg>
+                <span className={`absolute text-sm font-extrabold ${scoreColor.text}`}>
+                  {matchScore}%
                 </span>
+              </div>
+              <div className="min-w-0">
+                <span className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full border mb-1 ${scoreColor.badge}`}>
+                  {scoreColor.label}
+                </span>
+                <p className="text-xs text-[#474d6a]">
+                  <strong className="text-[#121224]">{matchedKeywords.length}</strong> of{' '}
+                  <strong className="text-[#121224]">{targetSkills.length}</strong> role skills found
+                </p>
               </div>
             </div>
 
-            {/* Matched Keywords */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 col-span-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block mb-1.5">
-                Target Role Keywords Detected:
-              </span>
+            {/* Matched & Missing Keywords */}
+            <div className="md:col-span-8 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[#121224]">Role Keywords</span>
+                <span className="text-[11px] text-slate-500">
+                  {matchedKeywords.length} matched · {missingKeywords.length} missing
+                </span>
+              </div>
               <div className="flex flex-wrap gap-1.5">
                 {matchedKeywords.map((k) => (
                   <span
                     key={k}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300"
+                    className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
                   >
-                    <CheckCircle2 size={12} className="text-emerald-600" /> {k}
+                    <CheckCircle2 size={12} className="text-emerald-600 shrink-0" /> {k}
                   </span>
                 ))}
                 {missingKeywords.map((k) => (
                   <span
                     key={k}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 opacity-90"
+                    className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-white text-slate-600 border border-slate-200"
                   >
-                    <AlertTriangle size={12} className="text-rose-500" /> Missing: {k}
+                    <AlertTriangle size={11} className="text-amber-500 shrink-0" /> {k}
                   </span>
                 ))}
               </div>
@@ -168,43 +223,67 @@ export default function AtsResumeScanner({
           </div>
 
           {/* Google XYZ Framework Recommendations */}
-          <div className="border border-indigo-100 bg-indigo-50/40 rounded-2xl p-4 space-y-3">
-            <div
-              className="flex items-center justify-between cursor-pointer"
+          <div className="bg-[#f5f7fb] rounded-xl p-4 sm:p-5 space-y-3">
+            <button
+              type="button"
+              className="w-full flex items-center justify-between text-left cursor-pointer"
               onClick={() => setExpandedOptimization(!expandedOptimization)}
             >
-              <div className="flex items-center gap-2">
-                <Wand2 className="w-4 h-4 text-indigo-600" />
-                <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                  Google &quot;XYZ Formula&quot; Rewrite Suggestions (Accomplished [X], measured by [Y], by doing [Z])
-                </h4>
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                  <Wand2 className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <h4 className="text-[13px] font-bold text-[#121224]">
+                    Google &ldquo;XYZ Formula&rdquo; Bullet Rewrites
+                  </h4>
+                  <p className="text-[11px] text-[#474d6a]">
+                    Accomplished [X], measured by [Y], by doing [Z]
+                  </p>
+                </div>
               </div>
-              {expandedOptimization ? <ChevronUp size={16} className="text-slate-400" /> : <ChevronDown size={16} className="text-slate-400" />}
-            </div>
+              {expandedOptimization ? (
+                <ChevronUp size={16} className="text-slate-400 shrink-0" />
+              ) : (
+                <ChevronDown size={16} className="text-slate-400 shrink-0" />
+              )}
+            </button>
 
             {expandedOptimization && (
-              <div className="space-y-3 pt-2 text-xs">
+              <div className="space-y-2.5 pt-2">
                 {bulletSuggestions.map((item, idx) => (
-                  <div key={idx} className="p-3 bg-white rounded-xl border border-indigo-100 space-y-2">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-bold text-rose-600 line-through opacity-75">
-                        &quot;{item.original}&quot;
-                      </span>
-                      <span className="font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                  <div
+                    key={idx}
+                    className="bg-white rounded-xl border border-slate-200/80 p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="text-xs text-slate-400 line-through leading-relaxed">
+                        &ldquo;{item.original}&rdquo;
+                      </div>
+                      <span className="shrink-0 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                         {item.gain}
                       </span>
                     </div>
 
-                    <div className="flex items-start justify-between gap-3 bg-indigo-50/60 p-2.5 rounded-lg border border-indigo-100">
-                      <p className="font-semibold text-slate-900 leading-relaxed">
-                        ✨ &quot;{item.optimized}&quot;
+                    <div className="flex items-start justify-between gap-3 bg-teal-50/50 border-l-2 border-teal-500 pl-3 pr-2.5 py-2 rounded-r-lg">
+                      <p className="text-[13px] font-medium text-[#121224] leading-relaxed">
+                        &ldquo;{item.optimized}&rdquo;
                       </p>
                       <button
+                        type="button"
                         onClick={() => handleCopy(item.optimized, idx)}
-                        className="shrink-0 p-1.5 rounded-md hover:bg-white text-indigo-700 transition-colors"
+                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-teal-400 text-[11px] font-semibold text-slate-600 hover:text-teal-700 transition-colors cursor-pointer"
                         title="Copy to clipboard"
                       >
-                        {copiedIdx === idx ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                        {copiedIdx === idx ? (
+                          <>
+                            <Check size={12} className="text-emerald-600" /> Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={12} /> Copy
+                          </>
+                        )}
                       </button>
                     </div>
                   </div>

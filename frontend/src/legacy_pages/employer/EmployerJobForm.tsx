@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Save, ArrowLeft, Plus, X, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
 import api from '../../api/client';
+import { getAutoLogoUrl } from '@/utils/logo';
 
 const JOB_TYPES = [
   { label: 'Full Time', value: 'full_time' },
@@ -53,6 +54,7 @@ export default function EmployerJobForm() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  const [logoFailed, setLogoFailed] = useState(false);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
   // Fetch categories on mount
@@ -71,7 +73,7 @@ export default function EmployerJobForm() {
           setForm({
             title: j.title || '',
             company: j.company?.name || '',
-            companyLogo: j.company?.logoUrl || '',
+            companyLogo: j.company?.logo || j.company?.logoUrl || '',
             description: j.description || '',
             responsibilities: j.responsibilities || '',
             requirements: j.requirements || '',
@@ -270,12 +272,17 @@ export default function EmployerJobForm() {
               <div className="form-group" style={{ marginBottom: '1rem' }}>
                 <label className="form-label">Company Logo URL (Optional)</label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-                  {form.companyLogo ? (
+                  {form.companyLogo && !logoFailed ? (
                     <img
                       src={form.companyLogo}
                       alt={form.company || 'Company logo'}
                       style={{ width: 38, height: 38, borderRadius: 8, objectFit: 'contain', border: '1px solid #e2e8f0', background: '#fff', padding: 3, flexShrink: 0 }}
-                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                      onLoad={(e) => {
+                        if (e.currentTarget.src.includes('google.com/s2/favicons') && e.currentTarget.naturalWidth <= 16) {
+                          setLogoFailed(true);
+                        }
+                      }}
+                      onError={() => setLogoFailed(true)}
                     />
                   ) : (
                     <div style={{ width: 38, height: 38, borderRadius: 8, border: '1px dashed #cbd5e1', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700, color: '#64748b', flexShrink: 0 }}>
@@ -286,22 +293,31 @@ export default function EmployerJobForm() {
                     className="form-control"
                     placeholder="https://... or click Auto-fetch"
                     value={form.companyLogo}
-                    onChange={e => set('companyLogo', e.target.value)}
+                    onChange={e => {
+                      setLogoFailed(false);
+                      set('companyLogo', e.target.value);
+                    }}
                   />
                   <button
                     type="button"
                     className="btn btn-outline btn-sm"
                     style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
                     onClick={() => {
-                      const clean = (form.company || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-                      if (clean) {
-                        set('companyLogo', `https://www.google.com/s2/favicons?domain=${clean}.com&sz=128`);
+                      const url = getAutoLogoUrl(form.company);
+                      if (url) {
+                        setLogoFailed(false);
+                        set('companyLogo', url);
                       }
                     }}
                   >
                     Auto-fetch
                   </button>
                 </div>
+                {logoFailed && form.companyLogo && (
+                  <p style={{ fontSize: '0.72rem', color: '#d97706', marginTop: 4, marginBottom: 0 }}>
+                    Could not find a logo for that domain — check the company spelling or paste a direct image URL.
+                  </p>
+                )}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
