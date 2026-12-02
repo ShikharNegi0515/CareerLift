@@ -58,6 +58,7 @@ interface RecentUser {
 
 interface RecentJob {
   id: string;
+  slug?: string;
   title: string;
   status: string;
   location?: string;
@@ -65,6 +66,8 @@ interface RecentJob {
   company?: {
     id: string;
     name: string;
+    logo?: string;
+    logoUrl?: string;
   };
 }
 
@@ -651,128 +654,170 @@ export default function AdminDashboard() {
       {/* ── RECENT PLATFORM ACTIVITY: RECENT USERS & RECENT JOBS ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Registrations Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div>
-              <h3 className="text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <UserCheck size={18} className="text-[#00a7b5]" />
-                Recent User Registrations
-              </h3>
-              <p className="text-xs font-medium text-slate-500 mt-0.5">
-                Latest signups on CareerLift.
-              </p>
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-6 flex flex-col">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                <UserCheck size={16} />
+              </div>
+              <div>
+                <h3 className="text-[15px] font-bold text-[#121224] tracking-tight">
+                  Recent User Registrations
+                </h3>
+                <p className="text-xs text-[#474d6a]">
+                  Latest signups on CareerLift
+                </p>
+              </div>
             </div>
             <Link
               to="/admin/users"
-              className="text-xs font-bold text-[#00a7b5] hover:underline flex items-center gap-0.5"
+              className="text-xs font-semibold text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100/80 px-3 py-1.5 rounded-full transition-colors flex items-center gap-0.5 shrink-0"
             >
-              View Directory <ChevronRight size={14} />
+              View Directory <ChevronRight size={13} />
             </Link>
           </div>
 
-          <div className="space-y-2.5">
-            {allUsers.slice(0, 5).map((u) => (
-              <div
-                key={u.id}
-                className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/60 hover:bg-slate-50 border border-slate-100/80 transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
-                    {u.firstName?.[0] || 'U'}{u.lastName?.[0] || ''}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 truncate">
-                        {u.firstName} {u.lastName}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
-                        u.role === 'employer'
-                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                          : u.role === 'admin' || u.role === 'super_admin'
-                          ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                          : 'bg-teal-50 text-teal-700 border border-teal-200'
-                      }`}>
-                        {u.role.replace('_', ' ')}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 truncate mt-0.5">{u.email}</p>
-                  </div>
-                </div>
+          <div className="divide-y divide-slate-100 mt-2">
+            {allUsers.slice(0, 5).map((u) => {
+              const firstInitial = (u.firstName || '').replace(/[^a-zA-Z]/g, '')[0] || '';
+              const cleanLast = (u.lastName || '').replace(/\(.*?\)/g, '').replace(/[^a-zA-Z]/g, '');
+              const lastInitial = cleanLast[0] || '';
+              const initials = (firstInitial + lastInitial).toUpperCase() || 'U';
+              const avatarColors =
+                u.role === 'employer'
+                  ? 'bg-indigo-50 text-indigo-700 border-indigo-100'
+                  : u.role === 'admin' || u.role === 'super_admin'
+                  ? 'bg-rose-50 text-rose-700 border-rose-100'
+                  : 'bg-teal-50 text-teal-700 border-teal-100';
 
-                <div className="text-right shrink-0 pl-3">
-                  <span className="text-[11px] text-slate-400 font-medium block">
-                    {formatDate(u.createdAt)}
-                  </span>
-                  <span className={`text-[10px] font-bold ${u.isEmailVerified ? 'text-emerald-600' : 'text-amber-500'}`}>
-                    {u.isEmailVerified ? 'Verified' : 'Pending'}
-                  </span>
-                </div>
-              </div>
-            ))}
+              return (
+                <Link
+                  key={u.id}
+                  to="/admin/users"
+                  className="group flex items-center justify-between py-3 px-2 -mx-2 rounded-xl hover:bg-slate-50/90 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`w-9 h-9 rounded-xl border font-bold text-xs flex items-center justify-center shrink-0 ${avatarColors}`}>
+                      {initials}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[13px] font-bold text-[#121224] group-hover:text-teal-700 transition-colors truncate">
+                          {u.firstName} {u.lastName}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide shrink-0 ${
+                          u.role === 'employer'
+                            ? 'bg-indigo-50 text-indigo-700'
+                            : u.role === 'admin' || u.role === 'super_admin'
+                            ? 'bg-rose-50 text-rose-700'
+                            : 'bg-teal-50 text-teal-700'
+                        }`}>
+                          {u.role.replace('_', ' ')}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#474d6a] truncate mt-0.5">{u.email}</p>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0 pl-3">
+                    <span className="text-[11px] text-slate-400 font-medium block">
+                      {formatDate(u.createdAt)}
+                    </span>
+                    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold mt-0.5 ${
+                      u.isEmailVerified ? 'text-emerald-600' : 'text-amber-600'
+                    }`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${u.isEmailVerified ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                      {u.isEmailVerified ? 'Verified' : 'Pending'}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
 
             {allUsers.length === 0 && !loading && (
-              <p className="text-xs text-slate-400 text-center py-6">No user registrations recorded yet.</p>
+              <p className="text-xs text-slate-400 text-center py-8">No user registrations recorded yet.</p>
             )}
           </div>
         </div>
 
         {/* Recent Job Postings Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div>
-              <h3 className="text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <Briefcase size={18} className="text-[#00a7b5]" />
-                Recent Job Postings
-              </h3>
-              <p className="text-xs font-medium text-slate-500 mt-0.5">
-                Latest job listings submitted.
-              </p>
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-6 flex flex-col">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                <Briefcase size={16} />
+              </div>
+              <div>
+                <h3 className="text-[15px] font-bold text-[#121224] tracking-tight">
+                  Recent Job Postings
+                </h3>
+                <p className="text-xs text-[#474d6a]">
+                  Latest job listings submitted
+                </p>
+              </div>
             </div>
             <Link
               to="/admin/jobs"
-              className="text-xs font-bold text-[#00a7b5] hover:underline flex items-center gap-0.5"
+              className="text-xs font-semibold text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100/80 px-3 py-1.5 rounded-full transition-colors flex items-center gap-0.5 shrink-0"
             >
-              Manage Listings <ChevronRight size={14} />
+              Manage Listings <ChevronRight size={13} />
             </Link>
           </div>
 
-          <div className="space-y-2.5">
-            {allJobs.slice(0, 5).map((job) => (
-              <div
-                key={job.id}
-                className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/60 hover:bg-slate-50 border border-slate-100/80 transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 text-emerald-600 flex items-center justify-center shrink-0 shadow-xs">
-                    <Briefcase size={16} />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-xs font-bold text-slate-900 truncate block">
-                      {job.title}
-                    </span>
-                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                      {job.company?.name || 'Independent Employer'} · {job.location || 'Remote'}
-                    </p>
-                  </div>
-                </div>
+          <div className="divide-y divide-slate-100 mt-2">
+            {allJobs.slice(0, 5).map((job) => {
+              const companyName = job.company?.name || 'Independent Employer';
+              const companyLogo = job.company?.logo || job.company?.logoUrl;
+              const companyInitial = companyName.trim().charAt(0).toUpperCase() || 'C';
 
-                <div className="text-right shrink-0 pl-3">
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                    job.status === 'published'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-amber-50 text-amber-700 border border-amber-200'
-                  }`}>
-                    {job.status === 'published' ? 'Active' : job.status}
-                  </span>
-                  <span className="text-[11px] text-slate-400 font-medium block mt-1">
-                    {formatDate(job.createdAt)}
-                  </span>
-                </div>
-              </div>
-            ))}
+              return (
+                <Link
+                  key={job.id}
+                  to={`/jobs/${job.slug || job.id}`}
+                  className="group flex items-center justify-between py-3 px-2 -mx-2 rounded-xl hover:bg-slate-50/90 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-teal-700 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden p-1">
+                      {companyLogo ? (
+                        <img
+                          src={companyLogo}
+                          alt={companyName}
+                          className="w-full h-full object-contain rounded-lg"
+                          onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                        />
+                      ) : (
+                        companyInitial
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[13px] font-bold text-[#121224] group-hover:text-teal-700 transition-colors truncate block">
+                        {job.title}
+                      </span>
+                      <p className="text-xs text-[#474d6a] truncate mt-0.5">
+                        {companyName} · {job.location || 'Remote'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0 pl-3">
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      job.status === 'published'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                    }`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${job.status === 'published' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                      {job.status === 'published' ? 'Active' : job.status}
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-medium block mt-1">
+                      {formatDate(job.createdAt)}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
 
             {allJobs.length === 0 && !loading && (
-              <p className="text-xs text-slate-400 text-center py-6">No job postings recorded yet.</p>
+              <p className="text-xs text-slate-400 text-center py-8">No job postings recorded yet.</p>
             )}
           </div>
         </div>

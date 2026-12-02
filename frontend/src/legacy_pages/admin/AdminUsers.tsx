@@ -253,11 +253,13 @@ export default function AdminUsers() {
     }
   };
 
-  // Helper for Initials Avatar
+  // Helper for Initials Avatar (strips parentheticals like "(Guest)" and non-letters)
   const getInitials = (firstName?: string, lastName?: string, email?: string) => {
-    if (firstName && lastName) return `${firstName[0]}${lastName[0]}`.toUpperCase();
-    if (firstName) return firstName.slice(0, 2).toUpperCase();
-    if (email) return email.slice(0, 2).toUpperCase();
+    const cleanFirst = (firstName || '').replace(/\(.*?\)/g, '').replace(/[^a-zA-Z]/g, '');
+    const cleanLast = (lastName || '').replace(/\(.*?\)/g, '').replace(/[^a-zA-Z]/g, '');
+    if (cleanFirst && cleanLast) return `${cleanFirst[0]}${cleanLast[0]}`.toUpperCase();
+    if (cleanFirst) return cleanFirst.slice(0, 2).toUpperCase();
+    if (email) return email.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase() || 'U';
     return 'U';
   };
 
@@ -273,88 +275,88 @@ export default function AdminUsers() {
   return (
     <div className="space-y-6 pb-12 animate-fadeIn">
       {/* ── TOP KPI SUMMARY STRIP (Prominent, High-Impact Cards) ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {/* 1. Total Users */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md transition-all flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
-              TOTAL USERS
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+              Total Users
             </span>
-            <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#121224] tracking-tight">
               {stats.totalUsers}
             </div>
-            <span className="text-[11px] font-bold text-slate-400">All Registered Accounts</span>
+            <span className="text-[11px] font-medium text-slate-500">Registered accounts</span>
           </div>
-          <div className="w-13 h-13 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 shadow-inner">
-            <Users size={24} />
+          <div className="w-11 h-11 rounded-xl bg-teal-50 text-[#00a7b5] flex items-center justify-center shrink-0">
+            <Users size={20} />
           </div>
         </div>
 
         {/* 2. Joined Today */}
-        <div className="bg-white p-6 rounded-3xl border border-emerald-200/70 shadow-sm hover:shadow-md transition-all flex items-center justify-between bg-gradient-to-br from-white via-white to-emerald-50/30">
+        <div className="bg-white p-5 rounded-2xl border border-emerald-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md transition-all flex items-center justify-between bg-gradient-to-br from-white via-white to-emerald-50/30">
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs font-black uppercase tracking-wider text-emerald-700">
-                JOINED TODAY
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                Joined Today
               </span>
             </div>
-            <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight flex items-baseline gap-2">
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#121224] tracking-tight flex items-baseline gap-2">
               <span>{stats.joinedToday}</span>
-              <span className="text-xs font-mono font-bold text-emerald-600">Live Today</span>
+              <span className="text-[11px] font-bold text-emerald-600">Live</span>
             </div>
-            <span className="text-[11px] font-bold text-emerald-600/80">New Signups in 24h</span>
+            <span className="text-[11px] font-medium text-emerald-600/90">New signups in 24h</span>
           </div>
-          <div className="w-13 h-13 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 shadow-inner">
-            <Clock size={24} />
+          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <Clock size={20} />
           </div>
         </div>
 
         {/* 3. Job Seekers */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md transition-all flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
-              JOB SEEKERS
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+              Job Seekers
             </span>
-            <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#121224] tracking-tight">
               {stats.jobSeekers}
             </div>
-            <span className="text-[11px] font-bold text-teal-600">Active Candidates</span>
+            <span className="text-[11px] font-medium text-teal-600">Active candidates</span>
           </div>
-          <div className="w-13 h-13 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 shadow-inner">
-            <UserCheck size={24} />
+          <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+            <UserCheck size={20} />
           </div>
         </div>
 
         {/* 4. Recruiters */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md transition-all flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
-              RECRUITERS
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+              Recruiters
             </span>
-            <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#121224] tracking-tight">
               {stats.recruiters}
             </div>
-            <span className="text-[11px] font-bold text-indigo-600">Verified Employers</span>
+            <span className="text-[11px] font-medium text-indigo-600">Hiring accounts</span>
           </div>
-          <div className="w-13 h-13 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 shadow-inner">
-            <Briefcase size={24} />
+          <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <Briefcase size={20} />
           </div>
         </div>
 
         {/* 5. Admin Accounts */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex items-center justify-between col-span-2 sm:col-span-1">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md transition-all flex items-center justify-between col-span-2 sm:col-span-1">
           <div className="space-y-1">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
-              ADMIN ACCOUNTS
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+              Admin Accounts
             </span>
-            <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#121224] tracking-tight">
               {stats.adminAccounts}
             </div>
-            <span className="text-[11px] font-bold text-rose-600">Console Security</span>
+            <span className="text-[11px] font-medium text-rose-600">Console security</span>
           </div>
-          <div className="w-13 h-13 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 shadow-inner">
-            <ShieldAlert size={24} />
+          <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <ShieldAlert size={20} />
           </div>
         </div>
       </div>
@@ -379,14 +381,14 @@ export default function AdminUsers() {
       )}
 
       {/* ── DIRECTORY HEADER & ACTIONS ── */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs space-y-5">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+            <h1 className="text-xl font-bold text-[#121224] tracking-tight flex items-center gap-2">
               <span>Manage User Directory</span>
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Select filters to narrow down user segments or download user reports.
+            <p className="text-xs text-[#474d6a] mt-0.5">
+              Filter user segments, verify accounts, manage roles, or export user reports.
             </p>
           </div>
 
@@ -394,10 +396,10 @@ export default function AdminUsers() {
             {/* Download Users Excel button */}
             <button
               onClick={downloadUsersCsv}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition-all hover:shadow-md cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#00a7b5] hover:bg-[#008b97] text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
             >
               <Download size={14} />
-              <span>Download Users Excel</span>
+              <span>Export CSV</span>
             </button>
           </div>
         </div>
