@@ -67,7 +67,7 @@ export default function EmployerJobs() {
       </div>
 
       {/* Summary */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {['All', 'Published', 'Draft', 'Closed'].map((s) => {
           const count = s === 'All' ? jobs.length : jobs.filter((j) => j.status === s.toLowerCase()).length;
           return (

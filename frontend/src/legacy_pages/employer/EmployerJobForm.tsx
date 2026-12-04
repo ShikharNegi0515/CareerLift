@@ -252,13 +252,13 @@ export default function EmployerJobForm() {
       )}
 
       <form onSubmit={handleSubmit}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '1.5rem', alignItems: 'start' }}>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
           {/* ── Main form ── */}
           <div>
             <div className="card" style={{ marginBottom: '1.5rem' }}>
               <h3 className="card-title">Basic Information</h3>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="form-group">
                   <label className="form-label">Job Title *</label>
                   <input className="form-control" required placeholder="e.g. Senior React Developer" value={form.title} onChange={e => set('title', e.target.value)} />
@@ -320,7 +320,7 @@ export default function EmployerJobForm() {
                 )}
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="form-group">
                   <label className="form-label">Job Type *</label>
                   <select className="form-control" required value={form.jobType} onChange={e => set('jobType', e.target.value)}>
@@ -344,7 +344,7 @@ export default function EmployerJobForm() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="form-group">
                   <label className="form-label">Location *</label>
                   <input className="form-control" required placeholder="e.g. San Francisco, CA or Remote" value={form.location} onChange={e => set('location', e.target.value)} />
@@ -405,7 +405,7 @@ export default function EmployerJobForm() {
           <div>
             <div className="card" style={{ marginBottom: '1.5rem' }}>
               <h3 className="card-title">Salary Range</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.75rem' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">Min (USD)</label>
                   <input className="form-control" type="number" min={0} placeholder="80000" value={form.salaryMin} onChange={e => set('salaryMin', e.target.value)} />

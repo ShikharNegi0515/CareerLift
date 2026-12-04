@@ -166,7 +166,7 @@ export default function CompanyDetailPage() {
 
       <section className="section-py" style={{ background: '#f8f9fa' }}>
         <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '2rem', alignItems: 'start' }}>
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-8 items-start">
             <div>
               {/* About */}
               <div className="card" style={{ marginBottom: '1.5rem' }}>

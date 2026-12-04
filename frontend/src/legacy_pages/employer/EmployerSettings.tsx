@@ -108,7 +108,7 @@ export default function EmployerSettings() {
         <p style={{ color: '#6c757d', fontSize: '0.9rem' }}>Manage your account, security, and company preferences.</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: '1.5rem', alignItems: 'start' }}>
+      <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6 items-start">
         {/* Sidebar */}
         <div className="card" style={{ padding: '0.5rem 0' }}>
           {tabs.map((tab) => (
@@ -136,7 +136,7 @@ export default function EmployerSettings() {
               {/* Account Info */}
               <div className="card" style={{ marginBottom: '1.5rem' }}>
                 <h3 className="card-title">Account Information</h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <div className="form-group">
                     <label className="form-label">First Name</label>
                     <input ref={firstNameRef} className="form-control" defaultValue={user?.firstName ?? ''} />

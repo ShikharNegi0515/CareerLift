@@ -108,7 +108,7 @@ export default function EmployerOnboarding() {
               <input name="name" className="form-control" required placeholder="e.g. Acme Corp" value={form.name} onChange={handleChange} />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="form-group">
                 <label className="form-label">Industry *</label>
                 <select name="industry" className="form-control" required value={form.industry} onChange={handleChange}>

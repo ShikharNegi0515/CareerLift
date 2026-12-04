@@ -14,7 +14,7 @@ export default function MessagesInterviewsPage() {
         userSelect: 'none',
         background: '#f8fafc',
       }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', height: '100%' }}>
+        <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] h-full">
 
           {/* Left: conversation list */}
           <div style={{

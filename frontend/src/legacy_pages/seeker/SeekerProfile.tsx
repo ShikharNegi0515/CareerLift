@@ -180,7 +180,7 @@ export default function SeekerProfile() {
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '1.5rem', alignItems: 'start' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
         <div>
           {/* Basic info */}
           <div className="card" style={{ marginBottom: '1.5rem' }}>
@@ -206,7 +206,7 @@ export default function SeekerProfile() {
               <textarea className="form-control" rows={4} value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} style={{ resize: 'vertical' }} placeholder="Tell employers a bit about yourself..." />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="form-group">
                 <label className="form-label"><Phone size={13} style={{ marginRight: 4 }} />Phone</label>
                 <input className="form-control" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+1 (555) 000-0000" />

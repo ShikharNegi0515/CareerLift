@@ -75,7 +75,7 @@ export default function SeekerApplications() {
       </div>
 
       {/* Stats bar */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '0.75rem', marginBottom: '1.5rem' }}>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
         {[
           { label: 'Applied', status: 'applied', color: '#0d6efd' },
           { label: 'Under Review', status: 'under_review', color: '#ffc107' },
