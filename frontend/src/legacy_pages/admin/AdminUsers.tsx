@@ -503,6 +503,7 @@ export default function AdminUsers() {
                       : u.seekerProfile?.headline || 'Tech Candidate';
                     const phone = u.seekerProfile?.phone;
 
+                    const isGuest = !isEmployer && `${u.firstName || ''} ${u.lastName || ''}`.toLowerCase().includes('guest');
                     return (
                       <tr key={u.id} className="hover:bg-slate-50/60 transition-colors">
                         {/* USER DETAILS */}
@@ -512,28 +513,25 @@ export default function AdminUsers() {
                             <div
                               className={`w-9 h-9 rounded-full flex items-center justify-center font-black text-xs shrink-0 ${
                                 isEmployer
-                                  ? 'bg-indigo-100 text-indigo-700'
+                                  ? 'bg-blue-100 text-blue-700'
+                                  : isGuest
+                                  ? 'bg-amber-100 text-amber-800'
                                   : u.role === UserRole.SUPER_ADMIN
                                   ? 'bg-purple-100 text-purple-700'
-                                  : 'bg-teal-100 text-teal-800'
+                                  : 'bg-emerald-100 text-emerald-700'
                               }`}
                             >
                               {initials}
                             </div>
 
-                            <div className="space-y-0.5">
+                            <div className="space-y-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-bold text-slate-900 text-xs">
+                                <span className="font-bold text-[#121224] text-xs">
                                   {u.firstName || u.lastName ? `${u.firstName || ''} ${u.lastName || ''}`.trim() : 'Anonymous'}
                                 </span>
                                 {title && (
-                                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                                  <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
                                     {title}
-                                  </span>
-                                )}
-                                {company && (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                                    {company}
                                   </span>
                                 )}
                               </div>
@@ -554,6 +552,15 @@ export default function AdminUsers() {
                                   </span>
                                 )}
                               </div>
+
+                              {isEmployer && company && (
+                                <div className="pt-0.5">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50/90 border border-blue-200/80 text-blue-800 font-semibold text-[11px]">
+                                    <Building size={11} className="text-blue-600 shrink-0" />
+                                    <span>{company}</span>
+                                  </span>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -579,17 +586,19 @@ export default function AdminUsers() {
                         {/* ROLE */}
                         <td className="py-3.5 px-4">
                           <span
-                            className={`px-2.5 py-0.5 rounded-md font-mono font-black text-[10px] uppercase tracking-wider ${
+                            className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase tracking-wider border ${
                               u.role === UserRole.SUPER_ADMIN
-                                ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                                ? 'bg-purple-50 text-purple-800 border-purple-200'
                                 : u.role === UserRole.ADMIN
-                                ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                                : u.role === UserRole.EMPLOYER
-                                ? 'bg-indigo-100 text-indigo-800 border border-indigo-200'
-                                : 'bg-teal-50 text-teal-800 border border-teal-200'
+                                ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                : isEmployer
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                : isGuest
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             }`}
                           >
-                            {u.role === UserRole.SUPER_ADMIN ? 'SUPER ADMIN' : u.role.replace('_', ' ')}
+                            {u.role === UserRole.SUPER_ADMIN ? 'SUPER ADMIN' : isGuest ? 'GUEST SEEKER' : u.role.replace('_', ' ')}
                           </span>
                         </td>
 
