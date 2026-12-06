@@ -120,6 +120,13 @@ export default function BlogPostPage() {
         setError(null);
         const res = await api.get<BlogPost>(`/blog/${slug}`);
         setPost(res.data);
+
+        // Count 1 view per browser session (prevents SSR/StrictMode/refresh inflation)
+        const viewKey = `viewed_blog_${slug}`;
+        if (typeof window !== 'undefined' && !sessionStorage.getItem(viewKey)) {
+          sessionStorage.setItem(viewKey, '1');
+          api.post(`/blog/${slug}/view`).catch(() => {});
+        }
       } catch (err: any) {
         setError(err.response?.status === 404 ? 'Article not found.' : 'Failed to load article.');
       } finally {

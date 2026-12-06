@@ -644,11 +644,13 @@ export class BlogService implements OnModuleInit {
       throw new NotFoundException('Blog post not found');
     }
 
-    // Increment views
-    await this.blogRepository.increment({ id: post.id }, 'views', 1);
-    post.views += 1;
-
     return post;
+  }
+
+  async incrementView(idOrSlug: string) {
+    const post = await this.findOne(idOrSlug);
+    await this.blogRepository.increment({ id: post.id }, 'views', 1);
+    return { views: post.views + 1 };
   }
 
   async create(data: {

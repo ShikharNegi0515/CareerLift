@@ -41,6 +41,12 @@ export class BlogController {
     return this.blogService.findOne(idOrSlug);
   }
 
+  @Public()
+  @Post(':idOrSlug/view')
+  async trackView(@Param('idOrSlug') idOrSlug: string) {
+    return this.blogService.incrementView(idOrSlug);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Post()
   async create(@Req() req: any, @Body() body: any) {
