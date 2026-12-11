@@ -260,7 +260,7 @@ export const SocialProofAndStatsSection: React.FC = () => {
             {COMPANIES_ROW_1.concat(COMPANIES_ROW_1).concat(COMPANIES_ROW_1).map((item, idx) => (
               <div
                 key={`r1-${item.name}-${idx}`}
-                className="flex items-center justify-center shrink-0 grayscale opacity-60 hover:grayscale-0 hover:opacity-100 hover:scale-108 transition-all duration-300 cursor-pointer px-3 select-none"
+                className="flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 hover:scale-108 transition-all duration-300 cursor-pointer px-3 select-none"
                 title={item.name}
               >
                 {item.node}
@@ -273,7 +273,7 @@ export const SocialProofAndStatsSection: React.FC = () => {
             {COMPANIES_ROW_2.concat(COMPANIES_ROW_2).concat(COMPANIES_ROW_2).map((item, idx) => (
               <div
                 key={`r2-${item.name}-${idx}`}
-                className="flex items-center justify-center shrink-0 grayscale opacity-60 hover:grayscale-0 hover:opacity-100 hover:scale-108 transition-all duration-300 cursor-pointer px-3 select-none"
+                className="flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 hover:scale-108 transition-all duration-300 cursor-pointer px-3 select-none"
                 title={item.name}
               >
                 {item.node}
