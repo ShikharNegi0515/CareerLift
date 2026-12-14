@@ -110,7 +110,7 @@ export default function Navbar() {
             <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </div>
           <span className="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900">
-            Career<span className="text-[#00a7b5]">Lift</span>
+            Pagaar<span className="text-[#00a7b5]">USA</span>
           </span>
         </Link>
 
