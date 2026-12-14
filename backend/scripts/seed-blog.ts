@@ -3,7 +3,7 @@
  *
  * Usage (backend must be running on localhost:3000):
  *   cd backend
- *   SEED_ADMIN_EMAIL=admin@careerlift.io SEED_ADMIN_PASSWORD=YourPass npx ts-node --esm scripts/seed-blog.ts
+ *   SEED_ADMIN_EMAIL=admin@pagaarusa.com SEED_ADMIN_PASSWORD=YourPass npx ts-node --esm scripts/seed-blog.ts
  *
  * Note: Posts are also seeded directly via SQL in scratch/seed-blog.sql if you prefer DB injection.
  */
@@ -12,7 +12,7 @@
 /// <reference types="node" />
 
 const API = 'http://localhost:3000/api';
-const ADMIN_EMAIL = (process as NodeJS.Process).env['SEED_ADMIN_EMAIL'] ?? 'admin@careerlift.io';
+const ADMIN_EMAIL = (process as NodeJS.Process).env['SEED_ADMIN_EMAIL'] ?? 'admin@pagaarusa.com';
 const ADMIN_PASSWORD = (process as NodeJS.Process).env['SEED_ADMIN_PASSWORD'] ?? '';
 
 const POSTS = [
@@ -35,11 +35,11 @@ const POSTS = [
 <p>Always submit as <strong>PDF</strong> unless the posting asks for .docx.</p>
 <h3>5. Contact Info as Plain Text</h3>
 <p>Never put your email in an image — ATS can't read images.</p>
-<h2>Use CareerLift's Free Resume Analyzer</h2>
-<p>Get an instant ATS score at <a href="/resume-analyzer">CareerLift Resume Analyzer</a> — free.</p>`,
+<h2>Use PagaarUSA's Free Resume Analyzer</h2>
+<p>Get an instant ATS score at <a href="/resume-analyzer">PagaarUSA Resume Analyzer</a> — free.</p>`,
     tags: ['resume', 'ATS', 'job search', 'career advice'],
     status: 'published',
-    authorName: 'CareerLift Team',
+    authorName: 'PagaarUSA Team',
   },
   {
     title: 'Top 10 Remote Tech Jobs for Freshers in India (2025)',
@@ -59,10 +59,10 @@ const POSTS = [
 <p>Skills: Node.js or Python, REST APIs, PostgreSQL. Salary: ₹5–10 LPA. Tip: 2 public GitHub projects substitute experience.</p>
 <h2>5. DevOps / Cloud (Junior)</h2>
 <p>Skills: Docker, AWS basics, CI/CD, Linux. Salary: ₹5–10 LPA. AWS Cloud Practitioner cert helps a lot.</p>
-<p><a href="/jobs">Browse All Remote Jobs on CareerLift →</a></p>`,
+<p><a href="/jobs">Browse All Remote Jobs on PagaarUSA →</a></p>`,
     tags: ['remote jobs', 'freshers', 'India', 'work from home', 'tech jobs'],
     status: 'published',
-    authorName: 'CareerLift Team',
+    authorName: 'PagaarUSA Team',
   },
   {
     title: 'How to Negotiate Your Salary as a Software Engineer in India',
@@ -83,10 +83,10 @@ const POSTS = [
   <li>Backend Node/Python — Fresher: ₹5–8L | 2–4 YOE: ₹12–20L | 5–8 YOE: ₹22–40L</li>
   <li>Full Stack — Fresher: ₹6–10L | 2–4 YOE: ₹14–24L | 5–8 YOE: ₹25–45L</li>
 </ul>
-<p><a href="/jobs">Browse Salary-Transparent Jobs on CareerLift →</a></p>`,
+<p><a href="/jobs">Browse Salary-Transparent Jobs on PagaarUSA →</a></p>`,
     tags: ['salary negotiation', 'compensation', 'software engineer', 'career advice'],
     status: 'published',
-    authorName: 'CareerLift Team',
+    authorName: 'PagaarUSA Team',
   },
   {
     title: 'React Developer Interview Questions (2025) — With Answers',
@@ -111,10 +111,10 @@ const POSTS = [
 </ul>
 <h3>6. Why not mutate state directly?</h3>
 <p>React uses reference equality. Mutation doesn't change the reference, so no re-render happens.</p>
-<p><a href="/jobs">Find React Developer Jobs on CareerLift →</a></p>`,
+<p><a href="/jobs">Find React Developer Jobs on PagaarUSA →</a></p>`,
     tags: ['React', 'interview', 'frontend', 'JavaScript', 'hooks'],
     status: 'published',
-    authorName: 'CareerLift Team',
+    authorName: 'PagaarUSA Team',
   },
   {
     title: 'How to Get a Remote Job Abroad as an Indian Developer',
@@ -148,10 +148,10 @@ const POSTS = [
   <li>AWS + DevOps: $50–80/hr</li>
   <li>AI/ML Engineering: $70–120/hr</li>
 </ul>
-<p><a href="/jobs">Browse Remote Jobs on CareerLift →</a></p>`,
+<p><a href="/jobs">Browse Remote Jobs on PagaarUSA →</a></p>`,
     tags: ['remote work', 'international jobs', 'Indian developer', 'career growth', 'freelance'],
     status: 'published',
-    authorName: 'CareerLift Team',
+    authorName: 'PagaarUSA Team',
   },
 ];
 
@@ -175,7 +175,7 @@ async function get(url: string): Promise<unknown> {
 async function main(): Promise<void> {
   if (!ADMIN_PASSWORD) {
     console.error('❌ Set SEED_ADMIN_PASSWORD env variable before running.');
-    console.log('   Example: SEED_ADMIN_EMAIL=admin@careerlift.io SEED_ADMIN_PASSWORD=YourPass npx ts-node --esm scripts/seed-blog.ts');
+    console.log('   Example: SEED_ADMIN_EMAIL=admin@pagaarusa.com SEED_ADMIN_PASSWORD=YourPass npx ts-node --esm scripts/seed-blog.ts');
     process.exit(1);
   }
 

@@ -1,4 +1,4 @@
-# Robots.txt for CareerLift
+# Robots.txt for PagaarUSA
 # Optimized for Googlebot, Bingbot, and Generative AI Search Crawlers (AEO / GEO)
 
 User-agent: Googlebot
@@ -55,5 +55,5 @@ Disallow: /messages/
 Disallow: /api/
 
 # Sitemaps
-Sitemap: https://careerlift.com/sitemap.xml
+Sitemap: https://pagaarusa.com/sitemap.xml
 

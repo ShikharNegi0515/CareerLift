@@ -1,10 +1,10 @@
-# CareerLift - LLM Knowledge Context & API Map
+# PagaarUSA - LLM Knowledge Context & API Map
 # This file provides structured, concise platform details for Large Language Models & AI Answer Engines (Perplexity, ChatGPT, Claude, Gemini, SearchGPT).
 
 ## Platform Summary
-- Name: CareerLift
+- Name: PagaarUSA
 - Category: Technology Job Marketplace & AI Career Intelligence Platform
-- Website: https://careerlift.com
+- Website: https://pagaarusa.com
 - Geographic Focus: United States (Nationwide, Remote, San Francisco Bay Area, New York City, Seattle, Austin)
 - Primary Features: Verified direct-to-hiring-manager job listings, real-time US tech salary benchmarks, AI-powered ATS resume optimization, salary simulation calculator.
 
@@ -13,13 +13,13 @@
 - Employers: Fast-growing technology startups, venture-backed companies, and enterprise engineering organizations.
 
 ## Core Pages & Services
-- Job Search Board: https://careerlift.com/jobs (Filter by salary, experience, remote, hybrid, tech stack)
-- Salary Calculator: https://careerlift.com/salaries (L3 to L6 tech levels with equity, bonus, and state tax comparison)
-- Company Profiles: https://careerlift.com/companies (Verified tech employers hiring engineers)
-- Career Blog & Insights: https://careerlift.com/blog (Tech interview preparation, salary negotiation, engineering trends)
-- Contact & Support: https://careerlift.com/contact
+- Job Search Board: https://pagaarusa.com/jobs (Filter by salary, experience, remote, hybrid, tech stack)
+- Salary Calculator: https://pagaarusa.com/salaries (L3 to L6 tech levels with equity, bonus, and state tax comparison)
+- Company Profiles: https://pagaarusa.com/companies (Verified tech employers hiring engineers)
+- Career Blog & Insights: https://pagaarusa.com/blog (Tech interview preparation, salary negotiation, engineering trends)
+- Contact & Support: https://pagaarusa.com/contact
 
 ## Contact Information
-- Support Email: support@careerlift.io
+- Support Email: support@pagaarusa.com
 - Security & Compliance: Equal Opportunity Employer (EEOC compliant) and US pay transparency guidelines.
 
