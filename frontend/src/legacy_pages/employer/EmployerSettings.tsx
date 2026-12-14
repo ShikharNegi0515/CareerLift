@@ -231,7 +231,7 @@ export default function EmployerSettings() {
                 { key: 'applicationUpdates',label: 'Application Updates',  desc: 'Updates when you review or change application statuses.' },
                 { key: 'interviewRequests', label: 'Interview Responses',  desc: 'When a candidate accepts or declines an interview.' },
                 { key: 'weeklyReport',      label: 'Weekly Hiring Report', desc: 'A summary of your job postings and applications each week.' },
-                { key: 'marketingEmails',   label: 'Product Updates',      desc: 'News, tips, and CareerLift platform updates.' },
+                { key: 'marketingEmails',   label: 'Product Updates',      desc: 'News, tips, and PagaarUSA platform updates.' },
                 { key: 'jobAlerts',         label: 'Talent Pool Alerts',   desc: 'Get notified when new candidates match your open roles.' },
               ].map((item) => (
                 <div key={item.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 0', borderBottom: '1px solid #f0f0f0' }}>
@@ -269,7 +269,7 @@ export default function EmployerSettings() {
                 {[
                   { label: 'Default Job Visibility', desc: 'Automatically publish new jobs or save as draft first.', options: ['Publish immediately', 'Save as draft'], default: 'Save as draft' },
                   { label: 'Application Notifications', desc: 'How often to batch-email new application summaries.', options: ['Instantly', 'Daily digest', 'Weekly digest'], default: 'Daily digest' },
-                  { label: 'Profile Privacy', desc: 'Control whether your company profile is indexed on CareerLift.', options: ['Public', 'Unlisted'], default: 'Public' },
+                  { label: 'Profile Privacy', desc: 'Control whether your company profile is indexed on PagaarUSA.', options: ['Public', 'Unlisted'], default: 'Public' },
                 ].map((setting) => (
                   <div key={setting.label} style={{ paddingBottom: '1.25rem', borderBottom: '1px solid #f0f0f0' }}>
                     <p style={{ fontWeight: 600, fontSize: '0.9rem', color: '#212529', marginBottom: '0.25rem' }}>{setting.label}</p>
@@ -299,7 +299,7 @@ export default function EmployerSettings() {
                   <div>
                     <p style={{ fontWeight: 700, fontSize: '0.875rem', color: '#1e3a5f', marginBottom: '0.25rem' }}>Equal Opportunity Employer</p>
                     <p style={{ fontSize: '0.8125rem', color: '#374151', lineHeight: 1.5 }}>
-                      CareerLift requires all employers to comply with EEOC guidelines. Job postings are reviewed for discriminatory language and may be flagged for review.
+                      PagaarUSA requires all employers to comply with EEOC guidelines. Job postings are reviewed for discriminatory language and may be flagged for review.
                     </p>
                   </div>
                 </div>

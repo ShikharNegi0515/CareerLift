@@ -198,7 +198,7 @@ export default function BlogPostPage() {
     <>
       <SeoHead
         title={post.title}
-        description={post.excerpt || `${post.title} - CareerLift tech blog.`}
+        description={post.excerpt || `${post.title} - PagaarUSA tech blog.`}
         canonicalPath={`/blog/${post.slug || post.id}`}
         ogType="article"
         schema={blogSchema}
@@ -366,7 +366,7 @@ export default function BlogPostPage() {
                 </div>
                 <div>
                   <div style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, color: '#1f2937', fontSize: '1rem', marginBottom: 3 }}>{post.authorName}</div>
-                  <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '0.82rem', color: '#6366f1', fontWeight: 600, marginBottom: 8 }}>Career Advisor & Industry Expert · CareerLift</div>
+                  <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '0.82rem', color: '#6366f1', fontWeight: 600, marginBottom: 8 }}>Career Advisor & Industry Expert · PagaarUSA</div>
                   <div style={{ fontFamily: 'Georgia, serif', fontSize: '0.9rem', color: '#4b5563', lineHeight: 1.6 }}>
                     Helping tech professionals navigate compensation, career transitions, and growth with data-driven strategies and real-world experience.
                   </div>

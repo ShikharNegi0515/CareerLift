@@ -18,7 +18,7 @@ const Loader = ({ text = 'Loading...' }: { text?: string }) => (
 // Public Pages
 export const ClientHomePage = dynamic(
   () => import('@/legacy_pages/public/HomePage'),
-  { ssr: false, loading: () => <Loader text="Loading CareerLift..." /> }
+  { ssr: false, loading: () => <Loader text="Loading PagaarUSA..." /> }
 );
 
 export const ClientJobsPage = dynamic(

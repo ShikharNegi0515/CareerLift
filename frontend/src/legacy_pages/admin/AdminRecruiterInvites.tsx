@@ -156,7 +156,7 @@ export default function AdminRecruiterInvites() {
             Recruiter Invitations & Outreach
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Send high-converting email invitations to target HRs and recruiters to join CareerLift and post jobs.
+            Send high-converting email invitations to target HRs and recruiters to join PagaarUSA and post jobs.
           </p>
         </div>
         <button
@@ -341,7 +341,7 @@ export default function AdminRecruiterInvites() {
           </div>
 
           <div className="mt-6 pt-4 border-t border-white/10 text-[11px] text-blue-200/80 flex items-center justify-between">
-            <span>CareerLift B2B Outreach</span>
+            <span>PagaarUSA B2B Outreach</span>
             <span className="font-semibold text-white">Active</span>
           </div>
         </div>

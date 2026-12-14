@@ -264,7 +264,7 @@ export default function AdminDashboard() {
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#00a7b5]/10 text-[#00a7b5]">
               <Sparkles size={13} />
-              CareerLift Core Platform
+              PagaarUSA Core Platform
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -665,7 +665,7 @@ export default function AdminDashboard() {
                   Recent User Registrations
                 </h3>
                 <p className="text-xs text-[#474d6a]">
-                  Latest signups on CareerLift
+                  Latest signups on PagaarUSA
                 </p>
               </div>
             </div>

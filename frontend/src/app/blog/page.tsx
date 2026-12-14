@@ -2,22 +2,22 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { ClientBlogPage } from '@/client-wrappers';
 
-const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com').replace(/\/$/, '');
+const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://pagaarusa.com').replace(/\/$/, '');
 
 export const metadata: Metadata = {
-  title: 'Career Advice, Resume Tips & Tech Interview Guides — CareerLift Blog',
+  title: 'Career Advice, Resume Tips & Tech Interview Guides — PagaarUSA Blog',
   description:
     'Free career advice for software engineers and job seekers: resume tips, salary negotiation, tech interview prep, remote jobs, and hiring playbooks updated weekly.',
   openGraph: {
-    title: 'CareerLift Blog — Career Advice for Tech Professionals',
+    title: 'PagaarUSA Blog — Career Advice for Tech Professionals',
     description: 'Resume tips, salary negotiation, interview prep, and remote job guides for engineers.',
     type: 'website',
     url: `${siteUrl}/blog`,
-    siteName: 'CareerLift',
+    siteName: 'PagaarUSA',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CareerLift Blog — Career Advice for Tech Professionals',
+    title: 'PagaarUSA Blog — Career Advice for Tech Professionals',
     description: 'Resume tips, salary negotiation, interview prep, and remote job guides for engineers.',
   },
   alternates: {
@@ -31,12 +31,12 @@ const blogJsonLd = {
     {
       '@type': 'Blog',
       '@id': `${siteUrl}/blog`,
-      name: 'CareerLift Blog',
+      name: 'PagaarUSA Blog',
       description: 'Career advice, resume tips, and tech interview guides for software engineers.',
       url: `${siteUrl}/blog`,
       publisher: {
         '@type': 'Organization',
-        name: 'CareerLift',
+        name: 'PagaarUSA',
         url: siteUrl,
       },
     },

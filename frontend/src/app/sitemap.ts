@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { SEO_ROLES, SEO_LOCATIONS } from '@/config/seoTaxonomy';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com').replace(/\/$/, '');
+  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://pagaarusa.com').replace(/\/$/, '');
   const now = new Date();
 
   // Core static public marketing & SEO routes

@@ -508,7 +508,7 @@ export default function AdminNewsletter() {
               </div>
               <h3 className="text-lg font-bold text-white mb-2">Automated Weekly Dispatch</h3>
               <p className="text-slate-300 text-xs leading-relaxed mb-4">
-                CareerLift runs a built-in automated weekly schedule that gathers new verified job listings and candidate stats, sending them automatically to subscribers every week.
+                PagaarUSA runs a built-in automated weekly schedule that gathers new verified job listings and candidate stats, sending them automatically to subscribers every week.
               </p>
               <div className="space-y-2 text-xs text-slate-400">
                 <div className="flex items-center gap-2">

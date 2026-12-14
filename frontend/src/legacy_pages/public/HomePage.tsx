@@ -75,16 +75,16 @@ export default function HomePage() {
     ...buildWebsiteAndOrgSchema(),
     buildFaqSchema([
       {
-        question: 'What is CareerLift?',
-        answer: 'CareerLift is a modern US job marketplace connecting tech engineers, AI practitioners, and product specialists directly with verified hiring teams without recruiter middlemen.',
+        question: 'What is PagaarUSA?',
+        answer: 'PagaarUSA is a modern US job marketplace connecting tech engineers, AI practitioners, and product specialists directly with verified hiring teams without recruiter middlemen.',
       },
       {
-        question: 'Are salary ranges transparent on CareerLift?',
-        answer: 'Yes, CareerLift enforces pay transparency across all full-time, contract, and remote positions in compliance with US state salary disclosure regulations.',
+        question: 'Are salary ranges transparent on PagaarUSA?',
+        answer: 'Yes, PagaarUSA enforces pay transparency across all full-time, contract, and remote positions in compliance with US state salary disclosure regulations.',
       },
       {
-        question: 'How does CareerLift use AI matching?',
-        answer: 'CareerLift utilizes an intelligent scoring engine that matches candidate technical skills, compensation expectations, and work mode preferences directly against hiring requirements.',
+        question: 'How does PagaarUSA use AI matching?',
+        answer: 'PagaarUSA utilizes an intelligent scoring engine that matches candidate technical skills, compensation expectations, and work mode preferences directly against hiring requirements.',
       },
     ]),
   ];
@@ -92,7 +92,7 @@ export default function HomePage() {
   return (
     <>
       <SeoHead
-        title="CareerLift - Verified US Tech Jobs & Salary Marketplace"
+        title="PagaarUSA - Verified US Tech Jobs & Salary Marketplace"
         description="Connect directly with hiring managers at venture-backed startups and US public tech enterprises with 100% pay transparency, AI career match, and ATS optimization."
         canonicalPath="/"
         schema={homeSeoSchema}
@@ -258,7 +258,7 @@ export default function HomePage() {
       {/* ── Nixtio Mission & Values Scroll-Driven Text Darkening Section ─── */}
       <MissionShowcaseSection />
 
-      {/* ── Section 2: Split Showcase - "How CareerLift Works for Job Seekers" (Nixtio Scroll Text Scrub Style) ─── */}
+      {/* ── Section 2: Split Showcase - "How PagaarUSA Works for Job Seekers" (Nixtio Scroll Text Scrub Style) ─── */}
       <JobSeekerShowcaseSection />
 
       {/* ── Section 3: Featured Job Board (Jira-inspired Ticket Cards) ─────────────── */}

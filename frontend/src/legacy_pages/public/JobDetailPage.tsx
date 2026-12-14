@@ -163,7 +163,7 @@ export default function JobDetailPage() {
               initial: cName.slice(0, 2).toUpperCase(),
               logo: cLogo,
               location: raw.company?.location || raw.location || 'Remote',
-              website: raw.company?.website || 'https://careerlift.com',
+              website: raw.company?.website || 'https://pagaarusa.com',
               size: raw.company?.companySize || raw.company?.size || '50–200 employees',
               industry: raw.company?.industry || raw.category?.name || 'Technology',
             },

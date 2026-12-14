@@ -99,7 +99,7 @@ export default function Navbar() {
     >
       <div className="navbar-pill pointer-events-auto flex items-center justify-between h-14 sm:h-16 px-4 sm:px-6" style={{ overflow: 'visible' }}>
         {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group" aria-label="CareerLift Home">
+        <Link to="/" className="flex items-center gap-2.5 group" aria-label="PagaarUSA Home">
           <div
             className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center font-black shrink-0 transition-transform group-hover:scale-105"
             style={{

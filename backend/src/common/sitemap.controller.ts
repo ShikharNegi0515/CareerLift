@@ -23,7 +23,7 @@ export class SitemapController {
   @Public()
   @Get('sitemap.xml')
   async getSitemapXml(@Res() res: Response) {
-    const frontendUrl = (this.configService.get<string>('FRONTEND_URL') || 'https://careerlift.com').replace(/\/$/, '');
+    const frontendUrl = (this.configService.get<string>('FRONTEND_URL') || 'https://pagaarusa.com').replace(/\/$/, '');
 
     // Fetch published jobs
     const jobs = await this.jobRepo.find({

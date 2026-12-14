@@ -1,5 +1,5 @@
 /**
- * Validation Utility for Form Inputs across CareerLift
+ * Validation Utility for Form Inputs across PagaarUSA
  * Handles RFC-compliant email, US & International phone numbers, URLs, and passwords.
  */
 

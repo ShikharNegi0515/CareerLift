@@ -170,7 +170,7 @@ export const JobSeekerShowcaseSection: React.FC = () => {
                     {/* 
                       Target Card:
                       - Cards 1, 3, 4: light grey (#f1f5f9), dark text (#0f172a), slate border (#e2e8f0)
-                      - Card 2: CareerLift brand teal (#00a7b5 -> #008b97), crisp white text
+                      - Card 2: PagaarUSA brand teal (#00a7b5 -> #008b97), crisp white text
                     */}
                     <div
                       ref={(el) => {

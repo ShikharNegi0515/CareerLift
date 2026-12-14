@@ -76,7 +76,7 @@ export default function EmployerOnboarding() {
           <div style={{ width: 32, height: 32, background: '#0d6efd', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 900 }}>
             C
           </div>
-          <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.25rem', color: '#212529', letterSpacing: '-0.03em' }}>CareerLift</span>
+          <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.25rem', color: '#212529', letterSpacing: '-0.03em' }}>PagaarUSA</span>
         </div>
       </header>
 

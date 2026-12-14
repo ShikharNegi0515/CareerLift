@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ClientResumeAnalyzerPage } from '@/client-wrappers';
 
 export const metadata: Metadata = {
-  title: 'Free ATS Resume Checker & Score Optimizer — CareerLift',
+  title: 'Free ATS Resume Checker & Score Optimizer — PagaarUSA',
   description:
     'Scan your resume against real Applicant Tracking System algorithms. Identify missing keywords, fix formatting flaws, and boost HR interview callbacks instantly.',
   keywords: [
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     'tech resume review',
   ],
   openGraph: {
-    title: 'Free ATS Resume Checker & Score Optimizer | CareerLift',
+    title: 'Free ATS Resume Checker & Score Optimizer | PagaarUSA',
     description: 'Instant AI-powered ATS resume audit. Score your resume, find missing keywords, and get hired faster.',
     type: 'website',
   },

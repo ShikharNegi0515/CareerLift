@@ -39,7 +39,7 @@ const EMPLOYER_CARDS: PostCard[] = [
     headline: 'World-Class Hiring,\nMade Accessible',
     tagline: 'Elite engineering loops without recruiter markup.',
     description:
-      'Cut screening cycles in half. CareerLift matches pre-vetted engineers directly with hiring managers, making tier-1 technical talent accessible to every team.',
+      'Cut screening cycles in half. PagaarUSA matches pre-vetted engineers directly with hiring managers, making tier-1 technical talent accessible to every team.',
     ctaText: 'Hire Top Talent',
     ctaHref: '/register?role=employer',
     backgroundColor: '#f7f4ed', // Cream
@@ -203,7 +203,7 @@ export const EmployerShowcaseSection: React.FC = () => {
           >
             A way that’s 100% Better.
             <br />
-            <span className="text-[#fcbf27]">Why CareerLift?</span>
+            <span className="text-[#fcbf27]">Why PagaarUSA?</span>
           </h2>
         </div>
 

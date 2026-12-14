@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { ClientJobAlertsPage } from '@/client-wrappers';
 
 export const metadata: Metadata = {
-  title: 'Free Daily Job Alerts — Get Personalized US Tech Jobs Every Morning | CareerLift',
+  title: 'Free Daily Job Alerts — Get Personalized US Tech Jobs Every Morning | PagaarUSA',
   description:
-    'Subscribe to CareerLift\u2019s free daily job alerts. Receive a curated digest of verified US tech jobs matched to your role every morning at 9AM. No spam, unsubscribe anytime.',
+    'Subscribe to PagaarUSA\u2019s free daily job alerts. Receive a curated digest of verified US tech jobs matched to your role every morning at 9AM. No spam, unsubscribe anytime.',
   keywords: [
     'daily job alerts',
     'free job alerts',
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     'morning job email',
   ],
   openGraph: {
-    title: 'Free Daily Job Alerts — Personalized US Tech Jobs Every 9AM | CareerLift',
+    title: 'Free Daily Job Alerts — Personalized US Tech Jobs Every 9AM | PagaarUSA',
     description:
       'Get a curated daily digest of verified US tech jobs matched to your skills. Free, no account needed.',
     type: 'website',

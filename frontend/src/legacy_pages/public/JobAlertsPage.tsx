@@ -107,7 +107,7 @@ export default function JobAlertsPage() {
       {/* Trust signals */}
       <section className="py-14 px-4 bg-gradient-to-br from-slate-50 to-teal-50/40">
         <div className="container max-w-5xl mx-auto">
-          <h2 className="text-center text-xl font-extrabold text-slate-900 mb-10">Why 50,000+ Engineers Trust CareerLift Alerts</h2>
+          <h2 className="text-center text-xl font-extrabold text-slate-900 mb-10">Why 50,000+ Engineers Trust PagaarUSA Alerts</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {TRUST_SIGNALS.map((t) => (
               <div key={t.label} className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col gap-2">
@@ -126,7 +126,7 @@ export default function JobAlertsPage() {
       <section className="py-14 px-4 bg-white border-t border-slate-100">
         <div className="container max-w-2xl mx-auto text-center">
           <h2 className="text-xl font-extrabold text-slate-900 mb-3">Also Explore Our Other Free Tools</h2>
-          <p className="text-slate-500 text-sm mb-7">Get more from CareerLift — all free, no sign-up required.</p>
+          <p className="text-slate-500 text-sm mb-7">Get more from PagaarUSA — all free, no sign-up required.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link to="/resume-analyzer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 transition-colors shadow-sm">
               <Zap className="w-4 h-4" />

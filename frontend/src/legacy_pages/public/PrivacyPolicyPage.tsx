@@ -63,13 +63,13 @@ export default function PrivacyPolicyPage() {
               {/* 1. Introduction */}
               <h3 style={sectionStyle}><ShieldCheck size={20} color="#00a7b5" /> 1. Introduction</h3>
               <p>
-                CareerLift ("we", "us", or "our"), accessible at <strong>careerlift.io</strong>, is committed to protecting your privacy. 
+                PagaarUSA ("we", "us", or "our"), accessible at <strong>pagaarusa.com</strong>, is committed to protecting your privacy. 
                 This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website, 
-                create an account, apply for jobs, or use any of our career services. By using CareerLift, you consent to the data 
+                create an account, apply for jobs, or use any of our career services. By using PagaarUSA, you consent to the data 
                 practices described in this Policy.
               </p>
               <p>
-                CareerLift is a US-focused job platform that connects job seekers with verified employers. Our primary revenue is generated 
+                PagaarUSA is a US-focused job platform that connects job seekers with verified employers. Our primary revenue is generated 
                 through <strong>Google AdSense</strong> advertisements displayed on the platform. This Policy fully discloses our use of 
                 Google AdSense and related advertising technologies.
               </p>
@@ -86,7 +86,7 @@ export default function PrivacyPolicyPage() {
                 <li>Job seeker role/title and current or desired job function.</li>
                 <li>Employer/recruiter data: Company name, designation, official company website, industry sector, company size, headquarters location.</li>
                 <li>Communication content: Messages sent to employers, support tickets, feedback forms.</li>
-                <li>Payment information (if applicable in future premium tiers) — processed through PCI-DSS compliant payment processors; CareerLift does not store raw card data.</li>
+                <li>Payment information (if applicable in future premium tiers) — processed through PCI-DSS compliant payment processors; PagaarUSA does not store raw card data.</li>
               </ul>
 
               <p><strong>2b. Automatically Collected Information</strong></p>
@@ -107,7 +107,7 @@ export default function PrivacyPolicyPage() {
               <h3 style={sectionStyle}><Database size={20} color="#00a7b5" /> 3. How We Use Your Information</h3>
               <p>We use the information we collect for the following purposes:</p>
               <ul style={{ paddingLeft: '1.5rem', marginBottom: '1.25rem' }}>
-                <li>To provide, operate, and maintain the CareerLift platform and job-matching services.</li>
+                <li>To provide, operate, and maintain the PagaarUSA platform and job-matching services.</li>
                 <li>To personalize your job recommendations and career insights using AI algorithms.</li>
                 <li>To verify employer accounts and prevent fraudulent job listings.</li>
                 <li>To send transactional emails (account verification, application status, interview invites).</li>
@@ -122,7 +122,7 @@ export default function PrivacyPolicyPage() {
               {/* 4. Cookies & Tracking */}
               <h3 style={sectionStyle}><Cookie size={20} color="#00a7b5" /> 4. Cookies, Web Beacons &amp; Tracking Technologies</h3>
               <p>
-                CareerLift uses cookies and similar tracking technologies to maintain session authentication, remember your preferences, 
+                PagaarUSA uses cookies and similar tracking technologies to maintain session authentication, remember your preferences, 
                 analyze site traffic, and serve personalised advertisements. Cookies are small text files stored in your browser.
               </p>
               <p>Types of cookies we use:</p>
@@ -143,15 +143,15 @@ export default function PrivacyPolicyPage() {
                   5. Google AdSense — Our Primary Advertising Partner
                 </h4>
                 <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.9375rem', color: '#495057' }}>
-                  CareerLift uses <strong>Google AdSense</strong> as its primary revenue source. Google AdSense is an advertising programme 
-                  operated by Google LLC that enables us to display ads on our website. By using CareerLift, you agree to the use of Google 
+                  PagaarUSA uses <strong>Google AdSense</strong> as its primary revenue source. Google AdSense is an advertising programme 
+                  operated by Google LLC that enables us to display ads on our website. By using PagaarUSA, you agree to the use of Google 
                   AdSense advertising technologies, which work as follows:
                 </p>
                 <ul style={{ paddingLeft: '1.5rem', marginBottom: '0.75rem', fontSize: '0.9375rem', color: '#495057' }}>
-                  <li>Google uses <strong>DART cookies</strong> to serve ads to you based on your visits to CareerLift and other websites on the internet.</li>
+                  <li>Google uses <strong>DART cookies</strong> to serve ads to you based on your visits to PagaarUSA and other websites on the internet.</li>
                   <li>Google's advertising system may use your browsing data, search history, and demographic information to show personalised ads (interest-based advertising).</li>
                   <li>Google AdSense complies with the IAB Transparency &amp; Consent Framework (TCF 2.0) and applicable data protection laws.</li>
-                  <li>CareerLift does not share your personally identifiable information (name, email, resume data) with Google AdSense.</li>
+                  <li>PagaarUSA does not share your personally identifiable information (name, email, resume data) with Google AdSense.</li>
                   <li>Ads served by Google may include display ads, text ads, and native job-related ads.</li>
                 </ul>
                 <p style={{ fontSize: '0.9375rem', color: '#495057', margin: '0 0 0.5rem 0' }}>
@@ -216,12 +216,12 @@ export default function PrivacyPolicyPage() {
                 <li><strong>Right to Object:</strong> Object to processing of your personal data for direct marketing or profiling.</li>
                 <li><strong>California Residents (CCPA):</strong> You have the right to know what personal information is collected, the right to delete personal information, and the right to opt out of the "sale" of personal information. We do not sell personal information as defined by the CCPA.</li>
               </ul>
-              <p>To exercise any of the above rights, please contact us at <a href="mailto:privacy@careerlift.io" style={{ color: '#00a7b5' }}>privacy@careerlift.io</a>. We will respond within 30 days.</p>
+              <p>To exercise any of the above rights, please contact us at <a href="mailto:privacy@pagaarusa.com" style={{ color: '#00a7b5' }}>privacy@pagaarusa.com</a>. We will respond within 30 days.</p>
 
               {/* 10. Children */}
               <h3 style={sectionStyle}><AlertTriangle size={20} color="#00a7b5" /> 10. Children's Privacy</h3>
               <p>
-                CareerLift is not directed to individuals under the age of 16. We do not knowingly collect personal information from 
+                PagaarUSA is not directed to individuals under the age of 16. We do not knowingly collect personal information from 
                 children under 16. If we become aware that a child under 16 has provided us with personal information, we will 
                 promptly delete such information.
               </p>
@@ -231,7 +231,7 @@ export default function PrivacyPolicyPage() {
               <p>
                 We may update this Privacy Policy from time to time. We will notify you of any significant changes by posting the 
                 new Policy on this page and updating the "Last Updated" date. For material changes, we will send an email notification 
-                to registered users. Your continued use of CareerLift after changes become effective constitutes acceptance of the revised Policy.
+                to registered users. Your continued use of PagaarUSA after changes become effective constitutes acceptance of the revised Policy.
               </p>
 
               {/* 12. Contact */}
@@ -239,9 +239,9 @@ export default function PrivacyPolicyPage() {
               <p>If you have questions, concerns, or requests regarding this Privacy Policy, please contact us:</p>
               <div style={{ ...blockStyle, borderLeft: '4px solid #00a7b5' }}>
                 <p style={{ margin: 0, fontWeight: 500 }}>
-                  <strong>CareerLift Inc. — Data Protection</strong><br />
-                  Email: <a href="mailto:privacy@careerlift.io" style={{ color: '#00a7b5' }}>privacy@careerlift.io</a><br />
-                  Support: <a href="mailto:support@careerlift.io" style={{ color: '#00a7b5' }}>support@careerlift.io</a><br />
+                  <strong>PagaarUSA Inc. — Data Protection</strong><br />
+                  Email: <a href="mailto:privacy@pagaarusa.com" style={{ color: '#00a7b5' }}>privacy@pagaarusa.com</a><br />
+                  Support: <a href="mailto:support@pagaarusa.com" style={{ color: '#00a7b5' }}>support@pagaarusa.com</a><br />
                   Address: 100 Innovation Way, Suite 400, San Francisco, CA 94105, USA
                 </p>
               </div>

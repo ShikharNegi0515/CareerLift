@@ -5,7 +5,7 @@ import ProgrammaticLandingView from '@/components/seo/ProgrammaticLandingView';
 import { SEO_ROLES, SEO_LOCATIONS } from '@/config/seoTaxonomy';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com').replace(/\/$/, '');
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://pagaarusa.com').replace(/\/$/, '');
 
 type Props = {
   params: Promise<{ roleSlug: string }>;
@@ -36,11 +36,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!config) {
     return {
-      title: 'Job Not Found | CareerLift',
+      title: 'Job Not Found | PagaarUSA',
     };
   }
 
-  const title = `${config.h1} — Hiring Now (${config.avgSalary}) | CareerLift`;
+  const title = `${config.h1} — Hiring Now (${config.avgSalary}) | PagaarUSA`;
   const description = `${config.subheading} Compare salaries, read verified company reviews, and apply directly.`;
 
   return {
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: `${SITE_URL}/jobs/role/${roleSlug}`,
       type: 'website',
-      siteName: 'CareerLift',
+      siteName: 'PagaarUSA',
     },
     twitter: {
       card: 'summary_large_image',

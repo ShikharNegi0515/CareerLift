@@ -192,7 +192,7 @@ export const MissionShowcaseSection: React.FC = () => {
               >
                 <p className="text-2xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.25] tracking-tight">
                   <CharacterScrubText
-                    text="CareerLift is built on honesty, openness, mutual respect and support, win-win partnerships, and a deep commitment to career growth, transparency, and innovation."
+                    text="PagaarUSA is built on honesty, openness, mutual respect and support, win-win partnerships, and a deep commitment to career growth, transparency, and innovation."
                     progress={slide2CharProgress}
                     activeColor="#212322"
                     mutedColor="rgba(33, 35, 34, 0.22)"
@@ -216,7 +216,7 @@ export const MissionShowcaseSection: React.FC = () => {
             Overall, the geography of our members spans more than 50 states and international hubs.
           </p>
           <p className="max-w-2xl font-medium transition-colors duration-300" style={{ color: scrollProgress > 0.25 ? '#545859' : 'rgba(84, 88, 89, 0.45)' }}>
-            This means that in every key market, CareerLift members have “their person” — across high-impact tech, design, engineering, and leadership roles, ready to connect.
+            This means that in every key market, PagaarUSA members have “their person” — across high-impact tech, design, engineering, and leadership roles, ready to connect.
           </p>
         </div>
 

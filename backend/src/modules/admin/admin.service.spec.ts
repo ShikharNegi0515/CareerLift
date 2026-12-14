@@ -43,7 +43,7 @@ describe('AdminService (Super Admin Integrity & Security Tests)', () => {
   it('ADM-03: should prevent anyone from deleting the Super Admin account', async () => {
     usersRepo.findOne.mockResolvedValue({
       id: 'super-admin-id',
-      email: 'admin@careerlift.io',
+      email: 'admin@pagaarusa.com',
       role: UserRole.SUPER_ADMIN,
     });
 
@@ -56,7 +56,7 @@ describe('AdminService (Super Admin Integrity & Security Tests)', () => {
   it('ADM-03: should prevent Super Admin from deleting their own account', async () => {
     usersRepo.findOne.mockResolvedValue({
       id: 'admin-1',
-      email: 'admin@careerlift.io',
+      email: 'admin@pagaarusa.com',
       role: UserRole.ADMIN,
     });
 
@@ -69,7 +69,7 @@ describe('AdminService (Super Admin Integrity & Security Tests)', () => {
   it('ADM-04: should reject demoting a Super Admin to any lesser role', async () => {
     usersRepo.findOne.mockResolvedValue({
       id: 'super-admin-id',
-      email: 'super@careerlift.io',
+      email: 'super@pagaarusa.com',
       role: UserRole.SUPER_ADMIN,
     });
 

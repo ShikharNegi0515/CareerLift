@@ -136,7 +136,7 @@ export default function RegisterPage() {
             to="/"
             className="inline-flex items-center gap-2 text-xs font-bold text-white/70 hover:text-white transition-colors bg-white/10 px-3.5 py-1.5 rounded-full backdrop-blur-md border border-white/15"
           >
-            <ArrowLeft size={14} /> Back to CareerLift
+            <ArrowLeft size={14} /> Back to PagaarUSA
           </Link>
         </div>
 
@@ -189,7 +189,7 @@ export default function RegisterPage() {
           </div>
 
           <p className="text-[10px] text-white/30 font-mono pt-1">
-            © 2026 CareerLift Inc. · Zero Recruiter Fluff
+            © 2026 PagaarUSA Inc. · Zero Recruiter Fluff
           </p>
         </div>
       </div>
@@ -433,7 +433,7 @@ export default function RegisterPage() {
                       'Click to attach resume (Optional - can be uploaded later)'
                     )}
                   </span>
-                  <span className="text-[10px] text-slate-400">PDF or DOCX (Auto-parsed by CareerLift ATS)</span>
+                  <span className="text-[10px] text-slate-400">PDF or DOCX (Auto-parsed by PagaarUSA ATS)</span>
                 </div>
               </div>
             </div>
@@ -524,7 +524,7 @@ export default function RegisterPage() {
             </button>
 
             <p className="text-center text-[11px] text-slate-400">
-              By creating an account, you agree to CareerLift's{' '}
+              By creating an account, you agree to PagaarUSA's{' '}
               <Link to="/about" className="text-slate-600 underline">Terms of Service</Link> and{' '}
               <Link to="/about" className="text-slate-600 underline">Privacy Policy</Link>.
             </p>

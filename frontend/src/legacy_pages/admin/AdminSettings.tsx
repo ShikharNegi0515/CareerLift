@@ -27,11 +27,11 @@ export default function AdminSettings() {
             <h3 className="card-title"><Settings size={16} style={{ marginRight: 6 }} />General Configuration</h3>
             <div className="form-group">
               <label className="form-label">Platform Name</label>
-              <input className="form-control" defaultValue="CareerLift" />
+              <input className="form-control" defaultValue="PagaarUSA" />
             </div>
             <div className="form-group">
               <label className="form-label">Support Email</label>
-              <input className="form-control" defaultValue="support@careerlift.io" />
+              <input className="form-control" defaultValue="support@pagaarusa.com" />
             </div>
             <div className="form-group">
               <label className="form-label">Maintenance Mode</label>

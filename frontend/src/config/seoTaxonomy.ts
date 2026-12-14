@@ -26,12 +26,12 @@ export const SEO_ROLES: Record<string, SeoCategoryConfig> = {
     popularSkills: ['React.js', 'Next.js', 'TypeScript', 'Redux / Zustand', 'Tailwind CSS', 'REST / GraphQL'],
     faqs: [
       {
-        question: 'What is the average salary for a React Developer on CareerLift?',
+        question: 'What is the average salary for a React Developer on PagaarUSA?',
         answer: 'React developers in verified US & remote roles earn between $110,000 and $175,000 annually, depending on experience with Next.js, TypeScript, and state architecture.'
       },
       {
         question: 'Can I apply for React developer jobs without creating an account?',
-        answer: 'Yes! CareerLift offers instant guest apply with resume upload, or 1-click priority apply with your verified profile.'
+        answer: 'Yes! PagaarUSA offers instant guest apply with resume upload, or 1-click priority apply with your verified profile.'
       }
     ]
   },
@@ -66,7 +66,7 @@ export const SEO_ROLES: Record<string, SeoCategoryConfig> = {
     popularSkills: ['Node.js', 'NestJS', 'Go', 'Python', 'PostgreSQL', 'Docker', 'Kubernetes'],
     faqs: [
       {
-        question: 'Which backend tech stacks have the highest demand on CareerLift?',
+        question: 'Which backend tech stacks have the highest demand on PagaarUSA?',
         answer: 'Node.js/NestJS, Go (Golang), and Python with PostgreSQL or distributed event-driven architectures (Kafka, Redis) lead demand.'
       }
     ]
@@ -120,7 +120,7 @@ export const SEO_ROLES: Record<string, SeoCategoryConfig> = {
     popularSkills: ['AWS / GCP / Azure', 'Kubernetes', 'Docker', 'Terraform', 'CI/CD Pipelines', 'Prometheus / Grafana'],
     faqs: [
       {
-        question: 'Are most DevOps positions remote-friendly on CareerLift?',
+        question: 'Are most DevOps positions remote-friendly on PagaarUSA?',
         answer: 'Over 80% of verified DevOps and Cloud Engineering positions offer 100% remote work flexibility with asynchronous culture.'
       }
     ]

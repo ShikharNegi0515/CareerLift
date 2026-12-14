@@ -34,8 +34,8 @@ export class EmailService {
 
   constructor(private readonly configService: ConfigService) {
     this.frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
-    this.fromAddress = this.configService.get<string>('EMAIL_FROM') || 'no-reply@careerlift.io';
-    this.resendFrom = this.configService.get<string>('RESEND_FROM') || 'CareerLift <onboarding@resend.dev>';
+    this.fromAddress = this.configService.get<string>('EMAIL_FROM') || 'no-reply@pagaarusa.com';
+    this.resendFrom = this.configService.get<string>('RESEND_FROM') || 'PagaarUSA <onboarding@resend.dev>';
 
     this.initializeProviders();
   }
@@ -115,7 +115,7 @@ export class EmailService {
    */
   private async sendViaSmtp(options: SendMailOptions, providerLabel = 'SMTP'): Promise<boolean> {
     const rawFrom = this.fromAddress;
-    const formattedFrom = rawFrom.includes('<') ? rawFrom : `CareerLift <${rawFrom}>`;
+    const formattedFrom = rawFrom.includes('<') ? rawFrom : `PagaarUSA <${rawFrom}>`;
 
     const mailOptions = {
       from: formattedFrom,
@@ -153,7 +153,7 @@ export class EmailService {
     const html = getWelcomeEmailHtml(name, role, this.frontendUrl);
     return this.sendMail({
       to: email,
-      subject: `Welcome to CareerLift, ${name}! 🚀`,
+      subject: `Welcome to PagaarUSA, ${name}! 🚀`,
       html,
     });
   }
@@ -206,7 +206,7 @@ export class EmailService {
     const html = getPasswordResetEmailHtml(name, resetUrl);
     return this.sendMail({
       to: email,
-      subject: 'Reset your CareerLift password',
+      subject: 'Reset your PagaarUSA password',
       html,
     });
   }
@@ -216,7 +216,7 @@ export class EmailService {
     const html = getEmailVerificationHtml(name, verifyUrl);
     return this.sendMail({
       to: email,
-      subject: 'Verify your CareerLift email address',
+      subject: 'Verify your PagaarUSA email address',
       html,
     });
   }
@@ -229,7 +229,7 @@ export class EmailService {
     const html = getJobAlertDigestEmailHtml(name, jobs, this.frontendUrl);
     return this.sendMarketing({
       to: email,
-      subject: `🎯 ${jobs.length} New Job Opportunities Matched for You - CareerLift`,
+      subject: `🎯 ${jobs.length} New Job Opportunities Matched for You - PagaarUSA`,
       html,
     });
   }
@@ -248,8 +248,8 @@ export class EmailService {
     return this.sendMail({
       to: email,
       subject: companyName
-        ? `Invitation to join CareerLift as a Hiring Partner (${companyName})`
-        : 'Invitation: Join CareerLift as an Employer Partner',
+        ? `Invitation to join PagaarUSA as a Hiring Partner (${companyName})`
+        : 'Invitation: Join PagaarUSA as an Employer Partner',
       html,
     });
   }
@@ -277,7 +277,7 @@ export class EmailService {
 
     return this.sendMarketing({
       to: toEmail,
-      subject: customHeadline || '⚡ Weekly Tech Opportunities & Fresh Openings on CareerLift',
+      subject: customHeadline || '⚡ Weekly Tech Opportunities & Fresh Openings on PagaarUSA',
       html,
       silent: true,
     });
@@ -310,7 +310,7 @@ export class EmailService {
 
     return this.sendMarketing({
       to: toEmail,
-      subject: customHeadline || '💼 CareerLift Recruiter Digest: Weekly Market Insights & Talent Pool',
+      subject: customHeadline || '💼 PagaarUSA Recruiter Digest: Weekly Market Insights & Talent Pool',
       html,
       silent: true,
     });
@@ -335,7 +335,7 @@ export class EmailService {
       <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
         <tr>
           <td style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:14px 14px 0 0;padding:28px 32px;text-align:center;">
-            <div style="font-size:28px;font-weight:900;color:#fff;letter-spacing:-0.5px;">CareerLift</div>
+            <div style="font-size:28px;font-weight:900;color:#fff;letter-spacing:-0.5px;">PagaarUSA</div>
             <div style="color:rgba(255,255,255,0.8);font-size:13px;margin-top:4px;">Support Ticket Notification</div>
           </td>
         </tr>
@@ -370,7 +370,7 @@ export class EmailService {
               </a>
             </div>
             <div style="margin-top:24px;padding-top:20px;border-top:1px solid #f1f5f9;text-align:center;font-size:12px;color:#9ca3af;">
-              CareerLift Admin · Sent because someone submitted the contact form.
+              PagaarUSA Admin · Sent because someone submitted the contact form.
             </div>
           </td>
         </tr>
@@ -382,7 +382,7 @@ export class EmailService {
 
     return this.sendMail({
       to: adminEmail,
-      subject: `[CareerLift Support] ${subject} — from ${senderName}`,
+      subject: `[PagaarUSA Support] ${subject} — from ${senderName}`,
       html,
     });
   }

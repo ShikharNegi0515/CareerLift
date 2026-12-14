@@ -13,8 +13,8 @@ interface SeoHeadProps {
   schemaId?: string;
 }
 
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com').replace(/\/$/, '');
-const DEFAULT_TITLE = 'CareerLift - Modern Job Portal & Career Platform';
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://pagaarusa.com').replace(/\/$/, '');
+const DEFAULT_TITLE = 'PagaarUSA - Modern Job Portal & Career Platform';
 const DEFAULT_DESC = 'Discover high-paying US tech jobs, AI roles, and remote engineering positions. Transparent salaries, direct hiring manager applications, and ATS resume intelligence.';
 const DEFAULT_IMAGE = `${SITE_URL}/images/hero_pro_bg.jpg`;
 
@@ -35,7 +35,7 @@ export default function SeoHead({
 }: SeoHeadProps) {
   useEffect(() => {
     // 1. Title
-    const formattedTitle = title ? (title.includes('CareerLift') ? title : `${title} | CareerLift`) : DEFAULT_TITLE;
+    const formattedTitle = title ? (title.includes('PagaarUSA') ? title : `${title} | PagaarUSA`) : DEFAULT_TITLE;
     document.title = formattedTitle;
 
     // Helper to set or update meta tag

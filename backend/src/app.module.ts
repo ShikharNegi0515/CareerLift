@@ -107,7 +107,7 @@ import { JobView } from './modules/jobs/job-view.entity.js';
           port: config.get<number>('DB_PORT', 5432),
           username: config.get<string>('DB_USERNAME', 'postgres'),
           password: config.get<string>('DB_PASSWORD', 'your_password'),
-          database: config.get<string>('DB_NAME', 'careerlift'),
+          database: config.get<string>('DB_NAME', 'pagaarusa'),
           autoLoadEntities: true,
           synchronize: true, // Dev only - creates tables automatically
           ssl: config.get<string>('DB_SSL', 'false') === 'true' ? { rejectUnauthorized: false } : false,

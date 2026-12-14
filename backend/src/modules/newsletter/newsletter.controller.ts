@@ -115,7 +115,7 @@ export class NewsletterController {
           popularSkills: ['React', 'TypeScript', 'Node.js', 'Next.js', 'Python', 'DevOps', 'AWS', 'System Design'],
         },
         'Top 1% Engineering Talent & Weekly Market Insights',
-        'Over 140+ senior candidates joined CareerLift this week ready for direct interviews.',
+        'Over 140+ senior candidates joined PagaarUSA this week ready for direct interviews.',
         `${frontendUrl}/unsubscribe?token=preview_token`,
       );
       return res.send(html);

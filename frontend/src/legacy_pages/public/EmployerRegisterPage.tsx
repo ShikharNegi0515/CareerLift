@@ -166,14 +166,14 @@ export default function EmployerRegisterPage() {
             to="/"
             className="inline-flex items-center gap-2 text-xs font-bold text-white/70 hover:text-white transition-colors bg-white/10 px-3.5 py-1.5 rounded-full backdrop-blur-md border border-white/15"
           >
-            <ArrowLeft size={14} /> Back to CareerLift
+            <ArrowLeft size={14} /> Back to PagaarUSA
           </Link>
         </div>
 
         {/* Bottom Hero Description */}
         <div className="z-10 p-8 space-y-5">
           <div className="space-y-1">
-            <p className="text-[10px] font-black uppercase tracking-[0.35em] text-cyan-400 font-mono">CareerLift Presents</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.35em] text-cyan-400 font-mono">PagaarUSA Presents</p>
             <h1
               className="font-black leading-none tracking-tighter"
               style={{
@@ -219,7 +219,7 @@ export default function EmployerRegisterPage() {
           </div>
 
           <p className="text-[10px] text-white/30 font-mono pt-2">
-            © 2026 CareerLift Inc. · Trusted by 500+ US Tech Teams
+            © 2026 PagaarUSA Inc. · Trusted by 500+ US Tech Teams
           </p>
         </div>
       </div>
@@ -665,7 +665,7 @@ export default function EmployerRegisterPage() {
             </button>
 
             <p className="text-center text-[11px] text-slate-400">
-              By registering, you agree to CareerLift's{' '}
+              By registering, you agree to PagaarUSA's{' '}
               <Link to="/about" className="text-slate-600 underline">Terms of Service</Link> and{' '}
               <Link to="/about" className="text-slate-600 underline">Privacy Policy</Link>.
             </p>

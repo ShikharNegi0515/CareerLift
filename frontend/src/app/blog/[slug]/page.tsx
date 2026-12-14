@@ -31,21 +31,21 @@ async function fetchPostMeta(slug: string): Promise<BlogPostMeta | null> {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await fetchPostMeta(slug);
-  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com').replace(/\/$/, '');
+  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://pagaarusa.com').replace(/\/$/, '');
 
   if (post) {
     return {
-      title: `${post.title} | CareerLift Blog`,
+      title: `${post.title} | PagaarUSA Blog`,
       description: post.excerpt || `Read our in-depth guide on ${post.title}. Career insights and engineering hiring playbooks.`,
       openGraph: {
         title: post.title,
         description: post.excerpt || '',
         type: 'article',
         url: `${siteUrl}/blog/${slug}`,
-        siteName: 'CareerLift',
+        siteName: 'PagaarUSA',
         publishedTime: post.createdAt,
         modifiedTime: post.updatedAt,
-        authors: post.authorName ? [post.authorName] : ['CareerLift Team'],
+        authors: post.authorName ? [post.authorName] : ['PagaarUSA Team'],
         tags: post.category ? [post.category] : [],
       },
       twitter: {
@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Fallback when API is unreachable (build time)
   const decoded = decodeURIComponent(slug).replace(/-/g, ' ');
   return {
-    title: `${decoded} | CareerLift Blog`,
+    title: `${decoded} | PagaarUSA Blog`,
     description: `Read our in-depth career guide: ${decoded}. Practical advice for tech job seekers and engineers.`,
     alternates: { canonical: `${siteUrl}/blog/${slug}` },
   };
@@ -71,7 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { slug } = await params;
   const post = await fetchPostMeta(slug);
-  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com').replace(/\/$/, '');
+  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://pagaarusa.com').replace(/\/$/, '');
 
   // JSON-LD Article structured data for Google rich results
   const jsonLd = post
@@ -82,11 +82,11 @@ export default async function Page({ params }: Props) {
         description: post.excerpt || '',
         author: {
           '@type': 'Person',
-          name: post.authorName || 'CareerLift Team',
+          name: post.authorName || 'PagaarUSA Team',
         },
         publisher: {
           '@type': 'Organization',
-          name: 'CareerLift',
+          name: 'PagaarUSA',
           url: siteUrl,
           logo: {
             '@type': 'ImageObject',

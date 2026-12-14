@@ -1,5 +1,5 @@
 /**
- * Centralised date/time formatting for CareerLift.
+ * Centralised date/time formatting for PagaarUSA.
  * All displayed times use US Eastern Time (America/New_York) — ET/EDT/EST.
  */
 

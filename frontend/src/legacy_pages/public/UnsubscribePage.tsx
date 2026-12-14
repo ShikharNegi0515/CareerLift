@@ -81,7 +81,7 @@ export default function UnsubscribePage() {
               <span>Unsubscribed Successfully</span>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed mb-6">
-              You will no longer receive recurring newsletter digests from CareerLift. You can resubscribe anytime from our website footer.
+              You will no longer receive recurring newsletter digests from PagaarUSA. You can resubscribe anytime from our website footer.
             </p>
             <Link
               to="/"
@@ -94,7 +94,7 @@ export default function UnsubscribePage() {
         ) : (
           <div>
             <p className="text-sm text-slate-600 mb-6 leading-relaxed">
-              We are sorry to see you go. Confirm your email address below to unsubscribe from CareerLift newsletter digests.
+              We are sorry to see you go. Confirm your email address below to unsubscribe from PagaarUSA newsletter digests.
             </p>
 
             {error && (

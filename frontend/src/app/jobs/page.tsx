@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ClientJobsPage } from '@/client-wrappers';
 
 export const metadata: Metadata = {
-  title: 'Explore Tech & Engineering Jobs — CareerLift',
+  title: 'Explore Tech & Engineering Jobs — PagaarUSA',
   description:
     'Browse thousands of verified engineering, AI, DevOps, product, and leadership roles with upfront salary transparency.',
 };

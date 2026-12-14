@@ -25,7 +25,7 @@ export class SocialCrossPostingService {
       const siteUrl = (
         this.configService.get<string>('FRONTEND_URL') ||
         this.configService.get<string>('NEXT_PUBLIC_APP_URL') ||
-        'https://careerlift.com'
+        'https://pagaarusa.com'
       ).replace(/\/$/, '');
 
       const companyName = job.company?.name || 'Top Tech Company';
@@ -40,7 +40,7 @@ export class SocialCrossPostingService {
       const hashtags = [
         '#Hiring',
         '#TechJobs',
-        '#CareerLift',
+        '#PagaarUSA',
         ...skills.slice(0, 3).map((s) => `#${s.replace(/[^a-zA-Z0-9]/g, '')}`),
       ].filter(Boolean);
 
@@ -68,7 +68,7 @@ export class SocialCrossPostingService {
 
   private async postToTwitter(payload: SocialPostPayload) {
     const webhookUrl = this.configService.get<string>('TWITTER_CROSSPOST_WEBHOOK_URL');
-    const twitterText = `🚀 We're hiring: ${payload.title} at ${payload.companyName}!\n\n📍 ${payload.location}\n💰 ${payload.salary}\n\nApply directly on CareerLift 👇\n🔗 ${payload.jobUrl}\n\n${payload.tags.join(' ')}`;
+    const twitterText = `🚀 We're hiring: ${payload.title} at ${payload.companyName}!\n\n📍 ${payload.location}\n💰 ${payload.salary}\n\nApply directly on PagaarUSA 👇\n🔗 ${payload.jobUrl}\n\n${payload.tags.join(' ')}`;
 
     this.logger.log(`[Twitter Bot Ready] Generated tweet:\n${twitterText}`);
 
@@ -88,7 +88,7 @@ export class SocialCrossPostingService {
 
   private async postToLinkedIn(payload: SocialPostPayload) {
     const webhookUrl = this.configService.get<string>('LINKEDIN_CROSSPOST_WEBHOOK_URL');
-    const linkedinPost = `🔥 New Role Alert!\n\n${payload.companyName} is hiring a ${payload.title}.\n\n• Location: ${payload.location}\n• Compensation: ${payload.salary}\n• Verified Direct Application: ${payload.jobUrl}\n\nExplore this opening and boost your career today with CareerLift.\n\n${payload.tags.join(' ')}`;
+    const linkedinPost = `🔥 New Role Alert!\n\n${payload.companyName} is hiring a ${payload.title}.\n\n• Location: ${payload.location}\n• Compensation: ${payload.salary}\n• Verified Direct Application: ${payload.jobUrl}\n\nExplore this opening and boost your career today with PagaarUSA.\n\n${payload.tags.join(' ')}`;
 
     this.logger.log(`[LinkedIn Bot Ready] Generated update:\n${linkedinPost}`);
 

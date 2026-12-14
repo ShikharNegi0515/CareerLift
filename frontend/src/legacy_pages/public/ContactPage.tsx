@@ -18,13 +18,13 @@ interface FaqItem {
 const faqs: FaqItem[] = [
   {
     category: 'Job Seekers',
-    q: 'Is CareerLift really 100% free for job seekers?',
-    a: 'Yes, absolutely. CareerLift is completely free for job seekers forever. You can create your profile, upload and scan your resume with our AI ATS optimizer, apply with one-click, and message verified hiring managers without any paywalls or hidden fees.',
+    q: 'Is PagaarUSA really 100% free for job seekers?',
+    a: 'Yes, absolutely. PagaarUSA is completely free for job seekers forever. You can create your profile, upload and scan your resume with our AI ATS optimizer, apply with one-click, and message verified hiring managers without any paywalls or hidden fees.',
   },
   {
     category: 'Job Seekers',
     q: 'What is SB 1162 Pay Transparency and how does it protect me?',
-    a: 'Under California SB 1162 and US Pay Transparency laws, every employer on CareerLift is legally mandated to display an authentic, verified salary or compensation range directly on every job listing. You will never encounter "Salary DOE" or misleading commission-only surprises.',
+    a: 'Under California SB 1162 and US Pay Transparency laws, every employer on PagaarUSA is legally mandated to display an authentic, verified salary or compensation range directly on every job listing. You will never encounter "Salary DOE" or misleading commission-only surprises.',
   },
   {
     category: 'Employers',
@@ -33,7 +33,7 @@ const faqs: FaqItem[] = [
   },
   {
     category: 'Job Seekers',
-    q: 'How does CareerLift eliminate recruiter spam and ghosting?',
+    q: 'How does PagaarUSA eliminate recruiter spam and ghosting?',
     a: 'Unlike legacy job boards, we verify every company before they can reach out to candidates. Furthermore, our platform tracks your application through a Jira-style stage pipeline (Application Received → Under Review → Interview Scheduled → Offer), providing real-time stage alerts so you never wonder where you stand.',
   },
   {
@@ -43,12 +43,12 @@ const faqs: FaqItem[] = [
   },
   {
     category: 'Employers',
-    q: 'Can we integrate CareerLift with our existing ATS (Greenhouse, Lever, Workday)?',
-    a: 'Yes. CareerLift offers direct webhook and API synchronization with leading Applicant Tracking Systems including Greenhouse, Lever, Ashby, and Workday for enterprise hiring plans.',
+    q: 'Can we integrate PagaarUSA with our existing ATS (Greenhouse, Lever, Workday)?',
+    a: 'Yes. PagaarUSA offers direct webhook and API synchronization with leading Applicant Tracking Systems including Greenhouse, Lever, Ashby, and Workday for enterprise hiring plans.',
   },
   {
     category: 'General',
-    q: 'How quickly does CareerLift support respond to questions?',
+    q: 'How quickly does PagaarUSA support respond to questions?',
     a: 'Our dedicated support team operates Monday through Friday, 9:00 AM – 6:00 PM EST, and guarantees a response to all support inquiries within 24 business hours.',
   },
 ];
@@ -180,7 +180,7 @@ export default function ContactPage() {
                 Get in touch with our team
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 font-medium">
-                Fill out the details below and a CareerLift specialist will reach out within 24 business hours.
+                Fill out the details below and a PagaarUSA specialist will reach out within 24 business hours.
               </p>
             </div>
 
@@ -339,7 +339,7 @@ export default function ContactPage() {
                 {
                   icon: Mail,
                   label: 'Official Inquiries',
-                  val: 'support@careerlift.io\nhiring@careerlift.io',
+                  val: 'support@pagaarusa.com\nhiring@pagaarusa.com',
                   color: 'text-emerald-500',
                   bg: 'bg-emerald-50',
                 },
@@ -511,7 +511,7 @@ export default function ContactPage() {
               <p className="text-xs text-slate-500 mt-0.5">Can't find the answer you're looking for? Please chat to our friendly team.</p>
             </div>
             <a
-              href="mailto:support@careerlift.io"
+              href="mailto:support@pagaarusa.com"
               className="px-6 py-2.5 rounded-full bg-[#00a7b5] text-white font-extrabold text-xs uppercase tracking-wider hover:bg-[#008b97] transition-all shadow-xs shrink-0"
             >
               Email Support Team

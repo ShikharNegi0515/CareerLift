@@ -330,7 +330,7 @@ export default function BlogPage() {
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00a7b5]/10 border border-[#00a7b5]/25 text-[#008b97] text-[11px] font-bold uppercase tracking-widest mb-5">
             <Rss size={12} className="text-[#00a7b5]" />
-            CareerLift Editorial · US Tech Insights
+            PagaarUSA Editorial · US Tech Insights
           </div>
           <h1 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-[1.1] mb-4">
             Engineering Career{' '}
@@ -448,7 +448,7 @@ export default function BlogPage() {
                         <div className="flex items-center gap-3">
                           <AuthorAvatar name={featured.authorName || 'CL'} size="md" />
                           <div>
-                            <p className="text-sm font-black text-slate-800">{featured.authorName || 'CareerLift Editorial'}</p>
+                            <p className="text-sm font-black text-slate-800">{featured.authorName || 'PagaarUSA Editorial'}</p>
                             <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
                               <Calendar size={10} /> {formatDate(featured.createdAt)}
                             </p>
@@ -545,7 +545,7 @@ export default function BlogPage() {
                                   <AuthorAvatar name={post.authorName || 'CL'} />
                                   <div>
                                     <span className="text-[11px] font-bold text-slate-700 block leading-tight">
-                                      {post.authorName || 'CareerLift'}
+                                      {post.authorName || 'PagaarUSA'}
                                     </span>
                                     <span className="text-[10px] text-slate-400 flex items-center gap-0.5">
                                       <Calendar size={9} /> {formatDate(post.createdAt)}

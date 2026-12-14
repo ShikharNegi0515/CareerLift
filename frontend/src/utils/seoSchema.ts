@@ -3,8 +3,8 @@
  * Conforms to schema.org standards for Google for Jobs, Rich Snippets, and AI search engines.
  */
 
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com';
-const BRAND_NAME = 'CareerLift';
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://pagaarusa.com';
+const BRAND_NAME = 'PagaarUSA';
 
 /**
  * Generates Google JobPosting JSON-LD Schema
@@ -143,14 +143,14 @@ export function buildWebsiteAndOrgSchema() {
       url: SITE_URL,
       logo: `${SITE_URL}/favicon.svg`,
       sameAs: [
-        'https://twitter.com/careerlift',
-        'https://linkedin.com/company/careerlift',
-        'https://github.com/careerlift',
+        'https://twitter.com/pagaarusa',
+        'https://linkedin.com/company/pagaarusa',
+        'https://github.com/pagaarusa',
       ],
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'customer support',
-        email: 'support@careerlift.io',
+        email: 'support@pagaarusa.com',
         availableLanguage: ['English'],
       },
     },
@@ -213,7 +213,7 @@ export function buildArticleSchema(post: {
     image: post.coverImage || `${SITE_URL}/images/hero_pro_bg.jpg`,
     author: {
       '@type': 'Person',
-      name: post.authorName || 'CareerLift Editorial Team',
+      name: post.authorName || 'PagaarUSA Editorial Team',
     },
     publisher: {
       '@type': 'Organization',
@@ -249,7 +249,7 @@ export function buildCompanySchema(company: {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: company.name,
-    description: company.description || `${company.name} profile, engineering culture and tech careers on CareerLift.`,
+    description: company.description || `${company.name} profile, engineering culture and tech careers on PagaarUSA.`,
     url: company.website || SITE_URL,
     logo: company.logo || `${SITE_URL}/favicon.svg`,
     address: company.location ? {

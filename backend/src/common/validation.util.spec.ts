@@ -10,13 +10,13 @@ describe('Form Validation Utilities (Email, USA/Intl Phone, URL, Password)', () 
   // ─── 1. EMAIL VALIDATION TESTS ─────────────────────────────────────────────
   describe('Email Field Validation (RFC & Format Rules)', () => {
     it('VAL-01: should accept valid emails', () => {
-      expect(validateEmail('alex.doe@careerlift.io').isValid).toBe(true);
+      expect(validateEmail('alex.doe@pagaarusa.com').isValid).toBe(true);
       expect(validateEmail('user+recruiting@subdomain.company.com').isValid).toBe(true);
       expect(validateEmail('sarah_connor123@gmail.com').isValid).toBe(true);
     });
 
     it('VAL-02: should reject emails missing "@" symbol', () => {
-      const res = validateEmail('alexdoecareerlift.io');
+      const res = validateEmail('alexdoepagaarusa.com');
       expect(res.isValid).toBe(false);
       expect(res.error).toContain('"@"');
     });

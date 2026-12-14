@@ -8,11 +8,11 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 export const metadata: Metadata = {
   referrer: 'no-referrer',
-  title: 'CareerLift — The AI-Powered Tech Job & ATS Platform',
+  title: 'PagaarUSA — The AI-Powered Tech Job & ATS Platform',
   description:
-    'CareerLift connects pre-vetted engineers directly with tech decision makers. Zero resume fluff, verified technical skills, and 100% salary transparency upfront.',
+    'PagaarUSA connects pre-vetted engineers directly with tech decision makers. Zero resume fluff, verified technical skills, and 100% salary transparency upfront.',
   openGraph: {
-    title: 'CareerLift — Fast-Track Technical Hiring',
+    title: 'PagaarUSA — Fast-Track Technical Hiring',
     description: 'Find verified engineering roles or hire top 2% pre-vetted talent in days.',
     type: 'website',
   },

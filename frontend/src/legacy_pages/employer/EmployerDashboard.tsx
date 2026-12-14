@@ -79,7 +79,7 @@ export default function EmployerDashboard() {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '55vh', gap: 20, textAlign: 'center' }}>
         <CheckCircle2 size={48} style={{ color: '#00a7b5', opacity: 0.85 }} />
         <h2 style={{ fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.5rem', color: '#111827', margin: 0 }}>
-          Welcome to CareerLift! 🎉
+          Welcome to PagaarUSA! 🎉
         </h2>
         <p style={{ color: '#6b7280', fontSize: '0.9375rem', maxWidth: 420, margin: 0 }}>
           Complete your company profile to start posting jobs and receiving applications.

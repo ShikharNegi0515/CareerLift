@@ -1,13 +1,13 @@
 /**
  * Email HTML Template Generators
- * World-Class, High-Conversion Transactional & Newsletter Email Designs for CareerLift
+ * World-Class, High-Conversion Transactional & Newsletter Email Designs for PagaarUSA
  * Optimized for Gmail, Apple Mail, Outlook, mobile & desktop clients
  */
 
 export function getBaseEmailLayout(
   title: string,
   contentHtml: string,
-  previewSnippet: string = 'CareerLift Curated Updates & Insights',
+  previewSnippet: string = 'PagaarUSA Curated Updates & Insights',
 ): string {
   return `
 <!DOCTYPE html>
@@ -101,7 +101,7 @@ export function getBaseEmailLayout(
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="left" style="vertical-align: middle;">
-                    <a href="https://careerlift.io" target="_blank" style="text-decoration: none; display: inline-flex; align-items: center;">
+                    <a href="https://pagaarusa.com" target="_blank" style="text-decoration: none; display: inline-flex; align-items: center;">
                       <table role="presentation" cellpadding="0" cellspacing="0">
                         <tr>
                           <td style="width: 36px; height: 36px; background: linear-gradient(135deg, #00a7b5 0%, #007d88 100%); border-radius: 10px; text-align: center; vertical-align: middle; box-shadow: 0 4px 12px rgba(0, 167, 181, 0.35);">
@@ -150,10 +150,10 @@ export function getBaseEmailLayout(
               </table>
 
               <p style="margin: 0 0 10px; font-size: 12px; font-weight: 700; color: #334155; letter-spacing: -0.2px;">
-                CareerLift Inc. • Connecting Ambition With Opportunity
+                PagaarUSA Inc. • Connecting Ambition With Opportunity
               </p>
               <p style="margin: 0 0 16px; font-size: 12px; color: #94a3b8; line-height: 1.6;">
-                123 Career Street, Floor 14, New York, NY 10001 • Sent with pride from CareerLift Core Engine
+                123 Career Street, Floor 14, New York, NY 10001 • Sent with pride from PagaarUSA Core Engine
               </p>
 
               <table role="presentation" align="center" cellpadding="0" cellspacing="0">
@@ -209,7 +209,7 @@ export function getWelcomeEmailHtml(name: string, role: string, frontendUrl: str
             ${
               isEmployer
                 ? 'Welcome to the fastest way to source, interview, and hire battle-tested engineers and product specialists without recruiter friction.'
-                : 'Your profile is now live on CareerLift. We connect you directly with tech leads and hiring managers paying top-market compensation.'
+                : 'Your profile is now live on PagaarUSA. We connect you directly with tech leads and hiring managers paying top-market compensation.'
             }
           </p>
         </td>
@@ -269,7 +269,7 @@ export function getWelcomeEmailHtml(name: string, role: string, frontendUrl: str
     </p>
   `;
 
-  return getBaseEmailLayout(`Welcome to CareerLift, ${name}! 🚀`, body, `Welcome to CareerLift, ${name}! Your career launchpad is ready.`);
+  return getBaseEmailLayout(`Welcome to PagaarUSA, ${name}! 🚀`, body, `Welcome to PagaarUSA, ${name}! Your career launchpad is ready.`);
 }
 
 /**
@@ -361,7 +361,7 @@ export function getJobSeekerNewsletterHtml(
       : `
         <div style="text-align: center; padding: 36px 20px; background: #f8fafc; border-radius: 16px; border: 1px dashed #cbd5e1;">
           <p style="font-size: 15px; font-weight: 600; color: #475569; margin: 0 0 6px;">Fresh roles are dropping daily!</p>
-          <p style="font-size: 13px; color: #94a3b8; margin: 0 0 16px;">Over 120+ tech teams are currently screening candidates on CareerLift.</p>
+          <p style="font-size: 13px; color: #94a3b8; margin: 0 0 16px;">Over 120+ tech teams are currently screening candidates on PagaarUSA.</p>
           <a href="${frontendUrl}/jobs" style="display: inline-block; background: #00a7b5; color: #fff; padding: 10px 24px; border-radius: 8px; font-size: 13px; font-weight: 700;">Browse All Jobs</a>
         </div>
       `;
@@ -447,7 +447,7 @@ export function getJobSeekerNewsletterHtml(
       unsubscribeUrl
         ? `
         <p style="text-align: center; font-size: 11px; color: #94a3b8; margin: 24px 0 0; line-height: 1.5;">
-          You are receiving this digest because you are subscribed to CareerLift Job Updates.<br>
+          You are receiving this digest because you are subscribed to PagaarUSA Job Updates.<br>
           <a href="${unsubscribeUrl}" target="_blank" style="color: #64748b; text-decoration: underline;">One-click Unsubscribe from newsletter</a>
         </p>
         `
@@ -456,9 +456,9 @@ export function getJobSeekerNewsletterHtml(
   `;
 
   return getBaseEmailLayout(
-    '⚡ Hot Tech Openings Picked Just For You | CareerLift',
+    '⚡ Hot Tech Openings Picked Just For You | PagaarUSA',
     body,
-    `Top high-paying tech openings handpicked for ${name || 'you'} this week on CareerLift.`,
+    `Top high-paying tech openings handpicked for ${name || 'you'} this week on PagaarUSA.`,
   );
 }
 
@@ -609,7 +609,7 @@ export function getEmployerNewsletterHtml(
       unsubscribeUrl
         ? `
         <p style="text-align: center; font-size: 11px; color: #94a3b8; margin: 24px 0 0; line-height: 1.5;">
-          You received this bulletin because you manage an Employer account on CareerLift.<br>
+          You received this bulletin because you manage an Employer account on PagaarUSA.<br>
           <a href="${unsubscribeUrl}" target="_blank" style="color: #64748b; text-decoration: underline;">Unsubscribe from employer digests</a>
         </p>
         `
@@ -618,9 +618,9 @@ export function getEmployerNewsletterHtml(
   `;
 
   return getBaseEmailLayout(
-    '💼 Candidate Availability & Hiring Pulse | CareerLift Recruiter Digest',
+    '💼 Candidate Availability & Hiring Pulse | PagaarUSA Recruiter Digest',
     body,
-    `Weekly hiring intelligence: active talent metrics and in-demand tech profiles on CareerLift.`,
+    `Weekly hiring intelligence: active talent metrics and in-demand tech profiles on PagaarUSA.`,
   );
 }
 
@@ -650,7 +650,7 @@ export function getRecruiterInviteEmailHtml(
             Hire Elite Software Engineers &amp; Product Talent${companyName ? ` at ${companyName}` : ''}
           </h1>
           <p style="margin: 0 auto; max-width: 500px; font-size: 15px; color: #475569; line-height: 1.6;">
-            ${greeting} you've been extended an invitation to partner with CareerLift's curated tech hiring network${companyHighlight}.
+            ${greeting} you've been extended an invitation to partner with PagaarUSA's curated tech hiring network${companyHighlight}.
           </p>
         </td>
       </tr>
@@ -663,7 +663,7 @@ export function getRecruiterInviteEmailHtml(
           <tr>
             <td style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 5px solid #00a7b5; border-radius: 12px; padding: 16px 20px;">
               <span style="display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #00a7b5; margin-bottom: 4px;">
-                Note From CareerLift Team
+                Note From PagaarUSA Team
               </span>
               <p style="margin: 0; font-size: 14px; color: #1e293b; font-style: italic; line-height: 1.6;">"${customMessage}"</p>
             </td>
@@ -676,7 +676,7 @@ export function getRecruiterInviteEmailHtml(
     <!-- 4 Key Value Pillars -->
     <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px; margin: 26px 0;">
       <h3 style="margin: 0 0 16px; font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.8px;">
-        Why World-Class Teams Hire on CareerLift
+        Why World-Class Teams Hire on PagaarUSA
       </h3>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size: 14px; line-height: 1.6;">
@@ -725,9 +725,9 @@ export function getRecruiterInviteEmailHtml(
   `;
 
   return getBaseEmailLayout(
-    `Exclusive Partner Invitation: Hire on CareerLift${companyName ? ` (${companyName})` : ''}`,
+    `Exclusive Partner Invitation: Hire on PagaarUSA${companyName ? ` (${companyName})` : ''}`,
     body,
-    `Partner invitation for ${contactName ? contactName : 'hiring leaders'} to access CareerLift's talent network.`,
+    `Partner invitation for ${contactName ? contactName : 'hiring leaders'} to access PagaarUSA's talent network.`,
   );
 }
 
@@ -871,7 +871,7 @@ export function getPasswordResetEmailHtml(name: string, resetUrl: string): strin
     </p>
   `;
 
-  return getBaseEmailLayout('Reset Your CareerLift Password', body);
+  return getBaseEmailLayout('Reset Your PagaarUSA Password', body);
 }
 
 export function getEmailVerificationHtml(name: string, verifyUrl: string): string {
@@ -888,7 +888,7 @@ export function getEmailVerificationHtml(name: string, verifyUrl: string): strin
     </div>
   `;
 
-  return getBaseEmailLayout('Verify Your CareerLift Account', body);
+  return getBaseEmailLayout('Verify Your PagaarUSA Account', body);
 }
 
 export function getJobAlertDigestEmailHtml(

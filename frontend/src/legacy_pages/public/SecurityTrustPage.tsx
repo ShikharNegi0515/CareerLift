@@ -75,7 +75,7 @@ export default function SecurityTrustPage() {
               Last Updated: <strong>{lastUpdated}</strong>
             </p>
             <p style={{ marginBottom: '2rem', fontSize: '1rem', color: '#444' }}>
-              Security is core to CareerLift. Job seekers trust us with their resumes and career ambitions. 
+              Security is core to PagaarUSA. Job seekers trust us with their resumes and career ambitions. 
               Employers trust us with their hiring pipelines. This page explains how we protect everyone on our platform.
             </p>
 
@@ -95,7 +95,7 @@ export default function SecurityTrustPage() {
               <h3 style={sectionStyle}><Lock size={20} color="#00a7b5" /> 1. Data Encryption &amp; Secure Transmission</h3>
               <div style={cardStyle}>
                 <ul style={{ paddingLeft: '1.5rem', margin: 0 }}>
-                  <li><strong>In Transit:</strong> All data between your browser and CareerLift servers is encrypted using TLS 1.3 (HTTPS). HTTP connections are automatically redirected to HTTPS.</li>
+                  <li><strong>In Transit:</strong> All data between your browser and PagaarUSA servers is encrypted using TLS 1.3 (HTTPS). HTTP connections are automatically redirected to HTTPS.</li>
                   <li><strong>At Rest:</strong> Sensitive data fields including passwords and authentication tokens are encrypted at the database level. Passwords are hashed using bcrypt with per-user salts — we never store plain-text passwords.</li>
                   <li><strong>Resume &amp; Document Storage:</strong> Uploaded resumes and documents are stored in access-controlled cloud storage with server-side encryption (AES-256).</li>
                 </ul>
@@ -106,7 +106,7 @@ export default function SecurityTrustPage() {
               <div style={cardStyle}>
                 <ul style={{ paddingLeft: '1.5rem', margin: 0 }}>
                   <li><strong>JWT Tokens:</strong> Session management uses short-lived JSON Web Tokens (JWT) with automatic expiry and rotation. Tokens are invalidated on logout.</li>
-                  <li><strong>Google OAuth 2.0:</strong> When you sign in with Google, CareerLift never sees your Google password. We only receive your name, email, and profile picture via OAuth.</li>
+                  <li><strong>Google OAuth 2.0:</strong> When you sign in with Google, PagaarUSA never sees your Google password. We only receive your name, email, and profile picture via OAuth.</li>
                   <li><strong>Rate Limiting:</strong> Login endpoints are rate-limited to prevent brute-force attacks. After multiple failed attempts, temporary lockout is enforced.</li>
                   <li><strong>Role-Based Access:</strong> Job seekers, employers, and admins have strictly separated permissions. Employers cannot access seeker data beyond submitted applications. Admins undergo additional verification.</li>
                 </ul>
@@ -115,13 +115,13 @@ export default function SecurityTrustPage() {
               {/* 3. Employer Verification */}
               <h3 style={sectionStyle}><UserCheck size={20} color="#00a7b5" /> 3. Employer &amp; Job Posting Verification</h3>
               <p>
-                Fake job listings are a serious problem in the industry. CareerLift takes a multi-layered approach to preventing fraudulent postings:
+                Fake job listings are a serious problem in the industry. PagaarUSA takes a multi-layered approach to preventing fraudulent postings:
               </p>
               <div style={cardStyle}>
                 <ul style={{ paddingLeft: '1.5rem', margin: 0 }}>
                   <li><strong>Business Email Verification:</strong> Employers must register with a business domain email (e.g., @company.com). Personal email addresses (Gmail, Yahoo, etc.) trigger additional review for employer accounts.</li>
                   <li><strong>Company Website Validation:</strong> Employer company website URLs are verified during registration.</li>
-                  <li><strong>Manual Review:</strong> CareerLift's trust team reviews flagged employer accounts and job postings. Suspicious accounts are suspended pending investigation.</li>
+                  <li><strong>Manual Review:</strong> PagaarUSA's trust team reviews flagged employer accounts and job postings. Suspicious accounts are suspended pending investigation.</li>
                   <li><strong>Zero Fee Policy:</strong> Any job posting requiring upfront payment from candidates is an automatic violation and results in immediate removal and account ban.</li>
                   <li><strong>SB 1162 Pay Transparency:</strong> All applicable US job postings must include salary ranges in compliance with California law. Postings without salary ranges in covered jurisdictions are flagged.</li>
                   <li><strong>User Reporting:</strong> Job seekers can report suspicious listings directly from any job detail page. Reports are reviewed within 24 hours.</li>
@@ -132,7 +132,7 @@ export default function SecurityTrustPage() {
               <h3 style={sectionStyle}><Server size={20} color="#00a7b5" /> 4. Infrastructure &amp; Hosting Security</h3>
               <div style={cardStyle}>
                 <ul style={{ paddingLeft: '1.5rem', margin: 0 }}>
-                  <li><strong>Cloud Hosting:</strong> CareerLift is hosted on industry-leading cloud infrastructure providers that maintain SOC 2 Type II, ISO 27001, and PCI DSS certifications.</li>
+                  <li><strong>Cloud Hosting:</strong> PagaarUSA is hosted on industry-leading cloud infrastructure providers that maintain SOC 2 Type II, ISO 27001, and PCI DSS certifications.</li>
                   <li><strong>DDoS Protection:</strong> Our infrastructure includes DDoS mitigation at the network and application layer.</li>
                   <li><strong>Firewall &amp; WAF:</strong> A Web Application Firewall (WAF) monitors and filters malicious traffic patterns including SQL injection, XSS, and CSRF attacks.</li>
                   <li><strong>Regular Backups:</strong> Database backups are performed daily with point-in-time recovery capability. Backup data is encrypted and stored in geographically separate locations.</li>
@@ -146,9 +146,9 @@ export default function SecurityTrustPage() {
               <div style={cardStyle}>
                 <ul style={{ paddingLeft: '1.5rem', margin: 0 }}>
                   <li>Use a <strong>strong, unique password</strong> of at least 12 characters including uppercase, lowercase, numbers, and symbols.</li>
-                  <li>Do not reuse your CareerLift password on other websites.</li>
+                  <li>Do not reuse your PagaarUSA password on other websites.</li>
                   <li>Always log out from shared or public computers.</li>
-                  <li>Be cautious of phishing emails pretending to be from CareerLift. We will never ask for your password via email.</li>
+                  <li>Be cautious of phishing emails pretending to be from PagaarUSA. We will never ask for your password via email.</li>
                   <li>If you receive suspicious messages from "employers" asking for personal financial details, bank information, or upfront payments — report them immediately and do not engage.</li>
                   <li>Keep your registered email address up to date so you can receive security alerts.</li>
                 </ul>
@@ -169,8 +169,8 @@ export default function SecurityTrustPage() {
                 </ul>
               </div>
               <p>
-                <strong>If you spot a suspicious listing on CareerLift, please report it immediately:</strong>{' '}
-                <a href="mailto:trust@careerlift.io" style={{ color: '#00a7b5', fontWeight: 600 }}>trust@careerlift.io</a>
+                <strong>If you spot a suspicious listing on PagaarUSA, please report it immediately:</strong>{' '}
+                <a href="mailto:trust@pagaarusa.com" style={{ color: '#00a7b5', fontWeight: 600 }}>trust@pagaarusa.com</a>
               </p>
 
               {/* 7. Data Privacy */}
@@ -187,7 +187,7 @@ export default function SecurityTrustPage() {
               {/* 8. Incident Response */}
               <h3 style={sectionStyle}><Bell size={20} color="#00a7b5" /> 8. Security Incident Response</h3>
               <p>
-                In the unlikely event of a security breach affecting your personal data, CareerLift will:
+                In the unlikely event of a security breach affecting your personal data, PagaarUSA will:
               </p>
               <div style={cardStyle}>
                 <ul style={{ paddingLeft: '1.5rem', margin: 0 }}>
@@ -201,24 +201,24 @@ export default function SecurityTrustPage() {
               {/* 9. Responsible Disclosure */}
               <h3 style={sectionStyle}><RefreshCw size={20} color="#00a7b5" /> 9. Responsible Disclosure (Security Researchers)</h3>
               <p>
-                If you discover a security vulnerability in CareerLift, we ask you to practise responsible disclosure. 
+                If you discover a security vulnerability in PagaarUSA, we ask you to practise responsible disclosure. 
                 Please report the issue privately to us before disclosing it publicly, giving us a reasonable time (typically 90 days) 
                 to investigate and remediate. We do not pursue legal action against good-faith security researchers.
               </p>
               <p>
                 Report security vulnerabilities to:{' '}
-                <a href="mailto:security@careerlift.io" style={{ color: '#00a7b5', fontWeight: 600 }}>security@careerlift.io</a>
+                <a href="mailto:security@pagaarusa.com" style={{ color: '#00a7b5', fontWeight: 600 }}>security@pagaarusa.com</a>
               </p>
 
               {/* 10. Contact */}
               <h3 style={sectionStyle}><Mail size={20} color="#00a7b5" /> 10. Contact Our Trust &amp; Safety Team</h3>
               <div style={{ ...cardStyle, borderColor: '#b2e8ec' }}>
                 <p style={{ margin: 0, fontWeight: 500 }}>
-                  <strong>CareerLift Inc. — Trust, Safety &amp; Security</strong><br />
-                  Report fraud / fake jobs: <a href="mailto:trust@careerlift.io" style={{ color: '#00a7b5' }}>trust@careerlift.io</a><br />
-                  Security vulnerabilities: <a href="mailto:security@careerlift.io" style={{ color: '#00a7b5' }}>security@careerlift.io</a><br />
-                  Privacy &amp; data requests: <a href="mailto:privacy@careerlift.io" style={{ color: '#00a7b5' }}>privacy@careerlift.io</a><br />
-                  General support: <a href="mailto:support@careerlift.io" style={{ color: '#00a7b5' }}>support@careerlift.io</a><br />
+                  <strong>PagaarUSA Inc. — Trust, Safety &amp; Security</strong><br />
+                  Report fraud / fake jobs: <a href="mailto:trust@pagaarusa.com" style={{ color: '#00a7b5' }}>trust@pagaarusa.com</a><br />
+                  Security vulnerabilities: <a href="mailto:security@pagaarusa.com" style={{ color: '#00a7b5' }}>security@pagaarusa.com</a><br />
+                  Privacy &amp; data requests: <a href="mailto:privacy@pagaarusa.com" style={{ color: '#00a7b5' }}>privacy@pagaarusa.com</a><br />
+                  General support: <a href="mailto:support@pagaarusa.com" style={{ color: '#00a7b5' }}>support@pagaarusa.com</a><br />
                   Address: 100 Innovation Way, Suite 400, San Francisco, CA 94105, USA
                 </p>
               </div>

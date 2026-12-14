@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike } from 'typeorm';
 import { Job, JobStatus, JobType, WorkMode, ExperienceLevel } from './job.entity.js';
 import { JobView } from './job-view.entity.js';
+import { Company } from '../companies/company.entity.js';
 import { SocialCrossPostingService } from './social-crossposting.service.js';
 
 @Injectable()
@@ -315,7 +316,10 @@ export class JobsService implements OnModuleInit {
     return jobs;
   }
 
-  async createForEmployer(userId: string, dto: Partial<Job>): Promise<Job> {
+  async createForEmployer(
+    userId: string,
+    dto: Partial<Job> & { companyName?: string; companyLogo?: string },
+  ): Promise<Job> {
     // Fetch the company associated with the user
     const profile = await this.jobsRepository.manager.createQueryBuilder('EmployerProfile', 'profile')
       .leftJoinAndSelect('profile.company', 'company')
@@ -331,25 +335,57 @@ export class JobsService implements OnModuleInit {
       throw new Error('You must register your company before posting jobs. Please complete company onboarding.');
     }
 
+    const { companyName, companyLogo, ...jobData } = dto;
+    let targetCompany = profile.company;
+
+    if (companyName && companyName.trim()) {
+      const trimmedName = companyName.trim();
+      if (trimmedName.toLowerCase() !== profile.company.name?.trim().toLowerCase()) {
+        const companyRepo = this.jobsRepository.manager.getRepository(Company);
+        let existingCompany = await companyRepo.findOne({
+          where: { name: ILike(trimmedName) },
+        });
+
+        if (existingCompany) {
+          if (companyLogo && !existingCompany.logo) {
+            existingCompany.logo = companyLogo;
+            existingCompany = await companyRepo.save(existingCompany);
+          }
+          targetCompany = existingCompany;
+        } else {
+          const baseSlug = trimmedName
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+          const newCompany = companyRepo.create({
+            name: trimmedName,
+            slug: `${baseSlug || 'company'}-${Date.now()}`,
+            logo: companyLogo || undefined,
+          });
+          targetCompany = await companyRepo.save(newCompany);
+        }
+      }
+    }
+
     let categoryObj = undefined;
-    if (dto.category) {
-      if (typeof dto.category === 'string') {
-        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(dto.category);
+    if (jobData.category) {
+      if (typeof jobData.category === 'string') {
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(jobData.category);
         const cat = await this.jobsRepository.manager.createQueryBuilder('JobCategory', 'c')
-          .where(isUuid ? 'c.id = :cat OR c.name = :cat' : 'c.name = :cat OR c.slug = :cat', { cat: dto.category })
+          .where(isUuid ? 'c.id = :cat OR c.name = :cat' : 'c.name = :cat OR c.slug = :cat', { cat: jobData.category })
           .getOne();
         if (cat) categoryObj = cat;
-      } else if (dto.category.id) {
-        categoryObj = dto.category;
+      } else if (jobData.category.id) {
+        categoryObj = jobData.category;
       }
     }
 
     const job = this.jobsRepository.create({
-      ...dto,
-      category: categoryObj || dto.category,
-      slug: (dto.title?.toLowerCase() ?? '').replace(/[()\[\]{}'",.!@#$%^&*+=|<>?\/~`]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now(),
+      ...jobData,
+      category: categoryObj || jobData.category,
+      slug: (jobData.title?.toLowerCase() ?? '').replace(/[()\[\]{}'",.!@#$%^&*+=|<>?\/~`]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now(),
       status: JobStatus.PUBLISHED,
-      company: profile.company,
+      company: targetCompany,
     });
     const savedJob = await this.jobsRepository.save(job);
 

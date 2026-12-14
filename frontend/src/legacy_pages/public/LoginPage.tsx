@@ -106,7 +106,7 @@ export default function LoginPage() {
             to="/"
             className="inline-flex items-center gap-2 text-xs font-bold text-white/70 hover:text-white transition-colors bg-white/10 px-3.5 py-1.5 rounded-full backdrop-blur-md border border-white/15"
           >
-            <ArrowLeft size={14} /> Back to CareerLift
+            <ArrowLeft size={14} /> Back to PagaarUSA
           </Link>
         </div>
 
@@ -114,7 +114,7 @@ export default function LoginPage() {
         <div className="z-10 p-8 space-y-5">
           {/* Big JOBS wordmark */}
           <div className="space-y-1">
-            <p className="text-[10px] font-black uppercase tracking-[0.35em] text-cyan-400 font-mono">CareerLift Presents</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.35em] text-cyan-400 font-mono">PagaarUSA Presents</p>
             <h1
               className="font-black leading-none tracking-tighter"
               style={{
@@ -159,7 +159,7 @@ export default function LoginPage() {
 
           {/* Footer */}
           <p className="text-[10px] text-white/30 font-mono pt-2">
-            © 2026 CareerLift Inc. · US Pay Transparency Compliant
+            © 2026 PagaarUSA Inc. · US Pay Transparency Compliant
           </p>
         </div>
       </div>
@@ -173,7 +173,7 @@ export default function LoginPage() {
               <div className="w-8 h-8 rounded-lg bg-[#00a7b5] flex items-center justify-center text-white">
                 <Briefcase size={16} />
               </div>
-              <span>CareerLift</span>
+              <span>PagaarUSA</span>
             </Link>
             <Link to="/" className="text-xs font-bold text-slate-500 hover:text-slate-800">
               Back to Home

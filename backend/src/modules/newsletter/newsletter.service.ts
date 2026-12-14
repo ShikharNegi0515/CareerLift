@@ -77,7 +77,7 @@ export class NewsletterService {
       if (subscriber.status === SubscriptionStatus.SUBSCRIBED) {
         return {
           success: true,
-          message: 'You are already subscribed to the CareerLift newsletter!',
+          message: 'You are already subscribed to the PagaarUSA newsletter!',
           subscriber,
         };
       }
@@ -165,7 +165,7 @@ export class NewsletterService {
     this.logger.log(`Subscriber unsubscribed: ${subscriber.email}`);
     return {
       success: true,
-      message: 'You have been unsubscribed from CareerLift newsletters.',
+      message: 'You have been unsubscribed from PagaarUSA newsletters.',
     };
   }
 
@@ -335,7 +335,7 @@ export class NewsletterService {
     }
 
     const campaign = this.campaignRepo.create({
-      subject: dto.subject || (targetAudience === SubscriberRole.EMPLOYER ? 'Employer Talent & Market Report' : 'Weekly CareerLift Hot Jobs Digest'),
+      subject: dto.subject || (targetAudience === SubscriberRole.EMPLOYER ? 'Employer Talent & Market Report' : 'Weekly PagaarUSA Hot Jobs Digest'),
       targetAudience,
       customHeadline: dto.customHeadline,
       customMessage: dto.customMessage,
@@ -357,7 +357,7 @@ export class NewsletterService {
     try {
       const result = await this.sendNewsletter(
         {
-          subject: 'Weekly CareerLift Digest: Fresh Opportunities & Talent Insights',
+          subject: 'Weekly PagaarUSA Digest: Fresh Opportunities & Talent Insights',
           targetAudience: SubscriberRole.ALL,
         },
         'automated_cron',

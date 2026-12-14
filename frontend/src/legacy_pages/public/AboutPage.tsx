@@ -83,7 +83,7 @@ const milestones = [
   {
     year: '2020',
     title: 'The Inception',
-    desc: 'CareerLift founded in NYC with a clear mission: abolish opaque recruiter middlemen and pay opacity.',
+    desc: 'PagaarUSA founded in NYC with a clear mission: abolish opaque recruiter middlemen and pay opacity.',
   },
   {
     year: '2022',
@@ -123,7 +123,7 @@ export default function AboutPage() {
             {/* Pill badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-[#34e2e4] border border-white/15 text-xs font-bold uppercase tracking-wider mb-6 backdrop-blur-md">
               <Sparkles size={14} className="text-[#34e2e4]" />
-              <span>About CareerLift &bull; Elevated Recruiting</span>
+              <span>About PagaarUSA &bull; Elevated Recruiting</span>
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] mb-6 font-heading">
@@ -203,7 +203,7 @@ export default function AboutPage() {
               </p>
 
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                CareerLift was built on the simple philosophy that recruiting works best when both sides share the truth. Every posting on our platform discloses verified salary bands, direct hiring team contacts, and live progress notifications so candidates never wonder where their application stands.
+                PagaarUSA was built on the simple philosophy that recruiting works best when both sides share the truth. Every posting on our platform discloses verified salary bands, direct hiring team contacts, and live progress notifications so candidates never wonder where their application stands.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -226,7 +226,7 @@ export default function AboutPage() {
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 bg-slate-900">
                 <img
                   src="/images/employer_showcase.jpg"
-                  alt="CareerLift team collaborating"
+                  alt="PagaarUSA team collaborating"
                   className="w-full h-96 sm:h-[440px] object-cover opacity-90 hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
@@ -247,7 +247,7 @@ export default function AboutPage() {
                     Candidate Guarantee
                   </p>
                   <p className="text-sm font-semibold text-white/90">
-                    "Every candidate on CareerLift has direct access to the team that actually makes the hiring decision."
+                    "Every candidate on PagaarUSA has direct access to the team that actually makes the hiring decision."
                   </p>
                 </div>
               </div>

@@ -353,7 +353,7 @@ export default function GlobalPresenceSection() {
           </div>
           <div ref={text3Ref} style={{ position: 'absolute', left: 0, right: 0, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: isMobile ? '0 1rem' : '0 2rem', opacity: 0, visibility: 'hidden', willChange: 'transform, opacity' }}>
             <h2 style={{ fontSize: isMobile ? 'clamp(1.1rem, 4vw, 1.35rem)' : 'clamp(1.35rem, 2.5vw, 2.35rem)', fontWeight: 800, color: '#1a1a1a', lineHeight: 1.3, letterSpacing: '-0.02em', margin: 0, maxWidth: '52rem', textAlign: 'center' }}>
-              CareerLift has placed 2,400+ verified engineers, SREs, and product leaders across tier-1 startups and tech enterprises nationwide with 100% pay transparency.
+              PagaarUSA has placed 2,400+ verified engineers, SREs, and product leaders across tier-1 startups and tech enterprises nationwide with 100% pay transparency.
             </h2>
           </div>
         </div>

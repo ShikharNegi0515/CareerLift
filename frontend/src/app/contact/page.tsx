@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { ClientContactPage } from '@/client-wrappers';
 
 export const metadata: Metadata = {
-  title: 'Contact CareerLift Support & Enterprise Sales',
+  title: 'Contact PagaarUSA Support & Enterprise Sales',
   description:
-    'Get in touch with CareerLift. Questions about hiring pipelines, verified talent verification, or employer partnerships.',
+    'Get in touch with PagaarUSA. Questions about hiring pipelines, verified talent verification, or employer partnerships.',
 };
 
 export default function Page() {

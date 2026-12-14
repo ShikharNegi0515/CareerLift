@@ -207,7 +207,7 @@ export default function ProgrammaticLandingView({
               </h2>
               <div className="mt-4 text-sm text-slate-600 space-y-3 leading-relaxed">
                 <p>
-                  As companies accelerate digital engineering, demand for skilled <strong>{roleConfig.role}</strong> professionals remains at an all-time high. On CareerLift, hiring managers specifically evaluate candidates on practical system design, clean architecture, and velocity.
+                  As companies accelerate digital engineering, demand for skilled <strong>{roleConfig.role}</strong> professionals remains at an all-time high. On PagaarUSA, hiring managers specifically evaluate candidates on practical system design, clean architecture, and velocity.
                 </p>
                 <p>
                   The typical base compensation ranges from <strong>{roleConfig.avgSalary}</strong> with additional equity grants, comprehensive health insurance, and 401(k) matching at leading technology organizations.

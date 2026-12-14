@@ -203,7 +203,7 @@ export default function SalaryCalculatorPage() {
         answer: `The median base salary for a ${selectedRole} (${selectedLevel}) in ${hub.name} is $${baseMedian.toLocaleString()} with total annual compensation reaching up to $${totalComp.toLocaleString()} including equity and annual bonus.`,
       },
       {
-        question: 'How is tech salary equity and bonus calculated on CareerLift?',
+        question: 'How is tech salary equity and bonus calculated on PagaarUSA?',
         answer: 'Equity and bonus estimates are calculated based on annual vesting schedules from verified tech employer disclosures (California SB 1162 & NYC Local Law 59) and SEC filings across tier 1 tech hubs.',
       },
       {

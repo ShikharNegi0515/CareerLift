@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const decoded = decodeURIComponent(id).replace(/-/g, ' ');
 
   return {
-    title: `${decoded} — Company Profile & Engineering Jobs | CareerLift`,
+    title: `${decoded} — Company Profile & Engineering Jobs | PagaarUSA`,
     description: `See open roles, tech stack, and engineering culture at ${decoded}.`,
   };
 }

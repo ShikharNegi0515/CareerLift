@@ -3,7 +3,7 @@ import Script from 'next/script';
 import { ClientJobDetailPage } from '@/client-wrappers';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com').replace(/\/$/, '');
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://pagaarusa.com').replace(/\/$/, '');
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -92,7 +92,7 @@ function buildJobPostingSchema(job: JobData, slug: string) {
     // Identifier (recommended — prevents duplicate detection)
     identifier: {
       '@type': 'PropertyValue',
-      name:  job.company?.name ?? 'CareerLift',
+      name:  job.company?.name ?? 'PagaarUSA',
       value: job.id ?? slug,
     },
 
@@ -188,8 +188,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!job) {
     return {
-      title: `${fallbackTitle} | CareerLift Verified Engineering Jobs`,
-      description: `Apply directly to ${fallbackTitle}. 100% verified technical job with upfront salary transparency on CareerLift.`,
+      title: `${fallbackTitle} | PagaarUSA Verified Engineering Jobs`,
+      description: `Apply directly to ${fallbackTitle}. 100% verified technical job with upfront salary transparency on PagaarUSA.`,
     };
   }
 
@@ -207,8 +207,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     (job.workMode === 'hybrid')  ? 'Hybrid'  : 'On-site';
 
   return {
-    title: `${title} at ${company} | CareerLift`,
-    description: `${workModeStr} ${title} at ${company} in ${location}${salaryStr}. Apply on CareerLift — verified job with salary transparency.`,
+    title: `${title} at ${company} | PagaarUSA`,
+    description: `${workModeStr} ${title} at ${company} in ${location}${salaryStr}. Apply on PagaarUSA — verified job with salary transparency.`,
     keywords: [
       title,
       company,
@@ -219,18 +219,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ],
     openGraph: {
       title:       `${title} at ${company}`,
-      description: `${workModeStr} ${title} at ${company} in ${location}${salaryStr}. Apply directly on CareerLift.`,
+      description: `${workModeStr} ${title} at ${company} in ${location}${salaryStr}. Apply directly on PagaarUSA.`,
       url:         `${SITE_URL}/jobs/${slug}`,
       type:        'article',
-      siteName:    'CareerLift',
+      siteName:    'PagaarUSA',
       images: job.company?.logo
         ? [{ url: job.company.logo, alt: `${company} logo` }]
-        : [{ url: `${SITE_URL}/favicon.svg`, alt: 'CareerLift' }],
+        : [{ url: `${SITE_URL}/favicon.svg`, alt: 'PagaarUSA' }],
     },
     twitter: {
       card:        'summary_large_image',
       title:       `${title} at ${company}`,
-      description: `${workModeStr}${salaryStr} · Apply on CareerLift`,
+      description: `${workModeStr}${salaryStr} · Apply on PagaarUSA`,
     },
     alternates: {
       canonical: `${SITE_URL}/jobs/${slug}`,

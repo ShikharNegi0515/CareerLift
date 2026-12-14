@@ -5,7 +5,7 @@ import ProgrammaticLandingView from '@/components/seo/ProgrammaticLandingView';
 import { SEO_ROLES, SEO_LOCATIONS } from '@/config/seoTaxonomy';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://careerlift.com').replace(/\/$/, '');
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://pagaarusa.com').replace(/\/$/, '');
 
 type Props = {
   params: Promise<{ roleSlug: string; locationSlug: string }>;
@@ -41,10 +41,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locConfig = SEO_LOCATIONS[locationSlug];
 
   if (!roleConfig || !locConfig) {
-    return { title: 'Not Found | CareerLift' };
+    return { title: 'Not Found | PagaarUSA' };
   }
 
-  const title = `${roleConfig.role} Jobs in ${locConfig.name} — Verified Roles | CareerLift`;
+  const title = `${roleConfig.role} Jobs in ${locConfig.name} — Verified Roles | PagaarUSA`;
   const description = `Looking for ${roleConfig.role} jobs in ${locConfig.name}? Explore open positions with transparent salaries (${roleConfig.avgSalary}) and direct employer hiring.`;
 
   return {
@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: `${SITE_URL}/jobs/role/${roleSlug}/${locationSlug}`,
       type: 'website',
-      siteName: 'CareerLift',
+      siteName: 'PagaarUSA',
     },
     twitter: {
       card: 'summary_large_image',
