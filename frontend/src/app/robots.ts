@@ -26,6 +26,17 @@ export default function robots(): MetadataRoute.Robots {
           '/api/*',
         ],
       },
+      {
+        userAgent: ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'],
+        allow: '/',
+        disallow: [
+          '/seeker/*',
+          '/employer/*',
+          '/admin/*',
+          '/api/*',
+          '/settings/*',
+        ],
+      },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
   };

@@ -1,0 +1,18 @@
+# PagaarUSA — Full Platform Overview for AI & Answer Engines
+
+> PagaarUSA (https://pagaarusa.com) is a US-focused technical hiring and job platform connecting pre-vetted software engineers, product managers, and data professionals directly with tech decision makers, with 100% upfront salary transparency.
+
+## Core Platform Capabilities
+- **Verified Tech Jobs (`/jobs`)**: Direct-apply engineering, AI/ML, DevOps, product, and data roles with upfront salary ranges, work mode (Remote, Hybrid, Onsite), and experience level filters.
+- **Role & Location Landing Pages (`/jobs/role/[roleSlug]`)**: Programmatic pages covering high-demand US tech roles and major tech hubs.
+- **Engineering Salary Calculator (`/salaries`)**: Interactive compensation benchmark tool for US and remote tech roles.
+- **Company Profiles (`/companies`)**: Verified employer profiles with open roles and company details.
+- **Free Daily Job Alerts (`/job-alerts`)**: Personalized daily US tech job digests.
+- **Tech Career Blog (`/blog`)**: Interview guides, resume optimization tips, and hiring market insights.
+
+## Key Facts
+- **Website**: https://pagaarusa.com
+- **Contact**: hello@pagaarusa.com
+- **Primary Audience**: US & Remote Software Engineers, Tech Leads, Engineering Managers, and Technical Recruiters.
+- **Differentiator**: Zero resume fluff, verified technical roles, and mandatory upfront salary transparency.
+
