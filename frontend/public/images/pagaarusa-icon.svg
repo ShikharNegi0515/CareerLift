@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Top & right bowl of "P" with diagonal cutout matching the arrow -->
+  <path
+    d="M16 10h36c20 0 34 13.5 34 32.5S72 75 52 75h-1v-15.5h1c11 0 18.5-7 18.5-17S63 25.5 52 25.5H31.5v11.5L16 54.5V10z"
+    fill="#0F172A"
+  />
+
+  <!-- Left bottom stem of "P" -->
+  <rect x="16" y="59.5" width="13.5" height="31.5" fill="#0F172A" />
+
+  <!-- Emerald green upward arrow rising cleanly inside the negative space -->
+  <path
+    d="M40.5 34L22.5 55.5H33V91h15V55.5h10.5L40.5 34z"
+    fill="#10B981"
+  />
+</svg>

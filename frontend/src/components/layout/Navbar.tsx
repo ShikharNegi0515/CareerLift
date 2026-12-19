@@ -99,18 +99,14 @@ export default function Navbar() {
     >
       <div className="navbar-pill pointer-events-auto flex items-center justify-between h-14 sm:h-16 px-4 sm:px-6" style={{ overflow: 'visible' }}>
         {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group" aria-label="PagaarUSA Home">
-          <div
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center font-black shrink-0 transition-transform group-hover:scale-105"
-            style={{
-              background: 'linear-gradient(135deg, #00a7b5 0%, #008b97 100%)',
-              boxShadow: '0 4px 14px rgba(0,167,181,0.35)',
-            }}
-          >
-            <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-          </div>
-          <span className="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900">
-            Pagaar<span className="text-[#00a7b5]">USA</span>
+        <Link to="/" className="flex items-center gap-2.5 group shrink-0" aria-label="PagaarUSA Home">
+          <img
+            src="/images/pagaarusa-icon.png"
+            alt="PagaarUSA Icon"
+            className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 transition-transform group-hover:scale-105"
+          />
+          <span className="font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900">
+            Pagaar<span className="text-emerald-500">USA</span>
           </span>
         </Link>
 
