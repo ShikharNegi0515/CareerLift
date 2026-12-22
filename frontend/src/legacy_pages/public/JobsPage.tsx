@@ -13,6 +13,7 @@ import api from '../../api/client';
 import { useAuth } from '@/store/auth';
 import { formatTimeAgo, formatUSTime } from '@/utils/date';
 import SeoHead from '@/components/common/SeoHead';
+import ParticleBackground from '@/components/common/ParticleBackground';
 import JobAlertBanner from '@/components/common/JobAlertBanner';
 import { buildBreadcrumbSchema } from '@/utils/seoSchema';
 import { formatSalaryRange } from '@/utils/salary';
@@ -94,7 +95,7 @@ export default function JobsPage() {
     const companyName = j.company?.name || j.companyName || 'Company';
     const cleanSlug = companyName.toLowerCase().replace(/[^a-z0-9]/g, '');
     const companySlug = j.company?.slug || cleanSlug;
-    
+
     // Check direct logo, preset company mapping, or fallback to high-res Google favicon
     const matchedPreset = COMPANY_LOGOS[companySlug] || COMPANY_LOGOS[cleanSlug];
     const companyLogo = j.company?.logo || matchedPreset || (companyName.length > 2 && !companyName.includes(' ') ? `https://www.google.com/s2/favicons?domain=${companyName.toLowerCase()}.com&sz=128` : null);
@@ -423,8 +424,26 @@ export default function JobsPage() {
         schemaId="jobs-page-schema"
       />
       {/* Modern Search Hero Bar */}
-      <div className="bg-[#0b1320] border-b border-slate-800/80 py-10 px-4 text-white">
-        <div className="container max-w-7xl mx-auto">
+      <div
+        className="relative overflow-hidden border-b border-slate-800/80 py-10 px-4 text-white"
+        style={{
+          background: [
+            'linear-gradient(to bottom, transparent 60%, rgba(2, 6, 18, 0.88) 100%)',
+            'linear-gradient(to right, rgba(2, 6, 18, 0.60) 0%, rgba(2, 6, 18, 0.30) 38%, transparent 60%)',
+            'radial-gradient(ellipse at 18% 18%, rgba(0, 167, 181, 0.18) 0%, transparent 50%)',
+            'radial-gradient(ellipse at 55% 5%, rgba(0, 225, 240, 0.06) 0%, transparent 40%)',
+            'radial-gradient(ellipse at 90% 90%, rgba(80, 90, 220, 0.12) 0%, transparent 40%)',
+            'linear-gradient(180deg, rgba(2, 6, 18, 0.38) 0%, rgba(4, 10, 28, 0.20) 50%, rgba(2, 6, 18, 0.45) 100%)',
+            "url('/images/hero_pro_bg.jpg') center 40%/cover no-repeat",
+          ].join(', '),
+        }}
+      >
+        <ParticleBackground
+          particleColor="0, 225, 240"
+          lineColor="56, 189, 248"
+          particleCount={55}
+        />
+        <div className="relative z-10 container max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
               <span className="inline-block text-xs font-mono font-bold tracking-wider text-teal-400 uppercase mb-1">
