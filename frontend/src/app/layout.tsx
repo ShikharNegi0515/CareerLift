@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   description:
     'PagaarUSA connects pre-vetted engineers directly with tech decision makers. Zero resume fluff, verified technical skills, and 100% salary transparency upfront.',
   icons: {
-    icon: '/images/pagaarusa-favicon.png?v=6',
-    apple: '/images/pagaarusa-favicon.png?v=6',
+    icon: '/favicon.svg?v=10',
+    apple: '/favicon.svg?v=10',
   },
   openGraph: {
     title: 'PagaarUSA — Fast-Track Technical Hiring',
