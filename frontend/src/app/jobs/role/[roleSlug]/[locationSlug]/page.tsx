@@ -15,7 +15,7 @@ async function fetchJobsByKeywordAndLocation(keyword: string, location: string):
   try {
     const res = await fetch(
       `${API_URL}/jobs?keyword=${encodeURIComponent(keyword)}&location=${encodeURIComponent(location)}&limit=20`,
-      { next: { revalidate: 1800 } }
+      { next: { revalidate: 1800 }, signal: AbortSignal.timeout(5000) }
     );
     if (!res.ok) return [];
     const data = await res.json();
@@ -25,14 +25,11 @@ async function fetchJobsByKeywordAndLocation(keyword: string, location: string):
   }
 }
 
+export const dynamicParams = true;
+export const revalidate = 1800;
+
 export async function generateStaticParams() {
-  const params: { roleSlug: string; locationSlug: string }[] = [];
-  for (const roleSlug of Object.keys(SEO_ROLES)) {
-    for (const locationSlug of Object.keys(SEO_LOCATIONS)) {
-      params.push({ roleSlug, locationSlug });
-    }
-  }
-  return params;
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
