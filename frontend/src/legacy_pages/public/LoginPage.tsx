@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
+import api from '@/api/client';
 import { Briefcase, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, User, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { UserRole } from '@/types';
 
@@ -50,7 +51,30 @@ export default function LoginPage() {
       const safeRedirect = redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')
         ? redirectParam
         : null;
-      navigate(safeRedirect || (activeTab === 'employer' ? '/employer' : '/'));
+      let target = safeRedirect || (activeTab === 'employer' ? '/employer' : '/');
+
+      // Redirect job seekers with incomplete profiles to onboarding
+      if (activeTab === 'seeker') {
+        try {
+          const profileRes = await api.get('/users/profile');
+          const profile = profileRes.data?.profile;
+          const isIncomplete = !profile?.phone || !profile?.headline || !profile?.location;
+          if (isIncomplete) {
+            if (safeRedirect && typeof window !== 'undefined') {
+              localStorage.setItem('post_onboarding_redirect', safeRedirect);
+            }
+            target = '/onboarding/profile';
+          }
+        } catch {
+          // If profile fetch fails (e.g. non-seeker role), keep default target
+        }
+      }
+
+      if (typeof window !== 'undefined') {
+        window.location.href = target;
+      } else {
+        navigate(target, { replace: true });
+      }
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Invalid email or password. Please try again.');
     } finally {

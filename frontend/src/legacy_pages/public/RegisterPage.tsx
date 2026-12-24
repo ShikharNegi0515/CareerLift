@@ -71,8 +71,8 @@ export default function RegisterPage() {
     const cleanPhone = phone.trim();
     if (!cleanPhone) {
       errs.phone = 'Mobile / phone number is required.';
-    } else if (!/^[0-9+\s()\-]{7,20}$/.test(cleanPhone) || (cleanPhone.match(/\d/g) || []).length < 7) {
-      errs.phone = 'Phone number must contain only numbers and valid symbols (+, -, ()). Minimum 7 digits.';
+    } else if (!/^[0-9+\s()\-]{10,20}$/.test(cleanPhone) || (cleanPhone.match(/\d/g) || []).length < 10) {
+      errs.phone = 'Please enter a valid 10-digit mobile number.';
     }
 
     if (!seekerRole.trim()) {
@@ -109,7 +109,11 @@ export default function RegisterPage() {
         lastName: lastName.trim(),
         role: UserRole.JOB_SEEKER,
       });
-      navigate('/dashboard');
+      if (typeof window !== 'undefined') {
+        window.location.href = '/onboarding/profile';
+      } else {
+        navigate('/onboarding/profile', { replace: true });
+      }
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Registration failed. Please try again.');
     } finally {

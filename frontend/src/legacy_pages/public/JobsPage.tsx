@@ -1085,19 +1085,7 @@ export default function JobsPage() {
                         </div>
                       ) : (
                         <div className="space-y-2">
-                          {/* Option 1: Apply without Login */}
-                          <button
-                            onClick={() => {
-                              setSelectedJob(selectedJob);
-                              setShowNudgeModal(true);
-                            }}
-                            className="w-full py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer border border-slate-700/80"
-                          >
-                            <Zap size={14} className="text-amber-400 fill-amber-400" />
-                            <span>Apply without Login</span>
-                          </button>
-
-                          {/* Option 2: Login & Apply */}
+                          {/* Login & Apply */}
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => navigate(`/login?redirect=${encodeURIComponent(`/jobs/${selectedJob.id}`)}`)}

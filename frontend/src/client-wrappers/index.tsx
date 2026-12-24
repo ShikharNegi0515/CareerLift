@@ -122,6 +122,11 @@ export const ClientSeekerSettings = dynamic(
   { ssr: false, loading: () => <Loader text="Loading Settings..." /> }
 );
 
+export const ClientSeekerOnboarding = dynamic(
+  () => import('@/legacy_pages/seeker/SeekerOnboarding'),
+  { ssr: false, loading: () => <Loader text="Loading Onboarding..." /> }
+);
+
 // ─── Employer Portal ─────────────────────────────────────────
 export const ClientEmployerDashboard = dynamic(
   () => import('@/legacy_pages/employer/EmployerDashboard'),

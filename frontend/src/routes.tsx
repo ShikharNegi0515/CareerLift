@@ -50,6 +50,7 @@ const EmployerApplicants = lazy(() => import('@/pages/employer/EmployerApplicant
 const EmployerCompanyProfile = lazy(() => import('@/pages/employer/EmployerCompanyProfile'));
 const EmployerSettings = lazy(() => import('@/pages/employer/EmployerSettings'));
 const EmployerOnboarding = lazy(() => import('@/pages/employer/EmployerOnboarding'));
+const SeekerOnboarding = lazy(() => import('@/legacy_pages/seeker/SeekerOnboarding'));
 
 // Admin dashboard (lazy loaded)
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
@@ -183,6 +184,16 @@ export default function AppRoutes() {
       <Route path="/seeker/applications" element={<Navigate to="/dashboard/applications" replace />} />
       <Route path="/seeker/saved-jobs" element={<Navigate to="/dashboard/saved-jobs" replace />} />
       <Route path="/seeker/*" element={<Navigate to="/dashboard" replace />} />
+
+      {/* Job Seeker Onboarding (Standalone) */}
+      <Route
+        path="/onboarding/profile"
+        element={
+          <RequireAuth roles={[UserRole.JOB_SEEKER]}>
+            <SeekerOnboarding />
+          </RequireAuth>
+        }
+      />
 
       {/* Employer Onboarding (Standalone) */}
       <Route

@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
+import api from '@/api/client';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 /**
@@ -15,8 +16,12 @@ export default function GoogleCallbackPage() {
   const [searchParams] = useSearchParams();
   const { refreshUser } = useAuth();
   const [error, setError] = useState('');
+  const hasStartedRef = useRef(false);
 
   useEffect(() => {
+    if (hasStartedRef.current) return;
+    hasStartedRef.current = true;
+
     // Read token: first check cookie (secure method), fallback to URL query param if present
     const getCookie = (name: string) => {
       if (typeof document === 'undefined') return null;
@@ -37,8 +42,6 @@ export default function GoogleCallbackPage() {
       return;
     }
 
-    let cancelled = false;
-
     const finish = async () => {
       try {
         // Clear any stale token before storing the new one to prevent cross-account data leakage
@@ -48,8 +51,6 @@ export default function GoogleCallbackPage() {
         localStorage.setItem('access_token', token);
         document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
         await refreshUser();
-
-        if (cancelled) return;
 
         // Check user role from stored profile or payload to route to right destination
         const hashRedirect = hashParams?.get('redirect');
@@ -67,24 +68,46 @@ export default function GoogleCallbackPage() {
           : null;
 
         let target = safeRedirect || '/';
+        let role = '';
+        try {
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          role = payload.role || '';
+        } catch {
+          role = '';
+        }
+
         if (!safeRedirect) {
-          try {
-            const payload = JSON.parse(atob(token.split('.')[1]));
-            if (payload.role === 'employer') {
-              target = '/employer';
-            } else if (payload.role === 'admin' || payload.role === 'super_admin') {
-              target = '/admin';
-            } else {
-              target = '/';
-            }
-          } catch {
+          if (role === 'employer') {
+            target = '/employer';
+          } else if (role === 'admin' || role === 'super_admin') {
+            target = '/admin';
+          } else {
             target = '/';
+          }
+        }
+
+        // Redirect job seekers with incomplete profiles to onboarding
+        if (!role || role === 'job_seeker') {
+          try {
+            const profileRes = await api.get('/users/profile');
+            const fetchedRole = profileRes.data?.user?.role;
+            if (!role && fetchedRole) role = fetchedRole;
+            const profile = profileRes.data?.profile;
+            const isIncomplete = !profile?.phone || !profile?.headline || !profile?.location;
+            if ((role === 'job_seeker' || fetchedRole === 'job_seeker') && isIncomplete) {
+              if (safeRedirect && typeof window !== 'undefined') {
+                localStorage.setItem('post_onboarding_redirect', safeRedirect);
+              }
+              target = '/onboarding/profile';
+            }
+          } catch (err) {
+            console.error('[GoogleCallback] Profile check failed:', err);
           }
         }
 
         // Force direct window location redirect to ensure full session state is loaded
         if (typeof window !== 'undefined') {
-          window.location.href = target;
+          window.location.replace(target);
         } else {
           navigate(target, { replace: true });
         }
@@ -98,9 +121,6 @@ export default function GoogleCallbackPage() {
     };
 
     void finish();
-    return () => {
-      cancelled = true;
-    };
   }, [navigate, refreshUser, searchParams]);
 
   if (error) {

@@ -863,7 +863,7 @@ export default function JobDetailPage() {
                     </div>
 
                     <h3 className="font-bold text-base text-white mb-0.5">Apply for this Role</h3>
-                    <p className="text-xs text-slate-400 mb-5">No account required · Hiring manager reviews directly</p>
+                    <p className="text-xs text-slate-400 mb-5">Sign in to apply · Hiring manager reviews directly</p>
 
                     {roleError && (
                       <div className="mb-4 flex items-center gap-2 bg-amber-900/30 border border-amber-700/50 text-amber-300 rounded-xl p-3 text-xs">
@@ -880,30 +880,7 @@ export default function JobDetailPage() {
                       </div>
                     ) : (
                       <div className="space-y-2.5">
-                        {/* Option 1: Apply without Login (only for guests) */}
-                        {!isAuthenticated && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setRoleError(null);
-                              setShowNudgeModal(true);
-                            }}
-                            className="w-full text-left p-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-900 transition-all flex items-center gap-3 group cursor-pointer shadow-md active:scale-[0.99]"
-                          >
-                            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-100">
-                              <Zap size={18} className="fill-amber-400 text-amber-400" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="font-bold text-xs text-slate-800 flex items-center justify-between">
-                                <span>Apply without Login</span>
-                                <ChevronRight size={14} className="text-slate-400 group-hover:translate-x-0.5 transition-all" />
-                              </div>
-                              <div className="text-[11px] text-slate-500 mt-0.5">Quick apply · No account needed</div>
-                            </div>
-                          </button>
-                        )}
-
-                        {/* Option 2: Login & Apply */}
+                        {/* Login & Apply */}
                         <button
                           type="button"
                           onClick={() => {
