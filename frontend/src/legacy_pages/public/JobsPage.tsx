@@ -186,6 +186,23 @@ export default function JobsPage() {
       return;
     }
 
+    if (!user?.role || user.role === 'job_seeker') {
+      try {
+        const profileRes = await api.get('/users/profile');
+        const profile = profileRes.data?.profile;
+        const isIncomplete = !profile?.phone || !profile?.headline || !profile?.location;
+        if (isIncomplete) {
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('post_onboarding_redirect', window.location.pathname + window.location.search);
+          }
+          navigate('/onboarding/profile');
+          return;
+        }
+      } catch {
+        // Ignore profile check failure and proceed to modal
+      }
+    }
+
     try {
       const res = await api.get<Resume[]>('/resumes');
       setResumes(res.data);

@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
+import api from '@/api/client';
 import {
   LayoutDashboard, User, FileText, Bookmark, Star, Settings, LogOut,
   Briefcase, Users, Building2, Tag, BookOpen, LifeBuoy, PlusCircle,
@@ -166,7 +167,61 @@ function SidebarContent({
 export default function DashboardLayout({ role, children }: Props) {
   const { user, logout }   = useAuth();
   const navigate            = useNavigate();
+  const location            = useLocation();
   const [mobileOpen, setMo] = useState(false);
+  const [checkingProfile, setCheckingProfile] = useState(role === 'seeker');
+
+  useEffect(() => {
+    if (role !== 'seeker') {
+      setCheckingProfile(false);
+      return;
+    }
+
+    let cancelled = false;
+    setCheckingProfile(true);
+
+    api
+      .get('/users/profile')
+      .then((res) => {
+        if (cancelled) return;
+        const fetchedRole = res.data?.user?.role || user?.role;
+        if (fetchedRole && fetchedRole !== 'job_seeker') {
+          setCheckingProfile(false);
+          return;
+        }
+        const profile = res.data?.profile;
+        const isIncomplete = !profile?.phone || !profile?.headline || !profile?.location;
+        if (isIncomplete) {
+          if (typeof window !== 'undefined' && location.pathname.startsWith('/dashboard')) {
+            localStorage.setItem('post_onboarding_redirect', location.pathname + location.search);
+          }
+          navigate('/onboarding/profile', { replace: true });
+          return;
+        }
+        setCheckingProfile(false);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCheckingProfile(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [role, user?.id]);
+
+  if (role === 'seeker' && checkingProfile) {
+    return (
+      <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', background: '#f4f6f9', fontFamily: "'Inter',system-ui,sans-serif" }}>
+        <div style={{ textAlign: 'center', color: '#64748b', fontSize: '0.875rem', fontWeight: 500 }}>
+          <div style={{ width: 32, height: 32, border: '3px solid #e2e8f0', borderTopColor: '#00a7b5', borderRadius: '50%', margin: '0 auto 12px', animation: 'cl-spin 0.8s linear infinite' }} />
+          Checking your profile...
+          <style>{`@keyframes cl-spin { to { transform: rotate(360deg); } }`}</style>
+        </div>
+      </div>
+    );
+  }
 
   const navItems  = role === 'seeker' ? seekerNav : role === 'employer' ? employerNav : adminNav;
   const isSuperAdmin = user?.role === 'super_admin';
