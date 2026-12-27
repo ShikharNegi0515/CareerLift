@@ -98,26 +98,7 @@ export class AuthService {
 
     // Automatically link & accept recruiter invitation if applicable
     if (dto.role === UserRole.EMPLOYER) {
-      try {
-        let invite = null;
-        if (dto.inviteToken) {
-          invite = await this.recruiterInvitesRepository.findOne({
-            where: { inviteToken: dto.inviteToken, status: RecruiterInviteStatus.PENDING },
-          });
-        }
-        if (!invite && dto.email) {
-          invite = await this.recruiterInvitesRepository.findOne({
-            where: { email: dto.email.toLowerCase().trim(), status: RecruiterInviteStatus.PENDING },
-          });
-        }
-        if (invite) {
-          invite.status = RecruiterInviteStatus.ACCEPTED;
-          invite.acceptedAt = new Date();
-          await this.recruiterInvitesRepository.save(invite);
-        }
-      } catch (err) {
-        console.warn('Error updating recruiter invite status:', err);
-      }
+      await this.acceptPendingRecruiterInvite(dto.email, dto.inviteToken);
     }
 
     // Trigger asynchronous welcome email
@@ -143,6 +124,10 @@ export class AuthService {
     const isMatch = await bcrypt.compare(dto.password, user.passwordHash);
     if (!isMatch) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    if (user.role === UserRole.EMPLOYER) {
+      await this.acceptPendingRecruiterInvite(user.email);
     }
 
     return this.generateTokens(user);
@@ -203,6 +188,9 @@ export class AuthService {
         await this.usersRepository.update(user.id, updates);
         Object.assign(user, updates);
       }
+      if (user.role === UserRole.EMPLOYER) {
+        await this.acceptPendingRecruiterInvite(user.email);
+      }
       return user;
     }
 
@@ -221,6 +209,9 @@ export class AuthService {
       user.googleId = googleUser.googleId;
       user.firstName = user.firstName || googleUser.firstName;
       user.lastName = user.lastName || googleUser.lastName;
+      if (user.role === UserRole.EMPLOYER) {
+        await this.acceptPendingRecruiterInvite(user.email);
+      }
       return user;
     }
 
@@ -245,6 +236,7 @@ export class AuthService {
         title: 'Recruiter',
       });
       await this.employerProfileRepository.save(empProfile);
+      await this.acceptPendingRecruiterInvite(savedUser.email);
     } else {
       const profile = this.seekerProfileRepository.create({ user: savedUser });
       await this.seekerProfileRepository.save(profile);
@@ -261,6 +253,29 @@ export class AuthService {
 
   async generateTokensForUser(user: any) {
     return this.generateTokens(user);
+  }
+
+  private async acceptPendingRecruiterInvite(email: string, inviteToken?: string) {
+    try {
+      let invite = null;
+      if (inviteToken) {
+        invite = await this.recruiterInvitesRepository.findOne({
+          where: { inviteToken, status: RecruiterInviteStatus.PENDING },
+        });
+      }
+      if (!invite && email) {
+        invite = await this.recruiterInvitesRepository.findOne({
+          where: { email: email.toLowerCase().trim(), status: RecruiterInviteStatus.PENDING },
+        });
+      }
+      if (invite) {
+        invite.status = RecruiterInviteStatus.ACCEPTED;
+        invite.acceptedAt = new Date();
+        await this.recruiterInvitesRepository.save(invite);
+      }
+    } catch (err) {
+      console.warn('Error updating recruiter invite status:', err);
+    }
   }
 
   private async generateTokens(user: User) {
