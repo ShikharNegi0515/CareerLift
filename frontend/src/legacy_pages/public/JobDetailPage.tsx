@@ -288,6 +288,21 @@ export default function JobDetailPage() {
     setApplySuccess(false);
 
     try {
+      const profileRes = await api.get('/users/profile');
+      const profile = profileRes.data?.profile;
+      const isIncomplete = !profile?.phone || !profile?.headline || !profile?.location;
+      if (isIncomplete) {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('post_onboarding_redirect', window.location.pathname + window.location.search);
+        }
+        navigate('/onboarding/profile');
+        return;
+      }
+    } catch {
+      // Ignore profile check failure and proceed to modal
+    }
+
+    try {
       const res = await api.get<Resume[]>('/resumes');
       setResumes(res.data);
       const defaultRes = res.data.find((r) => r.isDefault) || res.data[0];
@@ -576,7 +591,7 @@ export default function JobDetailPage() {
                       </span>
                     ) : user ? (
                       <button
-                        onClick={() => setShowApplyModal(true)}
+                        onClick={handleOpenApply}
                         className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#00a7b5] hover:bg-[#008b97] text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
                       >
                         Apply

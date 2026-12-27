@@ -54,16 +54,15 @@ function SidebarContent({
   return (
     <div className="flex flex-col h-full bg-white select-none">
       {/* ── Brand Logo Header ── */}
-      <div className="h-16 px-5 flex items-center gap-3 border-b border-slate-100 flex-shrink-0">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#00a7b5] to-[#008b97] flex items-center justify-center text-white shadow-sm shadow-teal-500/20 ring-4 ring-teal-50 shrink-0">
-          <Briefcase size={17} strokeWidth={2.4} />
-        </div>
-        <Link to="/" onClick={onNavigate} className="flex flex-col no-underline">
-          <span className="font-extrabold text-[1.125rem] text-slate-900 tracking-tight leading-tight">
-            Pagaar<span className="text-[#00a7b5]">USA</span>
-          </span>
-          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-mono">
-            Talent Cloud
+      <div className="h-16 px-5 flex items-center gap-2 border-b border-slate-100 flex-shrink-0">
+        <Link to="/" onClick={onNavigate} className="flex items-center gap-2 group no-underline" aria-label="PagaarUSA Home">
+          <img
+            src="/images/pagaarusa-logo-mark.svg?v=14"
+            alt="PagaarUSA Icon"
+            className="w-9 h-9 object-contain shrink-0 transition-transform group-hover:scale-105"
+          />
+          <span className="font-extrabold text-[1.25rem] tracking-tight text-[#0F2A5E] leading-tight">
+            Pagaar<span className="text-[#DC2626]">USA</span>
           </span>
         </Link>
       </div>
