@@ -32,7 +32,7 @@ export function getBaseEmailLayout(
       width: 100% !important;
       -webkit-text-size-adjust: 100%;
       -ms-text-size-adjust: 100%;
-      background-color: #0b1120;
+      background-color: #f1f5f9;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
     table { border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
@@ -80,15 +80,15 @@ export function getBaseEmailLayout(
     }
   </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #0b1120; color: #1e293b;">
+<body style="margin: 0; padding: 0; background-color: #f1f5f9; color: #1e293b;">
   <!-- Preheader text for inbox preview snippet -->
   <span class="external-preheader">${previewSnippet} &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847;</span>
 
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #0b1120; background: radial-gradient(circle at 50% 0%, #172554 0%, #0b1120 70%); min-height: 100vh;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f1f5f9; background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%); min-height: 100vh;">
     <tr>
       <td align="center" style="padding: 32px 12px 48px;">
         <!-- Email Card Wrapper -->
-        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);">
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12), 0 0 0 1px #e2e8f0;">
           
           <!-- Top Gradient Accent Strip -->
           <tr>
