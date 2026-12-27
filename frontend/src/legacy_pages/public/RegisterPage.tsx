@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
 import {
@@ -17,6 +17,16 @@ export default function RegisterPage() {
   const { register } = useAuth();
 
   const paramEmail = searchParams.get('email') || '';
+  const paramRole = searchParams.get('role') || '';
+
+  useEffect(() => {
+    if (paramRole === 'employer') {
+      const params = new URLSearchParams(searchParams);
+      params.delete('role');
+      const qs = params.toString();
+      navigate(`/post-job${qs ? `?${qs}` : ''}`, { replace: true });
+    }
+  }, [paramRole, searchParams, navigate]);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
