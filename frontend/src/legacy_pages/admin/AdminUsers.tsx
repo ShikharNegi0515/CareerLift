@@ -5,7 +5,7 @@ import {
   Users, UserCheck, Briefcase, ShieldAlert, Clock, Search,
   Download, Eye, Trash2, Edit2, CheckCircle2, AlertCircle,
   Loader2, Phone, Mail, Building, X, ChevronLeft, ChevronRight,
-  Filter, Sparkles, Shield, AlertTriangle
+  Filter, Sparkles, Shield, AlertTriangle, FileText, ExternalLink
 } from 'lucide-react';
 import { UserRole } from '@/types';
 import api from '@/api/client';
@@ -26,6 +26,14 @@ interface UserItem {
     phone?: string;
     location?: string;
   };
+  resumes?: {
+    id: string;
+    fileName: string;
+    fileUrl: string;
+    fileSize: number;
+    isDefault: boolean;
+    createdAt: string;
+  }[];
   employerProfile?: {
     id?: string;
     title?: string;
@@ -788,6 +796,54 @@ export default function AdminUsers() {
                       {viewingUser.seekerProfile.phone || 'Not provided'}
                     </span>
                   </div>
+                </div>
+              )}
+
+              {viewingUser.role === UserRole.JOB_SEEKER && (
+                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                  <span className="text-slate-700 font-black uppercase text-[10px] tracking-wider block">
+                    Resumes ({viewingUser.resumes?.length || 0})
+                  </span>
+                  {viewingUser.resumes && viewingUser.resumes.length > 0 ? (
+                    <div className="space-y-1.5">
+                      {viewingUser.resumes.map((r) => {
+                        const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/api\/?$/, '');
+                        const href = r.fileUrl?.startsWith('http') ? r.fileUrl : `${apiBase}${r.fileUrl?.startsWith('/') ? '' : '/'}${r.fileUrl}`;
+                        const sizeKb = r.fileSize ? `${Math.max(1, Math.round(r.fileSize / 1024))} KB` : '';
+                        return (
+                          <div
+                            key={r.id}
+                            className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <FileText size={14} className="text-[#00a7b5] shrink-0" />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-bold text-slate-800 truncate">{r.fileName}</span>
+                                  {r.isDefault && (
+                                    <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-teal-50 text-[#008b97] border border-teal-200">
+                                      Default
+                                    </span>
+                                  )}
+                                </div>
+                                {sizeKb && <span className="text-[10px] text-slate-400">{sizeKb}</span>}
+                              </div>
+                            </div>
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#00a7b5] hover:bg-[#008b97] text-white text-[11px] font-bold no-underline shrink-0 transition-colors"
+                            >
+                              View <ExternalLink size={11} />
+                            </a>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-400 italic m-0">No resume uploaded yet.</p>
+                  )}
                 </div>
               )}
             </div>

@@ -189,7 +189,7 @@ export default function DashboardLayout({ role, children }: Props) {
           return;
         }
         const profile = res.data?.profile;
-        const isIncomplete = !profile?.phone || !profile?.headline || !profile?.location;
+        const isIncomplete = !profile?.phone || !profile?.headline;
         if (isIncomplete) {
           if (typeof window !== 'undefined' && location.pathname.startsWith('/dashboard')) {
             localStorage.setItem('post_onboarding_redirect', location.pathname + location.search);

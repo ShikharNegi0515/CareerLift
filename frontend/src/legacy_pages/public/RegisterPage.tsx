@@ -9,6 +9,7 @@ import {
   UploadCloud, ArrowLeft, Check, Sparkles, Compass, ShieldCheck, Zap
 } from 'lucide-react';
 import { UserRole } from '@/types';
+import api from '@/api/client';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ export default function RegisterPage() {
 
   // Job Seeker role & resume
   const [seekerRole, setSeekerRole] = useState('');
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [resumeName, setResumeName] = useState<string>('');
 
   const [error, setError] = useState('');
@@ -46,7 +48,9 @@ export default function RegisterPage() {
   const handleResumeSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setResumeFile(file);
       setResumeName(file.name);
+      clearFieldError('resume');
     }
   };
 
@@ -79,6 +83,10 @@ export default function RegisterPage() {
       errs.seekerRole = 'Please enter your current role or target job title.';
     }
 
+    if (!resumeFile) {
+      errs.resume = 'Please upload your resume (PDF or DOCX) to continue.';
+    }
+
     if (!password) {
       errs.password = 'Password is required.';
     } else if (password.length < 8) {
@@ -109,10 +117,27 @@ export default function RegisterPage() {
         lastName: lastName.trim(),
         role: UserRole.JOB_SEEKER,
       });
+
+      // Persist the phone & target role collected during registration
+      await api.put('/users/profile', {
+        phone: phone.trim(),
+        headline: seekerRole.trim(),
+      });
+
+      // Upload the mandatory resume
+      if (resumeFile) {
+        const formData = new FormData();
+        formData.append('file', resumeFile);
+        formData.append('syncSkills', 'true');
+        await api.post('/resumes/upload', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+      }
+
       if (typeof window !== 'undefined') {
-        window.location.href = '/onboarding/profile';
+        window.location.href = '/dashboard';
       } else {
-        navigate('/onboarding/profile', { replace: true });
+        navigate('/dashboard', { replace: true });
       }
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Registration failed. Please try again.');
@@ -419,26 +444,34 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              <div className="relative border-2 border-dashed border-slate-200 hover:border-[#00a7b5] rounded-xl p-4 text-center bg-slate-50/50 transition-colors cursor-pointer group">
-                <input
-                  type="file"
-                  accept=".pdf,.doc,.docx"
-                  onChange={handleResumeSelect}
-                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                />
-                <div className="flex flex-col items-center justify-center space-y-1">
-                  <UploadCloud size={24} className="text-slate-400 group-hover:text-[#00a7b5] transition-colors" />
-                  <span className="text-xs font-bold text-slate-800">
-                    {resumeName ? (
-                      <span className="text-emerald-700 flex items-center gap-1">
-                        <Check size={14} /> {resumeName}
-                      </span>
-                    ) : (
-                      'Click to attach resume (Optional - can be uploaded later)'
-                    )}
-                  </span>
-                  <span className="text-[10px] text-slate-400">PDF or DOCX (Auto-parsed by PagaarUSA ATS)</span>
+              <div>
+                <div className={`relative border-2 border-dashed ${fieldErrors.resume ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 hover:border-[#00a7b5] bg-slate-50/50'} rounded-xl p-4 text-center transition-colors cursor-pointer group`}>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    onChange={handleResumeSelect}
+                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  />
+                  <div className="flex flex-col items-center justify-center space-y-1">
+                    <UploadCloud size={24} className={`${fieldErrors.resume ? 'text-rose-400' : 'text-slate-400 group-hover:text-[#00a7b5]'} transition-colors`} />
+                    <span className="text-xs font-bold text-slate-800">
+                      {resumeName ? (
+                        <span className="text-emerald-700 flex items-center gap-1">
+                          <Check size={14} /> {resumeName}
+                        </span>
+                      ) : (
+                        <>Click to attach resume <span className="text-rose-500">*</span> (Required)</>
+                      )}
+                    </span>
+                    <span className="text-[10px] text-slate-400">PDF or DOCX (Auto-parsed by PagaarUSA ATS)</span>
+                  </div>
                 </div>
+                {fieldErrors.resume && (
+                  <p className="mt-1 text-[11px] text-rose-600 font-semibold flex items-center gap-1">
+                    <AlertCircle size={12} className="shrink-0" />
+                    <span>{fieldErrors.resume}</span>
+                  </p>
+                )}
               </div>
             </div>
 

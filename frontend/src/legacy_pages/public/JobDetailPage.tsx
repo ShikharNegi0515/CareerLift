@@ -290,7 +290,7 @@ export default function JobDetailPage() {
     try {
       const profileRes = await api.get('/users/profile');
       const profile = profileRes.data?.profile;
-      const isIncomplete = !profile?.phone || !profile?.headline || !profile?.location;
+      const isIncomplete = !profile?.phone || !profile?.headline;
       if (isIncomplete) {
         if (typeof window !== 'undefined') {
           localStorage.setItem('post_onboarding_redirect', window.location.pathname + window.location.search);

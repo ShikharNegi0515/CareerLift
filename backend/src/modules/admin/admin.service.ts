@@ -51,6 +51,7 @@ export class AdminService {
     return this.usersRepo.find({
       relations: {
         seekerProfile: true,
+        resumes: true,
         employerProfile: {
           company: true,
         },
@@ -68,6 +69,14 @@ export class AdminService {
           headline: true,
           phone: true,
           location: true,
+        },
+        resumes: {
+          id: true,
+          fileName: true,
+          fileUrl: true,
+          fileSize: true,
+          isDefault: true,
+          createdAt: true,
         },
         employerProfile: {
           id: true,
